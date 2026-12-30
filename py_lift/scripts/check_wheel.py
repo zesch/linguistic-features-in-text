@@ -27,6 +27,7 @@ def main(wheel: str) -> None:
             SE_EasyWordAnnotator, SE_FiniteVerbAnnotator, SE_ModalVerbAnnotator, SE_OOV_Annotator,
         )
         from py_lift.annotators.misc import SE_EvpCefrAnnotator
+        from py_lift.stage.vend import vend_table
         from py_lift.syntax import FE_CasToTree
         from py_lift.utils.core import load_lift_typesystem
 
@@ -35,6 +36,7 @@ def main(wheel: str) -> None:
         assert SE_ModalVerbAnnotator("de").read_list()
         assert SE_EasyWordAnnotator("en").read_list()
         assert SE_OOV_Annotator("de").read_list()
+        assert vend_table().rows
         FE_CasToTree("layer", load_lift_typesystem(), "de", "STTS")
 
         try:

@@ -1,0 +1,10 @@
+row	verb_final	verb_final_allowed	middle_field	opening	predicate	clause	result	comment
+1	no	any	any	any	any	any	VEND_zero	The finite verb is not at the end of the clause.
+2	yes	no	any	any	any	any	!VEND	Verb-final order in a clause that is not marked as subordinate.
+3	yes	yes	clausal_subject	any	any	any	VEND_noev	
+4	yes	yes	empty	yes	any	any	VEND_noev	Nothing between the opening and the verb shows the position of the verb.
+5	yes	yes	any	any	other	any	VEND_zero	OPEN: also applies when "haben" is the only verb and the parser tags it as AUX.
+6	yes	yes	subject	any	any	main	VEND_peri	OPEN: should a subject alone count as evidence, or be VEND_noev?
+7	yes	yes	subject	any	any	subordinate	VEND_core	OPEN: should a subject alone count as evidence, or be VEND_noev?
+8	yes	yes	any	any	any	main	VEND_peri	Free-standing subordinate clause.
+9	yes	yes	any	any	any	subordinate	VEND_core	

@@ -15,6 +15,7 @@ from py_lift.stage.constants import (
     get_logger,
 )
 from py_lift.stage.udapi_node_helper import PRONOMINAL_ADVERBS
+from py_lift.stage.vend import vend_facts, vend_table
 
 logger = get_logger(__name__)
 
@@ -133,83 +134,14 @@ def _derive_coarse_from_fine(
 def _apply_vend_rule(
     verb_data: Dict[str, Any], stage_dict: Dict[str, Union[str, bool]]
 ) -> None:
-    """
-    Apply the VEND (verb-final) stage rule.
-
-    VEND is triggered when the finite verb is in the VC (verb cluster) position,
-    indicating verb-final order typical of subordinate clauses.
-
-    PERI:
-        - free standing subordinate clauses
-
-    NOEV: we are not in a prohibited context but we have only a subject before a final V(C)-
-
-    VERBOTEN CONTEXTS => _anti + ! (obey or violate prohibition):
-        - VEND is not allowed when the clause is not appropriately marked (see under obligatory contexts)
-
-    OBLIGATORY CONTEXTS => NO_  ( we violate a mandate):
-    - VEND is obligatory when the clause is appropriately marked:
-        (i) that [marked ccomp]
-        (ii) non-that adverbial clause markers [advcl]
-        (iii) `ob `as marker of embedded y/n questions
-        (iv) ?? relative clauses that are not presentational [acl]
-
-    """
-    if verb_data["finite_verb_topo"] == "VC":
-        if verb_data["VEND_verboten"]:
-            stage_dict["fine_VEND"] = "!VEND"
-            logger.info(
-                f"VEND_verboten {verb_data['clause_text']} {verb_data['finite_verb']}"
-            )
-            return
-
-        # finite verb in RSK
-        if verb_data["semroot_topo"] == "VC" and verb_data["semroot"].upos == "VERB":
-            if verb_data["matrix"] is True:
-                stage_dict["fine_VEND"] = "VEND_peri"
-            else:
-                stage_dict["fine_VEND"] = "VEND_core"
-
-        # copular clause
-        if (
-            verb_data["semroot_topo"] in ["MF", "C"]
-            and verb_data["semroot"].upos != "VERB"
-        ):
-            if verb_data["matrix"] is True:
-                stage_dict["fine_VEND"] = "VEND_peri"
-            else:
-                stage_dict["fine_VEND"] = "VEND_core"
-
-        # funky copular
-        if (
-            verb_data["semroot_topo"] == "VC"
-            and verb_data["semroot"] == verb_data["finite_verb"]
-            and verb_data["finite_verb"].upos == "AUX"
-            and verb_data["finite_verb"].lemma in ["sein", "werden"]
-        ):
-            # NB: we're not checcking length of MF right now
-            if verb_data["matrix"] is True:
-                stage_dict["fine_VEND"] = "VEND_peri"
-            else:
-                stage_dict["fine_VEND"] = "VEND_core"
-
-        # post-editing check for noev
-        # we have only one element (usu subj) in MF before the final verb cluster (VC)
-        midfield_length = verb_data["topo_MF_count"]
-        if midfield_length > 1:
-            pass
-        elif midfield_length == 1 and verb_data["topology"]["MF"][0].deprel in [
-            "subj",
-            "csubj",
-            "csubj:pass",
-        ]:
-            stage_dict["fine_VEND"] = "VEND_noev"
-        elif midfield_length == 0 and (
-            verb_data["topo_C_count"] > 0 or verb_data["topo_LK_count"] > 0
-        ):
-            stage_dict["fine_VEND"] = "VEND_noev"
-        else:
-            pass
+    """Apply the VEND (verb-final) rule, which is defined in a decision table (see ``vend.py``)."""
+    facts = vend_facts(verb_data)
+    row = vend_table().decide(facts)
+    logger.info(f"VEND row {row.id}: {row.result} for {facts}")
+    # Kept so that a result can be traced back to its row
+    verb_data["VEND_facts"] = facts
+    verb_data["VEND_row"] = row
+    stage_dict["fine_VEND"] = row.result
 
 
 def _apply_sep_rule(

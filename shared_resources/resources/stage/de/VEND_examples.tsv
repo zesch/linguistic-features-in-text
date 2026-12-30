@@ -1,0 +1,17 @@
+sentence	verb	expected	open_question
+Ich weiß , dass er morgen kommt .	weiß	VEND_zero	
+Ich weiß , dass er morgen kommt .	kommt	VEND_core	
+Ich weiß , dass er kommt .	kommt	VEND_core	Only a subject before the verb. Or VEND_noev?
+Ich weiß , dass er kommen kann .	kann	VEND_core	Only a subject, but "kommen kann" already shows verb-final order. VEND_core even if the example above is VEND_noev?
+Ich glaube , dass er krank ist .	ist	VEND_core	
+Ich glaube , dass sie Lehrerin geworden ist .	ist	VEND_core	
+Ich suche das Buch , das ich gestern gelesen habe .	habe	VEND_core	
+Ich kenne den Mann , der schläft .	schläft	VEND_noev	
+Ich weiß , wer kommt .	kommt	VEND_noev	
+Ich weiß , dass , wer krank ist , leidet .	leidet	VEND_noev	
+Ob er morgen kommt ?	kommt	VEND_peri	
+Dass er kommt !	kommt	VEND_peri	Only a subject before the verb. Or VEND_noev?
+Ich heute ins Kino gehe .	gehe	!VEND	
+Ich fahre , weil ich ein Auto habe .	habe	VEND_zero	Verb-final, but not counted because the parser tagged "habe" as AUX. VEND_core?
+Er kommt nicht , weil er noch schläft und zu Hause bleibt .	schläft	VEND_core	
+Er kommt nicht , weil er noch schläft und zu Hause bleibt .	bleibt	!VEND	Correct German: "weil" also covers the second clause. The fact verb_final_allowed only looks at the clause itself. VEND_core?
