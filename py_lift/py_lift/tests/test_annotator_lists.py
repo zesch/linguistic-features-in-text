@@ -1,4 +1,5 @@
 
+import os
 import pytest
 from pathlib import Path
 from py_lift.annotators.api import UnsupportedLanguageError
@@ -92,3 +93,33 @@ def test_oov_annotator():
     SE_OOV_Annotator("de").process(cas)
 
     assert len(cas.select("org.lift.type.Structure")) == 7
+
+def test_oov_extra_known_tokens():
+    ts = load_lift_typesystem()
+    tokens = ["Das", "iste", "Texxt", "."]
+    cas = construct_cas(ts, tokens, tokens, ["ART", "VVFIN", "NN", "$."])
+
+    SE_OOV_Annotator("de", extra_known_tokens=["TEXXT"]).process(cas)
+
+    assert [s.get_covered_text() for s in cas.select("org.lift.type.Structure")] == ["iste"]
+
+def test_list_is_read_once_and_shared():
+    first = SE_FiniteVerbAnnotator("de").read_list()
+    assert SE_FiniteVerbAnnotator("de").read_list() is first
+    assert SE_FiniteVerbAnnotator("en").read_list() != first
+
+def test_changed_list_is_read_again(tmp_path):
+    path = tmp_path / "words.txt"
+    path.write_text("Eins\n\n Zwei \n", encoding="utf-8")
+    reader = SEL_ListReader(path)
+    assert reader.read_list() == {"Eins", "Zwei"}
+    assert reader.read_list(lowercase=True) == {"eins", "zwei"}
+
+    path.write_text("Drei\n", encoding="utf-8")
+    os.utime(path, ns=(0, 0))
+    assert reader.read_list() == {"Drei"}
+
+@pytest.mark.parametrize("annotator", [SE_FiniteVerbAnnotator, SE_ModalVerbAnnotator, SE_EasyWordAnnotator, SE_OOV_Annotator])
+def test_unsupported_language(annotator):
+    with pytest.raises(UnsupportedLanguageError):
+        annotator("xy")

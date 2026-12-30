@@ -6,7 +6,8 @@ from py_lift.decorators import supported_languages
 from py_lift.dkpro import T_TOKEN, T_POS, T_STRUCTURE, T_LEMMA, T_SENT
 from py_lift.annotators.api import SEL_BaseAnnotator
 from pathlib import Path
-from typing import Union, Set
+from functools import lru_cache
+from typing import ClassVar, FrozenSet, Mapping, TextIO, Union
 import gzip
 import zipfile
 import io
@@ -15,139 +16,113 @@ from py_lift.utils.core import is_digits_or_punct, contains_punct_except_apostro
 
 logger = logging.getLogger(__name__)
 
+def _open_text(filename: Path) -> TextIO:
+    suffix = filename.suffix.lower()
+    if suffix == '.gz':
+        return gzip.open(filename, 'rt', encoding='utf-8')
+    if suffix == '.zip':
+        with zipfile.ZipFile(filename) as archive:
+            names = archive.namelist()
+            if not names:
+                raise ValueError(f"Zip file is empty: {filename}")
+            # The file stays readable after the archive object is closed
+            return io.TextIOWrapper(archive.open(names[0]), encoding='utf-8')
+    return filename.open('r', encoding='utf-8')
+
+
+@lru_cache(maxsize=None)
+def _load_list(filename: Path, modified: int, lowercase: bool) -> FrozenSet[str]:
+    # 'modified' is only part of the cache key, so that a changed file is read again
+    with _open_text(filename) as lines:
+        entries = (line.strip() for line in lines)
+        return frozenset(entry.lower() if lowercase else entry for entry in entries if entry)
+
+
 class SEL_ListReader:
     """Reader for text lists from plain text, gzip, or zip files."""
-    
+
     def __init__(self, filename: Union[str, Path]):
         self.filename = Path(filename)
         if not self.filename.exists():
             raise FileNotFoundError(f"File not found: {self.filename}")
-    
-    def read_list(self) -> Set[str]:
-        """
-        Reads lines from a text file and returns as a set (stripped of whitespace).
-        Supports .txt, .gz, and .zip files.
-        """
-        suffix = self.filename.suffix.lower()
-        
-        if suffix == '.gz':
-            return self._read_gzip()
-        elif suffix == '.zip':
-            return self._read_zip()
-        else:
-            return self._read_plain()
-    
-    def _read_plain(self) -> Set[str]:
-        with self.filename.open('r', encoding='utf-8') as f:
-            return {line.strip() for line in f if line.strip()}
-    
-    def _read_gzip(self) -> Set[str]:
-        with gzip.open(self.filename, 'rt', encoding='utf-8') as f:
-            return {line.strip() for line in f if line.strip()}
-    
-    # def _read_zip(self) -> Set[str]:
-    #     with zipfile.ZipFile(self.filename) as zf:
-    #         namelist = zf.namelist()
-    #         if not namelist:
-    #             raise ValueError(f"Zip file is empty: {self.filename}")
-            
-    #         name = namelist[0]
-    #         with zf.open(name) as f:
-    #             lines = (line.decode('utf-8').strip() for line in f)
-    #             return {line for line in lines if line}
-    def _read_zip(self) -> Set[str]:
-        with zipfile.ZipFile(self.filename) as zf:
-            namelist = zf.namelist()
-            if not namelist:
-                raise ValueError(f"Zip file is empty: {self.filename}")
-            
-            # Read first text-like file
-            name = namelist[0]
-            with zf.open(name) as f:
-                with io.TextIOWrapper(f, encoding='utf-8') as text_file:
-                    return {stripped for raw in text_file if (stripped := raw.strip())}
 
-# TODO this need to be refactored to use importlib.resources with packaged lists
+    def read_list(self, lowercase: bool = False) -> FrozenSet[str]:
+        """
+        Return the non-empty lines of the file, stripped of whitespace.
+
+        The file is read on first use. The result is shared by all readers of the same file
+        and is read again if the file changes.
+        """
+        filename = self.filename.resolve()
+        return _load_list(filename, filename.stat().st_mtime_ns, lowercase)
+
+
+class SEL_ListAnnotator(SEL_BaseAnnotator, SEL_ListReader):
+    """Base class for annotators that use one list per language."""
+
+    # Language -> path of the list, relative to shared_resources/resources
+    LIST_FILES: ClassVar[Mapping[str, str]] = {}
+
+    def __init__(self, language):
+        SEL_BaseAnnotator.__init__(self, language)
+        if self.language not in self.LIST_FILES:
+            raise ValueError(f"No list file defined for language '{language}'.")
+        SEL_ListReader.__init__(self, resource_path(self.LIST_FILES[self.language]))
+
+
+class SEL_PosListAnnotator(SEL_ListAnnotator):
+    """Base class for annotators that mark all tokens whose POS tag is in a list."""
+
+    STRUCTURE_NAME: ClassVar[str]
+
+    def __init__(self, language, ts=None):
+        super().__init__(language)
+        self.S = self.get_type(T_STRUCTURE)
+
+    def _process(self, cas: Cas) -> bool:
+        postags = self.read_list()
+        for token in cas.select(T_TOKEN):
+            t_pos = cas.select_covered(type_=T_POS, covering_annotation=token)[0]
+            if t_pos.get('PosValue') in postags:
+                structure = self.S(
+                    begin=token.get('begin'),
+                    end=token.get('end'),
+                    name=self.STRUCTURE_NAME
+                )
+                cas.add(structure)
+
+        return True
+
+
 @supported_languages('de', 'en', 'sl')
-class SE_FiniteVerbAnnotator(SEL_BaseAnnotator, SEL_ListReader):
+class SE_FiniteVerbAnnotator(SEL_PosListAnnotator):
 
     STRUCTURE_NAME = "FiniteVerb"
+    LIST_FILES = {
+        'en': 'finite_verb_postags/finite_verb_postags_en_ptb.txt',
+        'de': 'finite_verb_postags/finite_verb_postags_de_stts.txt',
+        'sl': 'finite_verb_postags/sl_MULText-East_finite_verb_postags.txt',
+    }
 
-    def __init__(self, language, ts=None):
-        filename = self._get_filename_for_language(language)
-        SEL_ListReader.__init__(self, filename)
-        SEL_BaseAnnotator.__init__(self, language)
-        self.S = self.get_type(T_STRUCTURE)
-
-    def _get_filename_for_language(self, language) -> Path:
-        lang_to_file = {
-            'en': 'finite_verb_postags/finite_verb_postags_en_ptb.txt',
-            'de': 'finite_verb_postags/finite_verb_postags_de_stts.txt',
-            'sl': 'finite_verb_postags/sl_MULText-East_finite_verb_postags.txt',
-        }
-        try:
-            filename = lang_to_file[language]
-        except KeyError:
-            raise ValueError(f"No list file defined for language '{language}'.")
-        return resource_path(filename)
-
-    def _process(self, cas: Cas) -> bool:
-        finite_verb_postags = self.read_list()
-        for token in cas.select(T_TOKEN):
-            t_pos = cas.select_covered(type_=T_POS, covering_annotation=token)[0]
-            if t_pos.get('PosValue') in finite_verb_postags:
-                structure = self.S(
-                    begin=token.get('begin'),
-                    end=token.get('end'),
-                    name=self.STRUCTURE_NAME
-                )
-                cas.add(structure)
-
-        return True
 
 @supported_languages('de')
-class SE_ModalVerbAnnotator(SEL_BaseAnnotator, SEL_ListReader):
+class SE_ModalVerbAnnotator(SEL_PosListAnnotator):
 
     STRUCTURE_NAME = "ModalVerb"
+    LIST_FILES = {
+        'de': 'modal_verb_postags/modal_verb_postags_de_stts.txt',
+    }
 
-    def __init__(self, language, ts=None):
-        filename = self._get_filename_for_language(language)
-        SEL_ListReader.__init__(self, filename)
-        SEL_BaseAnnotator.__init__(self, language)
-        self.S = self.get_type(T_STRUCTURE)
-
-    def _get_filename_for_language(self, language) -> Path:
-        lang_to_file = {
-            'de': 'modal_verb_postags/modal_verb_postags_de_stts.txt',
-        }
-        try:
-            filename = lang_to_file[language]
-        except KeyError:
-            raise ValueError(f"No list file defined for language '{language}'.")
-        return resource_path(filename)
-
-    def _process(self, cas: Cas) -> bool:
-        finite_verb_postags = self.read_list()
-        for token in cas.select(T_TOKEN):
-            t_pos = cas.select_covered(type_=T_POS, covering_annotation=token)[0]
-            if t_pos.get('PosValue') in finite_verb_postags:
-                structure = self.S(
-                    begin=token.get('begin'),
-                    end=token.get('end'),
-                    name=self.STRUCTURE_NAME
-                )
-                cas.add(structure)
-
-        return True
 
 @supported_languages('en')
-class SE_EasyWordAnnotator(SEL_BaseAnnotator, SEL_ListReader):
+class SE_EasyWordAnnotator(SEL_ListAnnotator):
+
+    LIST_FILES = {
+        'en': 'easy_words/en_BNC_easy_words.txt',
+    }
 
     def __init__(self, language, ts=None):
-        filename = resource_path("easy_words/en_BNC_easy_words.txt")
-        SEL_ListReader.__init__(self, filename)
-        SEL_BaseAnnotator.__init__(self, language)
-
+        super().__init__(language)
         self.EW = self.get_type("org.lift.type.EasyWord")
 
     def _process(self, cas: Cas) -> bool:
@@ -155,7 +130,6 @@ class SE_EasyWordAnnotator(SEL_BaseAnnotator, SEL_ListReader):
         for lemma in cas.select(T_LEMMA):
             l_str = lemma.value
             # TODO punctuation currently counted as not easy word
-            # TODO do we really read the list every time for each lemma?
             if l_str in easy_words:
                 easy_word = self.EW(begin=lemma.get('begin'), end=lemma.get('end'))
                 cas.add(easy_word)
@@ -166,28 +140,20 @@ class SE_EasyWordAnnotator(SEL_BaseAnnotator, SEL_ListReader):
 
 
 @supported_languages('de')
-class SE_OOV_Annotator(SEL_BaseAnnotator, SEL_ListReader):
+class SE_OOV_Annotator(SEL_ListAnnotator):
 
     STRUCTURE_NAME = "OOV_Token"
+    LIST_FILES = {
+        'de': 'lift_resources_lists/lift_resources_lists/full_form/hunspell_dict_de.txt.zip',
+    }
     global_oov_counter = Counter()
 
     def __init__(self, language, case_sensitive = False, verbose = False, extra_known_tokens=None):
-        SEL_ListReader.__init__(self, self._get_path_for_language(language))
-        SEL_BaseAnnotator.__init__(self, language)
+        super().__init__(language)
         self.S = self.get_type(T_STRUCTURE)
         self.verbose = verbose
         self.case_sensitive = case_sensitive
         self.extra_known_tokens = set(extra_known_tokens) if extra_known_tokens else set()
-        
-    def _get_path_for_language(self, language) -> Path:
-        lang_to_path = {
-            'de': 'lift_resources_lists/lift_resources_lists/full_form/hunspell_dict_de.txt.zip'
-        }
-        try:
-            filename = lang_to_path[language]
-        except KeyError:
-            raise ValueError(f"No list file defined for language '{language}'.")
-        return resource_path(filename)
 
     def _uppercase_at_sentence_start(self, token, cas):
         """Check if token is at the beginning of a sentence and starts with uppercase."""
@@ -202,10 +168,10 @@ class SE_OOV_Annotator(SEL_BaseAnnotator, SEL_ListReader):
         # store all sentence start offsets to speed up checks
         sentence_starts = {sentence.get('begin') for sentence in cas.select(T_SENT)}
 
-        known_tokens = self.read_list() | self.extra_known_tokens
-        
+        known_tokens = self.read_list(lowercase=not self.case_sensitive)
+        extra_known_tokens = self.extra_known_tokens
         if not self.case_sensitive:
-            known_tokens = {token.lower() for token in known_tokens}
+            extra_known_tokens = {token.lower() for token in extra_known_tokens}
 
         for token in cas.select(T_TOKEN):
             token_begin = token.get('begin')
@@ -228,11 +194,11 @@ class SE_OOV_Annotator(SEL_BaseAnnotator, SEL_ListReader):
             if self.case_sensitive:
                 # lowercase token if it is at the beginning of a sentence
                 if token_begin in sentence_starts and token_text[:1].isupper():
-                    if token_text in known_tokens:
+                    if token_text in known_tokens or token_text in extra_known_tokens:
                         continue # do not lower case known tokens
                     token_text = token_text.lower()                
 
-            if check_token not in known_tokens:
+            if check_token not in known_tokens and check_token not in extra_known_tokens:
                 if (self.verbose):
                     print(check_token)
                 SE_OOV_Annotator.global_oov_counter[check_token] += 1
