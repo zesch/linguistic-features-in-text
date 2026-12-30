@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 
 @supported_languages('en', 'es', 'fr', 'pt', 'de', 'it', 'ru', 'ar', 'eu', 'lv', 'nl')
 class SE_SpellErrorAnnotator(SEL_BaseAnnotator):
+    """Marks misspelled tokens as ``SpellingAnomaly`` and adds a suggested correction."""
 
     def __init__(self, language):
         super().__init__(language)
@@ -48,6 +49,11 @@ class SE_SpellErrorAnnotator(SEL_BaseAnnotator):
 
 @supported_languages('de', 'en')
 class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
+    """
+    Adds a rating of how abstract or concrete a word is to each lemma that is in the list.
+
+    Requires the optional package ``lift-resources-lists``.
+    """
 
     def __init__(self, language):
         super().__init__(language)
@@ -249,9 +255,9 @@ class SE_CoarsePosTagAnnotator(SEL_BaseAnnotator):
 # TODO add language decorator and load language-specific resources
 class SE_RWSE_Annotator(SEL_BaseAnnotator):
     """
-        Checks all tokens in all sentences of the CAS object,
-        suggests corrections using fill-mask if necessary,
-        and adds RWSE annotations to the CAS.
+        Finds real-word spelling errors, such as "form" instead of "from", and suggests corrections.
+
+        Tokens from the confusion sets are checked with a language model and marked as ``RWSE``.
 
         Requires the optional package 'rwse-checker' (extra 'rwse').
     """

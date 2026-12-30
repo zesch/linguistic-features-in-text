@@ -126,6 +126,7 @@ class SEL_PosListAnnotator(SEL_ListAnnotator):
 
 @supported_languages('de', 'en', 'sl')
 class SE_FiniteVerbAnnotator(SEL_PosListAnnotator):
+    """Marks finite verbs as ``FiniteVerb``, based on their POS tag."""
 
     STRUCTURE_NAME = "FiniteVerb"
     LIST_FILES = {
@@ -137,6 +138,7 @@ class SE_FiniteVerbAnnotator(SEL_PosListAnnotator):
 
 @supported_languages('de')
 class SE_ModalVerbAnnotator(SEL_PosListAnnotator):
+    """Marks modal verbs as ``ModalVerb``, based on their POS tag."""
 
     STRUCTURE_NAME = "ModalVerb"
     LIST_FILES = {
@@ -146,6 +148,7 @@ class SE_ModalVerbAnnotator(SEL_PosListAnnotator):
 
 @supported_languages('en')
 class SE_EasyWordAnnotator(SEL_ListAnnotator):
+    """Marks words as ``EasyWord`` if their lemma is among the 1,000 most frequent words of the British National Corpus."""
 
     LIST_FILES = {
         'en': 'easy_words/en_BNC_easy_words.txt',
@@ -171,6 +174,15 @@ class SE_EasyWordAnnotator(SEL_ListAnnotator):
 
 @supported_languages('de')
 class SE_OOV_Annotator(SEL_ListAnnotator):
+    """
+    Marks tokens that are not in the word list of the language (out of vocabulary) as ``OOV_Token``.
+
+    Single letters, digits and tokens with punctuation are left out.
+
+    :param case_sensitive: Compare the exact spelling. The first word of a sentence may still be capitalised.
+    :param verbose: Print the tokens that are found.
+    :param extra_known_tokens: Tokens that are accepted in addition to the list.
+    """
 
     STRUCTURE_NAME = "OOV_Token"
     LIST_FILES = {

@@ -8,6 +8,8 @@ from abc import abstractmethod
 from typing import Callable
 
 class FEL_ReadabilityScore(FEL_BaseExtractor):
+    """Base class for readability scores, which are calculated from the text of the document."""
+
     supported_languages: set[str] = set()
     
     def __init__(self, language):
@@ -39,6 +41,8 @@ class FEL_ReadabilityScore(FEL_BaseExtractor):
         return True 
 
 class FEL_TextstatReadabilityScore(FEL_ReadabilityScore):
+    """Base class for the readability scores of the package ``textstat``."""
+
     def __init__(self, language, score_func, name, **kwargs):
         super().__init__(language, **kwargs)
         
@@ -58,6 +62,8 @@ class FEL_TextstatReadabilityScore(FEL_ReadabilityScore):
 
 @supported_languages('en', 'de', 'es', 'fr', 'it', 'nl', 'ru')
 class FE_TextstatFleschIndex(FEL_TextstatReadabilityScore):
+    """Flesch reading ease. Higher values mean easier texts."""
+
     def __init__(self, language):
         super().__init__(
             language,
@@ -67,6 +73,8 @@ class FE_TextstatFleschIndex(FEL_TextstatReadabilityScore):
 
 @supported_languages('en', 'pl')
 class FE_TextstatGunningFog(FEL_TextstatReadabilityScore):
+    """Gunning fog index: years of schooling needed to understand the text."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -77,6 +85,8 @@ class FE_TextstatGunningFog(FEL_TextstatReadabilityScore):
 
 @supported_languages('en')
 class FE_TextstatFleschKincaidGrade(FEL_TextstatReadabilityScore):
+    """Flesch-Kincaid grade level: US school grade needed to understand the text."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -86,6 +96,8 @@ class FE_TextstatFleschKincaidGrade(FEL_TextstatReadabilityScore):
         )
 @supported_languages('en')
 class FE_TextstatSmogIndex(FEL_TextstatReadabilityScore):
+    """SMOG index: US school grade needed to understand the text. Meant for texts of at least 30 sentences."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -95,6 +107,8 @@ class FE_TextstatSmogIndex(FEL_TextstatReadabilityScore):
         )  
 @supported_languages('en')
 class FE_TextstatAutomatedReadabilityIndex(FEL_TextstatReadabilityScore):
+    """Automated readability index: US school grade needed to understand the text."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -105,6 +119,8 @@ class FE_TextstatAutomatedReadabilityIndex(FEL_TextstatReadabilityScore):
 
 @supported_languages('en')
 class FE_TextstatColemanLiauIndex(FEL_TextstatReadabilityScore):
+    """Coleman-Liau index: US school grade needed to understand the text."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -114,6 +130,8 @@ class FE_TextstatColemanLiauIndex(FEL_TextstatReadabilityScore):
         )
 @supported_languages('en')
 class FE_TextstatLinsearWriteFormula(FEL_TextstatReadabilityScore):
+    """Linsear Write formula: US school grade needed to understand the text."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -124,6 +142,8 @@ class FE_TextstatLinsearWriteFormula(FEL_TextstatReadabilityScore):
 
 @supported_languages('en')
 class FE_TextstatDaleChallReadabilityScore(FEL_TextstatReadabilityScore):
+    """Dale-Chall readability score, based on a list of familiar words. Higher values mean harder texts."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -134,6 +154,8 @@ class FE_TextstatDaleChallReadabilityScore(FEL_TextstatReadabilityScore):
 
 @supported_languages('en')
 class FE_TextstatSpacheReadability(FEL_TextstatReadabilityScore):
+    """Spache readability score: US school grade, for texts for young children."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -144,6 +166,8 @@ class FE_TextstatSpacheReadability(FEL_TextstatReadabilityScore):
 
 @supported_languages('en')
 class FE_TextstatMcAlpineEFLAW(FEL_TextstatReadabilityScore):
+    """McAlpine EFLAW score, for readers who learn English. Lower values mean easier texts."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -153,6 +177,8 @@ class FE_TextstatMcAlpineEFLAW(FEL_TextstatReadabilityScore):
         )
 @supported_languages('es')
 class FE_TextstatFernandezHuerta(FEL_TextstatReadabilityScore):
+    """Fernández Huerta index for Spanish. Higher values mean easier texts."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -163,6 +189,8 @@ class FE_TextstatFernandezHuerta(FEL_TextstatReadabilityScore):
 
 @supported_languages('es')
 class FE_TextstatSzigrisztPazos(FEL_TextstatReadabilityScore):
+    """Szigriszt-Pazos index for Spanish. Higher values mean easier texts."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -173,6 +201,8 @@ class FE_TextstatSzigrisztPazos(FEL_TextstatReadabilityScore):
     
 @supported_languages('es')
 class FE_TextstatGutierrezPolini(FEL_TextstatReadabilityScore):
+    """Gutiérrez de Polini index for Spanish. Higher values mean easier texts."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -183,6 +213,8 @@ class FE_TextstatGutierrezPolini(FEL_TextstatReadabilityScore):
 
 @supported_languages('es')
 class FE_TextstatCrawford(FEL_TextstatReadabilityScore):
+    """Crawford formula for Spanish: years of schooling needed to understand the text."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -193,6 +225,8 @@ class FE_TextstatCrawford(FEL_TextstatReadabilityScore):
 
 @supported_languages('ar')
 class FE_TextstatOsman(FEL_TextstatReadabilityScore):
+    """Osman score for Arabic. Higher values mean easier texts."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -203,6 +237,8 @@ class FE_TextstatOsman(FEL_TextstatReadabilityScore):
  
 @supported_languages('it')
 class FE_TextstatGulpeaseIndex(FEL_TextstatReadabilityScore):
+    """Gulpease index for Italian. Higher values mean easier texts."""
+
     def __init__(self, language, **kwargs):
         super().__init__(
             language,
@@ -213,6 +249,8 @@ class FE_TextstatGulpeaseIndex(FEL_TextstatReadabilityScore):
 
 @supported_languages('de')
 class FE_TextstatWienerSachtextformel_1(FEL_TextstatReadabilityScore):
+    """First Wiener Sachtextformel for German: school grade for which the text is suitable, from 4 to 15."""
+
     def __init__(self, **kwargs):
         super().__init__(
             'de',

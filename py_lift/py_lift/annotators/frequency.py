@@ -53,6 +53,11 @@ from py_lift.annotators.api import SEL_BaseAnnotator
 'vi')
 @requires_types("org.lift.type.Frequency")
 class SE_TokenZipfFrequency(SEL_BaseAnnotator):
+    """
+    Adds the word frequency to each token, on the Zipf scale from about 0 to 8, and its band from ``f1`` (rare) to ``f7``.
+
+    Words unknown to ``wordfreq`` get the band ``oov``. Digits and punctuation are left out.
+    """
 
     def __init__(self, language):
         super().__init__(language)

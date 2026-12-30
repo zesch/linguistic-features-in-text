@@ -1,9 +1,31 @@
-# First Steps with LiFT
-
-## Java
-There is no release yet. You need to import the whole project parallel to any other project using LiFT.
+# First steps with LiFT
 
 ## Python
-- You need to install [Poetry](https://python-poetry.org).
-- Clone the project and run `poetry install` in the `py_lift` directory. This will install all required dependencies.
-- To run the unit tests: `poetry run python -m pytest -s --cov`
+
+LiFT needs Python 3.11 to 3.13.
+
+```bash
+pip install lift-linguistic-features-py
+python -m py_lift.model_setup --languages en de
+```
+
+The second command installs the spaCy models for the languages you need. The available ones are `de`, `en`, `fr`, `sl` and `tr`.
+
+Continue with the [tutorial](tutorial.md), or see all [annotators and features](overview.md).
+
+### Optional parts
+
+- Real-word spelling errors (`SE_RWSE_Annotator`) need the extra `rwse`: `pip install "lift-linguistic-features-py[rwse]"`. It also installs torch and transformers.
+- The Turkish model and the abstractness ratings (`SE_AbstractnessAnnotator`) come from separate packages, see the [README of the Python package](../py_lift/README.md).
+- The English Vocabulary Profile (`SE_EvpCefrAnnotator`) is not included for licence reasons. Pass your own copy as `evp_file`.
+
+### Working on LiFT itself
+
+- Install [Poetry](https://python-poetry.org).
+- Clone the project and run `poetry install` in the folder `py_lift`.
+- Run the tests with `poetry run pytest`.
+- Build this documentation with `poetry install --with docs` and `poetry run python scripts/build_docs.py`.
+
+## Java
+
+There is no release. You need to import the whole project parallel to any other project using LiFT.

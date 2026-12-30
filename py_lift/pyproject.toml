@@ -34,6 +34,14 @@ streamlit = "^1.50.0"
 jupyter = "^1.1.1"
 cas-visualizer = "^0.1.5"
 
+[tool.poetry.group.docs]
+optional = true
+
+[tool.poetry.group.docs.dependencies]
+sphinx = "^9.0.0"
+myst-parser = "^5.0.0"
+furo = ">=2025.12.19"
+
 [[tool.poetry.source]]
 name = "catalpa-pypi"
 url = "https://pypi.cats.fernuni-hagen.de/"
