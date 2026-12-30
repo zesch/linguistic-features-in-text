@@ -4,6 +4,7 @@ from cassis import Cas
 from cassis.typesystem import TypeNotFoundError
 
 from py_lift.decorators import supported_languages
+from py_lift.utils.resources import resource_path
 from py_lift.utils.core import load_lift_typesystem, read_tsv_to_dict, require_same_typesystem
 from spellchecker import SpellChecker
 from cassis.typesystem import TYPE_NAME_FS_ARRAY
@@ -93,10 +94,7 @@ class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
     def __init__(self, language):
         super().__init__(language)
 
-        file_path = Path(
-            __file__).parent.parent.parent.parent / "shared_resources" / "resources" / "evp" / "EVP.csv"
-
-        df = pl.read_csv(file_path)
+        df = pl.read_csv(resource_path("evp/EVP.csv"))
         df = df.unique(subset=['word', 'pos'])
 
         self.pos_tag_map = {

@@ -10,6 +10,7 @@ from typing import Union, Set
 import gzip
 import zipfile
 import io
+from py_lift.utils.resources import resource_path
 from py_lift.utils.core import is_digits_or_punct, contains_punct_except_apostrophe
 
 logger = logging.getLogger(__name__)
@@ -78,16 +79,17 @@ class SE_FiniteVerbAnnotator(SEL_BaseAnnotator, SEL_ListReader):
         SEL_BaseAnnotator.__init__(self, language)
         self.S = self.get_type(T_STRUCTURE)
 
-    def _get_filename_for_language(self, language):
+    def _get_filename_for_language(self, language) -> Path:
         lang_to_file = {
-            'en': '../shared_resources/resources/finite_verb_postags/finite_verb_postags_en_ptb.txt',
-            'de': '../shared_resources/resources/finite_verb_postags/finite_verb_postags_de_stts.txt',
-            'sl': '../shared_resources/resources/finite_verb_postags/sl_MULText-East_finite_verb_postags.txt',
+            'en': 'finite_verb_postags/finite_verb_postags_en_ptb.txt',
+            'de': 'finite_verb_postags/finite_verb_postags_de_stts.txt',
+            'sl': 'finite_verb_postags/sl_MULText-East_finite_verb_postags.txt',
         }
         try:
-            return lang_to_file[language]
+            filename = lang_to_file[language]
         except KeyError:
             raise ValueError(f"No list file defined for language '{language}'.")
+        return resource_path(filename)
 
     def _process(self, cas: Cas) -> bool:
         finite_verb_postags = self.read_list()
@@ -114,14 +116,15 @@ class SE_ModalVerbAnnotator(SEL_BaseAnnotator, SEL_ListReader):
         SEL_BaseAnnotator.__init__(self, language)
         self.S = self.get_type(T_STRUCTURE)
 
-    def _get_filename_for_language(self, language):
+    def _get_filename_for_language(self, language) -> Path:
         lang_to_file = {
-            'de': '../shared_resources/resources/modal_verb_postags/modal_verb_postags_de_stts.txt',
+            'de': 'modal_verb_postags/modal_verb_postags_de_stts.txt',
         }
         try:
-            return lang_to_file[language]
+            filename = lang_to_file[language]
         except KeyError:
             raise ValueError(f"No list file defined for language '{language}'.")
+        return resource_path(filename)
 
     def _process(self, cas: Cas) -> bool:
         finite_verb_postags = self.read_list()
@@ -141,7 +144,7 @@ class SE_ModalVerbAnnotator(SEL_BaseAnnotator, SEL_ListReader):
 class SE_EasyWordAnnotator(SEL_BaseAnnotator, SEL_ListReader):
 
     def __init__(self, language, ts=None):
-        filename = Path(__file__).parent.parent.parent.parent / "shared_resources" / "resources" / "easy_words" / "en_BNC_easy_words.txt"
+        filename = resource_path("easy_words/en_BNC_easy_words.txt")
         SEL_ListReader.__init__(self, filename)
         SEL_BaseAnnotator.__init__(self, language)
 
@@ -178,12 +181,13 @@ class SE_OOV_Annotator(SEL_BaseAnnotator, SEL_ListReader):
         
     def _get_path_for_language(self, language) -> Path:
         lang_to_path = {
-            'de': Path(__file__).parent.parent.parent.parent / "shared_resources" / "resources" / "lift_resources_lists" / "lift_resources_lists" / "full_form" / "hunspell_dict_de.txt.zip"
+            'de': 'lift_resources_lists/lift_resources_lists/full_form/hunspell_dict_de.txt.zip'
         }
         try:
-            return lang_to_path[language]
+            filename = lang_to_path[language]
         except KeyError:
             raise ValueError(f"No list file defined for language '{language}'.")
+        return resource_path(filename)
 
     def _uppercase_at_sentence_start(self, token, cas):
         """Check if token is at the beginning of a sentence and starts with uppercase."""
