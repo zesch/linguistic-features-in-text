@@ -144,6 +144,38 @@ class SE_ModalVerbAnnotator(SEL_PosListAnnotator):
     }
 
 
+@supported_languages('de')
+class SE_NominalizationAnnotator(SEL_ListAnnotator):
+    """
+    Marks nouns whose lemma ends in a typical suffix of nominalizations, such as "Freiheit" or "Bewegung".
+
+    Only the suffix counts, so nouns such as "Sprung" are marked as well.
+    """
+
+    STRUCTURE_NAME = "Nominalizations"
+    LIST_FILES = {
+        'de': 'nominalizations/nominalization_suffixes_de.txt',
+    }
+    # Common nouns only, no proper names
+    NOUN_TAGS = {
+        'de': 'NN',
+    }
+
+    def __init__(self, language=None):
+        super().__init__(language)
+        self.S = self.get_type(T_STRUCTURE)
+
+    def _process(self, cas: Cas) -> bool:
+        suffixes = tuple(self.read_list_for(cas))
+        noun_tag = self.NOUN_TAGS[self.language or self.get_cas_language(cas)]
+        nouns = {(pos.begin, pos.end) for pos in cas.select(T_POS) if pos.PosValue == noun_tag}
+        for lemma in cas.select(T_LEMMA):
+            # [1:] because a suffix alone is not a nominalization
+            if (lemma.begin, lemma.end) in nouns and str(lemma.value)[1:].endswith(suffixes):
+                cas.add(self.S(begin=lemma.begin, end=lemma.end, name=self.STRUCTURE_NAME))
+        return True
+
+
 @supported_languages('en')
 class SE_EasyWordAnnotator(SEL_ListAnnotator):
 
