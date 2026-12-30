@@ -20,6 +20,7 @@
 
 ### Added
 
+- `SE_EvpCefrAnnotator` also marks phrases such as "on the other hand". Their words no longer get separate levels. `phrases=False` restores the annotation of single words only.
 - `SE_ConnectivesAnnotator` for German and English marks connectives, including those of several words such as "on the other hand".
 - The list annotators can be created without a language, for example `SE_FiniteVerbAnnotator()`. They then use the list for the language of each document.
 - The rule for the stage `VEND` is now a decision table that can be edited without programming, with example sentences. `python -m py_lift.stage.check_rules` shows which row decides each example. The results of `SE_StageAnnotator` do not change.
