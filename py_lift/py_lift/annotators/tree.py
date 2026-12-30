@@ -9,7 +9,6 @@ from cassis.typesystem import TYPE_NAME_FS_ARRAY
 from py_lift.dkpro import T_TREE, T_SENT
 from py_lift.annotators.api import SEL_BaseAnnotator
 from py_lift.utils.tree import TreeBuilder
-from rwse_checker import rwse
 from pathlib import Path
 from typing import Union, List
 

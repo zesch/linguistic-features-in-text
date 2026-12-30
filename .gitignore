@@ -19,3 +19,4 @@ libudpipe_java.dylib
 .checkstyle
 settings.json
 **/__pycache__
+dist/

@@ -5,7 +5,7 @@ PyLift is the Python branch of the [LiFT library](https://github.com/zesch/lingu
 Core package:
 
 ```bash
-pip install py_lift
+pip install lift-linguistic-features-py
 ```
 
 Optional tooling dependencies (examples/workbench):

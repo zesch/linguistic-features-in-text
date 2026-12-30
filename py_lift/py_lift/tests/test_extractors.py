@@ -9,6 +9,7 @@ from py_lift.annotators.lists import SE_EasyWordAnnotator
 from py_lift.annotators.misc import SE_AbstractnessAnnotator
 
 def test_abstractness_extractor():
+    pytest.importorskip("lift_resources_lists", reason="requires the lift-resources-lists package (not on PyPI)")
     ts = load_lift_typesystem()
     gold_tokens = ["Demokratie", "ist", "eher", "abstrakt", ".", "Leben", "ist", "konkret", "."]
     gold_lemmas = ["Demokratie", "sein", "eher", "abstrakt", ".", "Leben", "sein", "konkret", "."]
