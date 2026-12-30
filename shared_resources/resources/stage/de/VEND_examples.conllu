@@ -1,0 +1,155 @@
+# sent_id = 1
+# text = Ich weiß , dass er morgen kommt .
+1	Ich	ich	PRON	PPER	_	2	nsubj	_	TopoField=VF
+2	weiß	wissen	VERB	VVFIN	_	0	root	_	TopoField=LK
+3	,	,	PUNCT	$,	_	7	punct	_	TopoField=null
+4	dass	dass	SCONJ	KOUS	_	7	mark	_	TopoField=C
+5	er	er	PRON	PPER	_	7	nsubj	_	TopoField=MF
+6	morgen	morgen	ADV	ADV	_	7	advmod	_	TopoField=MF
+7	kommt	kommen	VERB	VVFIN	_	2	ccomp	_	TopoField=VC
+8	.	.	PUNCT	$.	_	2	punct	_	TopoField=null
+
+# sent_id = 2
+# text = Ich weiß , dass er kommt .
+1	Ich	ich	PRON	PPER	_	2	nsubj	_	TopoField=VF
+2	weiß	wissen	VERB	VVFIN	_	0	root	_	TopoField=LK
+3	,	,	PUNCT	$,	_	6	punct	_	TopoField=null
+4	dass	dass	SCONJ	KOUS	_	6	mark	_	TopoField=C
+5	er	er	PRON	PPER	_	6	nsubj	_	TopoField=MF
+6	kommt	kommen	VERB	VVFIN	_	2	ccomp	_	TopoField=VC
+7	.	.	PUNCT	$.	_	2	punct	_	TopoField=null
+
+# sent_id = 3
+# text = Ich weiß , dass er kommen kann .
+1	Ich	ich	PRON	PPER	_	2	nsubj	_	TopoField=VF
+2	weiß	wissen	VERB	VVFIN	_	0	root	_	TopoField=LK
+3	,	,	PUNCT	$,	_	6	punct	_	TopoField=null
+4	dass	dass	SCONJ	KOUS	_	6	mark	_	TopoField=C
+5	er	er	PRON	PPER	_	6	nsubj	_	TopoField=MF
+6	kommen	kommen	VERB	VVINF	_	2	ccomp	_	TopoField=VC
+7	kann	können	AUX	VMFIN	_	6	aux	_	TopoField=VC
+8	.	.	PUNCT	$.	_	2	punct	_	TopoField=null
+
+# sent_id = 4
+# text = Ich glaube , dass er krank ist .
+1	Ich	ich	PRON	PPER	_	2	nsubj	_	TopoField=VF
+2	glaube	glauben	VERB	VVFIN	_	0	root	_	TopoField=LK
+3	,	,	PUNCT	$,	_	6	punct	_	TopoField=null
+4	dass	dass	SCONJ	KOUS	_	6	mark	_	TopoField=C
+5	er	er	PRON	PPER	_	6	nsubj	_	TopoField=MF
+6	krank	krank	ADJ	ADJD	_	2	ccomp	_	TopoField=MF
+7	ist	sein	AUX	VAFIN	_	6	cop	_	TopoField=VC
+8	.	.	PUNCT	$.	_	2	punct	_	TopoField=null
+
+# sent_id = 5
+# text = Ich glaube , dass sie Lehrerin geworden ist .
+1	Ich	ich	PRON	PPER	_	2	nsubj	_	TopoField=VF
+2	glaube	glauben	VERB	VVFIN	_	0	root	_	TopoField=LK
+3	,	,	PUNCT	$,	_	6	punct	_	TopoField=null
+4	dass	dass	SCONJ	KOUS	_	6	mark	_	TopoField=C
+5	sie	sie	PRON	PPER	_	6	nsubj	_	TopoField=MF
+6	Lehrerin	Lehrerin	NOUN	NN	_	2	ccomp	_	TopoField=MF
+7	geworden	werden	AUX	VAPP	_	6	cop	_	TopoField=VC
+8	ist	sein	AUX	VAFIN	_	6	aux	_	TopoField=VC
+9	.	.	PUNCT	$.	_	2	punct	_	TopoField=null
+
+# sent_id = 6
+# text = Ich suche das Buch , das ich gestern gelesen habe .
+1	Ich	ich	PRON	PPER	_	2	nsubj	_	TopoField=VF
+2	suche	suchen	VERB	VVFIN	_	0	root	_	TopoField=LK
+3	das	der	DET	ART	_	4	det	_	TopoField=MF
+4	Buch	Buch	NOUN	NN	_	2	obj	_	TopoField=MF
+5	,	,	PUNCT	$,	_	9	punct	_	TopoField=null
+6	das	der	PRON	PRELS	_	9	obj	_	TopoField=C
+7	ich	ich	PRON	PPER	_	9	nsubj	_	TopoField=MF
+8	gestern	gestern	ADV	ADV	_	9	advmod	_	TopoField=MF
+9	gelesen	lesen	VERB	VVPP	_	4	acl:relcl	_	TopoField=VC
+10	habe	haben	AUX	VAFIN	_	9	aux	_	TopoField=VC
+11	.	.	PUNCT	$.	_	2	punct	_	TopoField=null
+
+# sent_id = 7
+# text = Ich kenne den Mann , der schläft .
+1	Ich	ich	PRON	PPER	_	2	nsubj	_	TopoField=VF
+2	kenne	kennen	VERB	VVFIN	_	0	root	_	TopoField=LK
+3	den	der	DET	ART	_	4	det	_	TopoField=MF
+4	Mann	Mann	NOUN	NN	_	2	obj	_	TopoField=MF
+5	,	,	PUNCT	$,	_	7	punct	_	TopoField=null
+6	der	der	PRON	PRELS	_	7	nsubj	_	TopoField=C
+7	schläft	schlafen	VERB	VVFIN	_	4	acl:relcl	_	TopoField=VC
+8	.	.	PUNCT	$.	_	2	punct	_	TopoField=null
+
+# sent_id = 8
+# text = Ich weiß , wer kommt .
+1	Ich	ich	PRON	PPER	_	2	nsubj	_	TopoField=VF
+2	weiß	wissen	VERB	VVFIN	_	0	root	_	TopoField=LK
+3	,	,	PUNCT	$,	_	5	punct	_	TopoField=null
+4	wer	wer	PRON	PWS	_	5	nsubj	_	TopoField=C
+5	kommt	kommen	VERB	VVFIN	_	2	ccomp	_	TopoField=VC
+6	.	.	PUNCT	$.	_	2	punct	_	TopoField=null
+
+# sent_id = 9
+# text = Ich weiß , dass , wer krank ist , leidet .
+1	Ich	ich	PRON	PPER	_	2	nsubj	_	TopoField=VF
+2	weiß	wissen	VERB	VVFIN	_	0	root	_	TopoField=LK
+3	,	,	PUNCT	$,	_	10	punct	_	TopoField=null
+4	dass	dass	SCONJ	KOUS	_	10	mark	_	TopoField=C
+5	,	,	PUNCT	$,	_	7	punct	_	TopoField=null
+6	wer	wer	PRON	PWS	_	7	nsubj	_	TopoField=C
+7	krank	krank	ADJ	ADJD	_	10	csubj	_	TopoField=MF
+8	ist	sein	AUX	VAFIN	_	7	cop	_	TopoField=VC
+9	,	,	PUNCT	$,	_	7	punct	_	TopoField=null
+10	leidet	leiden	VERB	VVFIN	_	2	ccomp	_	TopoField=VC
+11	.	.	PUNCT	$.	_	2	punct	_	TopoField=null
+
+# sent_id = 10
+# text = Ob er morgen kommt ?
+1	Ob	ob	SCONJ	KOUS	_	4	mark	_	TopoField=C
+2	er	er	PRON	PPER	_	4	nsubj	_	TopoField=MF
+3	morgen	morgen	ADV	ADV	_	4	advmod	_	TopoField=MF
+4	kommt	kommen	VERB	VVFIN	_	0	root	_	TopoField=VC
+5	?	?	PUNCT	$.	_	4	punct	_	TopoField=null
+
+# sent_id = 11
+# text = Dass er kommt !
+1	Dass	dass	SCONJ	KOUS	_	3	mark	_	TopoField=C
+2	er	er	PRON	PPER	_	3	nsubj	_	TopoField=MF
+3	kommt	kommen	VERB	VVFIN	_	0	root	_	TopoField=VC
+4	!	!	PUNCT	$.	_	3	punct	_	TopoField=null
+
+# sent_id = 12
+# text = Ich heute ins Kino gehe .
+1	Ich	ich	PRON	PPER	_	5	nsubj	_	TopoField=VF
+2	heute	heute	ADV	ADV	_	5	advmod	_	TopoField=MF
+3	ins	in	ADP	APPRART	_	4	case	_	TopoField=MF
+4	Kino	Kino	NOUN	NN	_	5	obl	_	TopoField=MF
+5	gehe	gehen	VERB	VVFIN	_	0	root	_	TopoField=VC
+6	.	.	PUNCT	$.	_	5	punct	_	TopoField=null
+
+# sent_id = 13
+# text = Ich fahre , weil ich ein Auto habe .
+1	Ich	ich	PRON	PPER	_	2	nsubj	_	TopoField=VF
+2	fahre	fahren	VERB	VVFIN	_	0	root	_	TopoField=LK
+3	,	,	PUNCT	$,	_	8	punct	_	TopoField=null
+4	weil	weil	SCONJ	KOUS	_	8	mark	_	TopoField=C
+5	ich	ich	PRON	PPER	_	8	nsubj	_	TopoField=MF
+6	ein	ein	DET	ART	_	7	det	_	TopoField=MF
+7	Auto	Auto	NOUN	NN	_	8	obj	_	TopoField=MF
+8	habe	haben	AUX	VAFIN	_	2	advcl	_	TopoField=VC
+9	.	.	PUNCT	$.	_	2	punct	_	TopoField=null
+
+# sent_id = 14
+# text = Er kommt nicht , weil er noch schläft und zu Hause bleibt .
+1	Er	er	PRON	PPER	_	2	nsubj	_	TopoField=VF
+2	kommt	kommen	VERB	VVFIN	_	0	root	_	TopoField=LK
+3	nicht	nicht	PART	PTKNEG	_	2	advmod	_	TopoField=MF
+4	,	,	PUNCT	$,	_	8	punct	_	TopoField=null
+5	weil	weil	SCONJ	KOUS	_	8	mark	_	TopoField=C
+6	er	er	PRON	PPER	_	8	nsubj	_	TopoField=MF
+7	noch	noch	ADV	ADV	_	8	advmod	_	TopoField=MF
+8	schläft	schlafen	VERB	VVFIN	_	2	advcl	_	TopoField=VC
+9	und	und	CCONJ	KON	_	12	cc	_	TopoField=KOORD
+10	zu	zu	ADP	APPR	_	11	case	_	TopoField=MF
+11	Hause	Haus	NOUN	NN	_	12	obl	_	TopoField=MF
+12	bleibt	bleiben	VERB	VVFIN	_	8	conj	_	TopoField=VC
+13	.	.	PUNCT	$.	_	2	punct	_	TopoField=null
+
