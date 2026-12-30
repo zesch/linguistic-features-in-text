@@ -8,6 +8,15 @@ Core package:
 pip install lift-linguistic-features-py
 ```
 
+`SE_RWSE_Annotator` (real-word spelling errors) needs the `rwse` extra, which also
+installs torch and transformers:
+
+```bash
+pip install "lift-linguistic-features-py[rwse]"
+```
+
+In the repository, use `poetry install --extras rwse`.
+
 Optional tooling dependencies (examples/workbench):
 
 ```bash
@@ -95,6 +104,7 @@ Model-dependent tests (for example `py_lift/tests/test_preprocessing.py`) are
 marked as `requires_models` and skipped by default. Run them explicitly with:
 
 ```bash
+poetry install --extras rwse
 poetry run pytest --run-model-tests
 ```
 

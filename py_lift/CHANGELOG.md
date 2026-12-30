@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking
+
+- rwse-checker, and with it torch and transformers, is no longer installed by default. To use `SE_RWSE_Annotator`, install the extra: `pip install "lift-linguistic-features-py[rwse]"`.
+
 ### Fixed
 
 - `SE_OOV_Annotator` with `case_sensitive=True` marked known words as unknown when they were capitalised at the start of a sentence, such as "Das".

@@ -10,7 +10,6 @@ from spellchecker import SpellChecker
 from cassis.typesystem import TYPE_NAME_FS_ARRAY
 from py_lift.dkpro import T_TOKEN, T_ANOMALY, T_SUGGESTION, T_LEMMA, T_POS, T_RWSE, T_SENT
 from py_lift.annotators.api import SEL_BaseAnnotator
-from rwse_checker import rwse
 from pathlib import Path
 from typing import Union, List
 
@@ -253,11 +252,23 @@ class SE_RWSE_Annotator(SEL_BaseAnnotator):
         Checks all tokens in all sentences of the CAS object,
         suggests corrections using fill-mask if necessary,
         and adds RWSE annotations to the CAS.
+
+        Requires the optional package 'rwse-checker' (extra 'rwse').
     """
 
     def __init__(self, language: str, model_name: str, confusion_sets: Union[str, Path, List[List[str]]], magnitude: int = 10, case_sensitive=False):
         super().__init__(language=None)
-        self.checker = rwse.RWSE_Checker(
+        # Imported here, as it is optional and loads torch and transformers
+        try:
+            from rwse_checker import MASK, RWSE_Checker
+        except ImportError as exc:
+            raise ImportError(
+                "SE_RWSE_Annotator requires the optional package 'rwse-checker'. "
+                "Install it with: pip install \"lift-linguistic-features-py[rwse]\""
+            ) from exc
+
+        self.mask = MASK
+        self.checker = RWSE_Checker(
             confusion_sets=confusion_sets, 
             model_name=model_name,
             case_sensitive=case_sensitive
@@ -282,7 +293,7 @@ class SE_RWSE_Annotator(SEL_BaseAnnotator):
                     suffix = text_str[end:]
 
                     # Ensure proper spacing around mask token
-                    masked_sentence = f"{prefix.rstrip()} {rwse.MASK} {suffix.lstrip()}"
+                    masked_sentence = f"{prefix.rstrip()} {self.mask} {suffix.lstrip()}"
 
                     corrected, certainty, _ = self.checker.correct(token_str, masked_sentence, self.magnitude)
 
