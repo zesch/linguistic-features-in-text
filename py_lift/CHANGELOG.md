@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `SE_OOV_Annotator` with `case_sensitive=True` marked known words as unknown when they were capitalised at the start of a sentence, such as "Das".
+
+### Changed
+
+- Word lists are read once and then kept in memory, instead of being read again for every document. This mainly speeds up `SE_OOV_Annotator`.
+- `SEL_ListReader.read_list` returns a `frozenset`, which cannot be modified.
+- All list annotators raise `UnsupportedLanguageError` for an unsupported language, and `ValueError` if no language is given. `SE_EasyWordAnnotator` used to accept `None`.
+
+### Added
+
+- `SEL_ListAnnotator` and `SEL_PosListAnnotator` as base classes for annotators that use a list per language.
+
 ## 0.1.2
 
 ### Fixed
