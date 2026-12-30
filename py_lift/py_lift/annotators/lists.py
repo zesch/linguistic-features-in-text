@@ -4,7 +4,7 @@ from cassis import Cas
 from collections import Counter
 from py_lift.decorators import supported_languages
 from py_lift.dkpro import T_TOKEN, T_POS, T_STRUCTURE, T_LEMMA, T_SENT
-from py_lift.annotators.api import SEL_BaseAnnotator
+from py_lift.annotators.api import SEL_BaseAnnotator, UnsupportedLanguageError
 from pathlib import Path
 from functools import lru_cache
 from typing import ClassVar, FrozenSet, Mapping, TextIO, Union
@@ -58,16 +58,46 @@ class SEL_ListReader:
 
 
 class SEL_ListAnnotator(SEL_BaseAnnotator, SEL_ListReader):
-    """Base class for annotators that use one list per language."""
+    """
+    Base class for annotators that use one list per language.
+
+    Without a language, the list is chosen by the language of each document.
+    """
 
     # Language -> path of the list, relative to shared_resources/resources
     LIST_FILES: ClassVar[Mapping[str, str]] = {}
 
-    def __init__(self, language):
+    def __init__(self, language=None):
         SEL_BaseAnnotator.__init__(self, language)
-        if self.language not in self.LIST_FILES:
-            raise ValueError(f"No list file defined for language '{language}'.")
-        SEL_ListReader.__init__(self, resource_path(self.LIST_FILES[self.language]))
+        self.filename = None
+        if self.language:
+            SEL_ListReader.__init__(self, self._get_list_file(self.language))
+
+    def _get_list_file(self, language: str) -> Path:
+        if language not in self.LIST_FILES:
+            raise UnsupportedLanguageError(
+                f"{self.__class__.__name__}: no list for language '{language}'. "
+                f"Supported: {sorted(self.LIST_FILES)}"
+            )
+        return resource_path(self.LIST_FILES[language])
+
+    def read_list(self, lowercase: bool = False) -> FrozenSet[str]:
+        if self.filename is None:
+            raise ValueError(f"{self.__class__.__name__} was created without a language. Use read_list_for(cas).")
+        return super().read_list(lowercase)
+
+    def read_list_for(self, cas: Cas, lowercase: bool = False) -> FrozenSet[str]:
+        """Return the list of this annotator, or the one for the language of the document if it has none."""
+        if self.filename is not None:
+            return self.read_list(lowercase)
+
+        language = self.get_cas_language(cas)
+        if not language or language == 'x-unspecified':
+            raise ValueError(
+                f"{self.__class__.__name__}: the document has no language. "
+                "Set 'cas.document_language' or create the annotator with a language."
+            )
+        return SEL_ListReader(self._get_list_file(language)).read_list(lowercase)
 
 
 class SEL_PosListAnnotator(SEL_ListAnnotator):
@@ -75,12 +105,12 @@ class SEL_PosListAnnotator(SEL_ListAnnotator):
 
     STRUCTURE_NAME: ClassVar[str]
 
-    def __init__(self, language, ts=None):
+    def __init__(self, language=None, ts=None):
         super().__init__(language)
         self.S = self.get_type(T_STRUCTURE)
 
     def _process(self, cas: Cas) -> bool:
-        postags = self.read_list()
+        postags = self.read_list_for(cas)
         for token in cas.select(T_TOKEN):
             t_pos = cas.select_covered(type_=T_POS, covering_annotation=token)[0]
             if t_pos.get('PosValue') in postags:
@@ -121,12 +151,12 @@ class SE_EasyWordAnnotator(SEL_ListAnnotator):
         'en': 'easy_words/en_BNC_easy_words.txt',
     }
 
-    def __init__(self, language, ts=None):
+    def __init__(self, language=None, ts=None):
         super().__init__(language)
         self.EW = self.get_type("org.lift.type.EasyWord")
 
     def _process(self, cas: Cas) -> bool:
-        easy_words = self.read_list()
+        easy_words = self.read_list_for(cas)
         for lemma in cas.select(T_LEMMA):
             l_str = lemma.value
             # TODO punctuation currently counted as not easy word
@@ -148,7 +178,7 @@ class SE_OOV_Annotator(SEL_ListAnnotator):
     }
     global_oov_counter = Counter()
 
-    def __init__(self, language, case_sensitive = False, verbose = False, extra_known_tokens=None):
+    def __init__(self, language=None, case_sensitive = False, verbose = False, extra_known_tokens=None):
         super().__init__(language)
         self.S = self.get_type(T_STRUCTURE)
         self.verbose = verbose
@@ -168,7 +198,7 @@ class SE_OOV_Annotator(SEL_ListAnnotator):
         # store all sentence start offsets to speed up checks
         sentence_starts = {sentence.get('begin') for sentence in cas.select(T_SENT)}
 
-        known_tokens = self.read_list(lowercase=not self.case_sensitive)
+        known_tokens = self.read_list_for(cas, lowercase=not self.case_sensitive)
         extra_known_tokens = self.extra_known_tokens
         if not self.case_sensitive:
             extra_known_tokens = {token.lower() for token in extra_known_tokens}

@@ -40,6 +40,7 @@ class Spacy_Preprocessor:
         # we discard control characters and multiple whitespaces here to make handling offsets easier
         cleaned = self._clean_string(text)
         self.cas.sofa_string = cleaned
+        self.cas.document_language = self.language
         doc = self.nlp(cleaned)
 
         T = self.ts.get_type(T_TOKEN)
