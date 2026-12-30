@@ -89,12 +89,29 @@ class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
 
 @supported_languages('en')
 class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
-    """TODO ADD DOCUMENTATION."""
+    """
+    Annotates words with their CEFR level from the English Vocabulary Profile (EVP).
 
-    def __init__(self, language):
+    The EVP list is not part of the published package, because its terms of use do not
+    allow redistribution without permission.
+
+    :param evp_file: CSV file with the columns 'word', 'pos' and 'level'.
+        Defaults to the list in the LiFT repository.
+    """
+
+    def __init__(self, language, evp_file: Union[str, Path, None] = None):
         super().__init__(language)
 
-        df = pl.read_csv(resource_path("evp/EVP.csv"))
+        if not evp_file:
+            try:
+                evp_file = resource_path("evp/EVP.csv")
+            except FileNotFoundError as exc:
+                raise FileNotFoundError(
+                    "The English Vocabulary Profile is not included in this package for licence reasons. "
+                    "Pass your own copy as 'evp_file' (CSV with the columns 'word', 'pos' and 'level')."
+                ) from exc
+
+        df = pl.read_csv(evp_file)
         df = df.unique(subset=['word', 'pos'])
 
         self.pos_tag_map = {

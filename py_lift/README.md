@@ -51,6 +51,12 @@ from py_lift.preprocessing import Spacy_Preprocessor
 prep = Spacy_Preprocessor("en", auto_install_models=True)
 ```
 
+`SE_EvpCefrAnnotator` needs the English Vocabulary Profile, which is not included
+in the package for licence reasons. Pass your own copy with `evp_file`.
+
+The sources and licences of the included word lists are in
+[NOTICE.md](https://github.com/zesch/linguistic-features-in-text/blob/main/shared_resources/resources/NOTICE.md).
+
 ## Standalone Python example
 
 Run a non-visual end-to-end pipeline example:
@@ -94,8 +100,12 @@ poetry run pytest --run-model-tests
 3. Build distribution artifacts:
 
     ```bash
-    poetry build
+    python scripts/build_package.py
+    poetry run python scripts/check_wheel.py dist/<name of the new wheel>
     ```
+
+    Do not run `poetry build` directly: the script adds the lists from
+    `shared_resources`, which the package needs.
 
 4. Publish:
 
