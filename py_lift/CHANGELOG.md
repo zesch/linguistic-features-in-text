@@ -19,6 +19,7 @@
 
 ### Added
 
+- `FE_MATTR` calculates the moving-average type-token ratio, for all words or for single parts of speech.
 - The list annotators can be created without a language, for example `SE_FiniteVerbAnnotator()`. They then use the list for the language of each document.
 - The rule for the stage `VEND` is now a decision table that can be edited without programming, with example sentences. `python -m py_lift.stage.check_rules` shows which row decides each example. The results of `SE_StageAnnotator` do not change.
 - `SEL_ListAnnotator` and `SEL_PosListAnnotator` as base classes for annotators that use a list per language.

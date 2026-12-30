@@ -1,8 +1,9 @@
 import logging
 from cassis import Cas
-from py_lift.dkpro import T_FEATURE
-from py_lift.utils.core import get_lift_typesystem
-from typing import Callable, Any, Optional, List, Dict, Union, Tuple
+from py_lift.dkpro import T_FEATURE, T_POS, T_TOKEN
+from py_lift.utils.core import get_lift_typesystem, is_digits_or_punct
+from statistics import fmean, pstdev
+from typing import Callable, Iterable, Any, Optional, List, Dict, Union, Tuple
 from abc import ABC, abstractmethod
 
 logger = logging.getLogger(__name__)
@@ -340,3 +341,76 @@ class FE_TokenCount(FEL_AnnotationCounter):
 class FE_TreeMaxDepthStats(FEL_Min_Max_Mean):
     def __init__(self, strict: Optional[bool] = None):
         super().__init__('org.lift.type.TreeStructure', 'maxDepth', strict=strict)
+
+
+class FE_MATTR(FEL_BaseExtractor):
+    """
+    Moving-average type-token ratio: mean and standard deviation of the ratio over all windows of a fixed size.
+
+    Case is ignored, and tokens that consist only of digits or punctuation are left out.
+    If there are fewer words than the window size, all of them form one window.
+
+    With ``pos_tags``, only words with one of these tags count. There are two versions:
+
+    - ``window='tokens'``: windows of ``window_size`` words of any part of speech.
+      Windows without a word of the given part of speech are ignored.
+    - ``window='instances'``: windows of ``window_size`` consecutive words of the given part of speech.
+
+    Example: ``FE_MATTR(window_size=20, pos_tags=['NN', 'NE'], pos_name='noun')``
+
+    :param pos_tags: POS tags as in the document. One tag gives a fine-grained feature, several a coarse one.
+    :param pos_name: Name of the part of speech in the feature names. Defaults to the tags.
+    """
+
+    def __init__(
+        self,
+        window_size: int = 50,
+        pos_tags: Optional[Iterable[str]] = None,
+        pos_name: Optional[str] = None,
+        window: str = 'tokens',
+        strict: Optional[bool] = None,
+    ):
+        super().__init__(strict=strict)
+        if window_size < 1:
+            raise ValueError("'window_size' must be at least 1.")
+        if window not in ('tokens', 'instances'):
+            raise ValueError("'window' must be 'tokens' or 'instances'.")
+        if isinstance(pos_tags, str):
+            pos_tags = [pos_tags]
+        self.window_size = window_size
+        self.pos_tags = frozenset(pos_tags) if pos_tags is not None else None
+        self.pos_name = pos_name or '_'.join(sorted(self.pos_tags or ()))
+        self.window = window
+
+    def feature_name(self) -> str:
+        if self.pos_tags is None:
+            return f"MATTR_{self.window_size}"
+        return f"MATTR_{self.pos_name}_{self.window_size}_{self.window}"
+
+    def _words(self, cas: Cas) -> List[Optional[str]]:
+        """Return the words in lower case. Words with another part of speech are None."""
+        tokens = [t for t in cas.select(T_TOKEN) if not is_digits_or_punct(t.get_covered_text())]
+        words = [t.get_covered_text().lower() for t in tokens]
+        if self.pos_tags is None:
+            return words
+
+        tag_at = {pos.begin: pos.PosValue for pos in cas.select(T_POS)}
+        words = [word if tag_at.get(t.begin) in self.pos_tags else None for t, word in zip(tokens, words)]
+        if self.window == 'instances':
+            words = [word for word in words if word is not None]
+        return words
+
+    def extract(self, cas: Cas) -> bool:
+        words = self._words(cas)
+        ratios = []
+        for start in range(max(1, len(words) - self.window_size + 1)):
+            found = [word for word in words[start:start + self.window_size] if word is not None]
+            if found:
+                ratios.append(len(set(found)) / len(found))
+        if not ratios:
+            logger.info("No words found for %s", self.feature_name())
+            return False
+
+        self._add_feature(cas, f"{self.feature_name()}_mean", fmean(ratios))
+        self._add_feature(cas, f"{self.feature_name()}_stddev", pstdev(ratios))
+        return True
