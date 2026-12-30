@@ -191,12 +191,11 @@ class SE_OOV_Annotator(SEL_ListAnnotator):
             if contains_punct_except_apostrophe(check_token):
                 continue
 
-            if self.case_sensitive:
-                # lowercase token if it is at the beginning of a sentence
-                if token_begin in sentence_starts and token_text[:1].isupper():
-                    if token_text in known_tokens or token_text in extra_known_tokens:
-                        continue # do not lower case known tokens
-                    token_text = token_text.lower()                
+            if self.case_sensitive and token_begin in sentence_starts and token_text[:1].isupper():
+                # the first word of a sentence is capitalized, so its lowercase form counts as well
+                lowercased = token_text.lower()
+                if lowercased in known_tokens or lowercased in extra_known_tokens:
+                    continue
 
             if check_token not in known_tokens and check_token not in extra_known_tokens:
                 if (self.verbose):

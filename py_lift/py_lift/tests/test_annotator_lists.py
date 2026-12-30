@@ -6,6 +6,7 @@ from py_lift.annotators.api import UnsupportedLanguageError
 from py_lift.utils.core import load_lift_typesystem
 from py_lift.tests.util import construct_cas, assert_annotations
 from py_lift.tests.lift_fixtures import *
+from py_lift.dkpro import T_SENT
 from cassis import Cas
 from py_lift.annotators.lists import SE_FiniteVerbAnnotator, SE_ModalVerbAnnotator, SE_EasyWordAnnotator, SEL_ListReader, SE_OOV_Annotator
 
@@ -102,6 +103,19 @@ def test_oov_extra_known_tokens():
     SE_OOV_Annotator("de", extra_known_tokens=["TEXXT"]).process(cas)
 
     assert [s.get_covered_text() for s in cas.select("org.lift.type.Structure")] == ["iste"]
+
+def test_oov_case_sensitive_sentence_start():
+    ts = load_lift_typesystem()
+    tokens = ["Mit", "Mit", "Haus", "haus", "Texxt", "."]
+    cas = construct_cas(ts, tokens, tokens, ["APPR", "APPR", "NN", "NN", "NN", "$."])
+    S = ts.get_type(T_SENT)
+    cas.add(S(begin=0, end=len(cas.sofa_string)))
+
+    SE_OOV_Annotator("de", case_sensitive=True).process(cas)
+
+    # Only the first "Mit" is at the start of a sentence
+    assert [s.get_covered_text() for s in cas.select("org.lift.type.Structure")] == ["Mit", "haus", "Texxt"]
+    assert cas.select("org.lift.type.Structure")[0].begin > 0
 
 def test_list_is_read_once_and_shared():
     first = SE_FiniteVerbAnnotator("de").read_list()

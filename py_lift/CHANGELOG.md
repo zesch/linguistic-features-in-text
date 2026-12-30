@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- `SE_OOV_Annotator` with `case_sensitive=True` marked known words as unknown when they were capitalised at the start of a sentence, such as "Das".
+
 ### Changed
 
 - Word lists are read once and then kept in memory, instead of being read again for every document. This mainly speeds up `SE_OOV_Annotator`.
