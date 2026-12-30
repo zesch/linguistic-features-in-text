@@ -19,8 +19,10 @@ dependencies = [
   "pyconll>=3.2.0,<4.0.0",
   "lingua-language-detector>=2.1.1,<3.0.0",
   "spacy>=3.8.7,<4.0.0",
-  "rwse-checker>=0.1.0,<0.2.0",
 ]
+
+[project.optional-dependencies]
+rwse = ["rwse-checker>=0.1.0,<0.2.0"]
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.3"

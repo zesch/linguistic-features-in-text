@@ -1,3 +1,4 @@
+import sys
 
 import pytest
 from cassis.typesystem import TypeNotFoundError
@@ -64,3 +65,8 @@ def test_rwse():
         ts.create_type(T_RWSE)
         
     assert len(cas.select(T_RWSE)) == 2
+
+def test_rwse_without_optional_package(monkeypatch):
+    monkeypatch.setitem(sys.modules, "rwse_checker", None)
+    with pytest.raises(ImportError, match=r"lift-linguistic-features-py\[rwse\]"):
+        SE_RWSE_Annotator(language="de", model_name="unused", confusion_sets=[["gut", "glut"]])
