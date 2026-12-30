@@ -11,6 +11,7 @@ from typing import ClassVar, FrozenSet, Mapping, TextIO, Union
 import gzip
 import zipfile
 import io
+from py_lift.utils.phrases import PhraseFinder
 from py_lift.utils.resources import resource_path
 from py_lift.utils.core import is_digits_or_punct, contains_punct_except_apostrophe
 
@@ -142,6 +143,33 @@ class SE_ModalVerbAnnotator(SEL_PosListAnnotator):
     LIST_FILES = {
         'de': 'modal_verb_postags/modal_verb_postags_de_stts.txt',
     }
+
+
+@supported_languages('de', 'en')
+class SE_ConnectivesAnnotator(SEL_ListAnnotator):
+    """
+    Marks connectives such as "because" or "on the other hand", ignoring case.
+
+    A connective of several words is marked as one structure. The context is not considered,
+    so words that can also have another function, such as "as", are always marked.
+    """
+
+    STRUCTURE_NAME = "Connectives"
+    LIST_FILES = {
+        'de': 'connectives/connectives_de.txt',
+        'en': 'connectives/connectives_en.txt',
+    }
+
+    def __init__(self, language=None):
+        super().__init__(language)
+        self.S = self.get_type(T_STRUCTURE)
+
+    def _process(self, cas: Cas) -> bool:
+        finder = PhraseFinder(self.read_list_for(cas, lowercase=True))
+        tokens = list(cas.select(T_TOKEN))
+        for start, end in finder.find([token.get_covered_text().lower() for token in tokens]):
+            cas.add(self.S(begin=tokens[start].begin, end=tokens[end - 1].end, name=self.STRUCTURE_NAME))
+        return True
 
 
 @supported_languages('en')
