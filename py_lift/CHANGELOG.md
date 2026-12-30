@@ -1,0 +1,21 @@
+# Changelog
+
+## 0.1.2
+
+### Fixed
+
+- `py_lift.annotators.misc` could not be imported after a plain pip install, because of a stray import of `prompt_toolkit`.
+- The annotators for finite verbs, modal verbs, easy words and out-of-vocabulary tokens, and `py_lift.syntax`, could not find their word lists after a pip install. The lists are now part of the package.
+- The annotators for finite and modal verbs only worked when run from the `py_lift` folder of the repository.
+- The workbench works with cas-visualizer 0.1.5 and no longer fails when no annotator has been run yet.
+
+### Changed
+
+- Python 3.11.5 or later is required.
+- dkpro-cassis 0.12 is required. This allows lxml 6.1, which fixes a known vulnerability.
+- rwse-checker 0.1 is required. It allows transformers 5 and calculates its scores differently, so the results of `SE_RWSE_Annotator` can differ from earlier versions.
+- The package now declares its licence: GPL version 3 or later. The sources and licences of the included word lists are in `py_lift/resources/NOTICE.md`.
+
+### Added
+
+- `SE_EvpCefrAnnotator` accepts the path of an English Vocabulary Profile list as `evp_file`. The list itself is not part of the package for licence reasons.

@@ -83,7 +83,7 @@ Other examples (now also in top-level `examples/`):
 
 Short release checklist:
 
-1. Update the version in `pyproject.toml`.
+1. Update the version in `pyproject.toml` and add the changes to `CHANGELOG.md`.
 2. Run tests:
 
     ```bash
