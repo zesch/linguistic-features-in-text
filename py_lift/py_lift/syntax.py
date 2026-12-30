@@ -10,6 +10,7 @@ from collections import Counter
 from typing import List, Dict, Union, Generator, Tuple
 from py_lift.dkpro import *
 from py_lift.utils.core import read_list
+from py_lift.utils.resources import resource_path
 import statistics as stats
 
 logger = logging.getLogger(__name__)
@@ -102,7 +103,6 @@ class FE_CasToTree:
         self.offset2label_map = {}
         self.language = language
         self.ud = ud
-        from pathlib import Path
 
         if self.ud != "UD":
             postagset = "stts"
@@ -111,154 +111,58 @@ class FE_CasToTree:
             postagset = "ud"
             syntagset = "ud"
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "substituting_pronouns"
-            / f"substituting_pronouns_{language}_{postagset}.txt"
-        )
+        file_path = resource_path(f"substituting_pronouns/substituting_pronouns_{language}_{postagset}.txt")
         self.substituting_pronouns = read_list(file_path)
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "attributive_pronouns"
-            / f"attributive_pronouns_{language}_{postagset}.txt"
-        )
+        file_path = resource_path(f"attributive_pronouns/attributive_pronouns_{language}_{postagset}.txt")
         self.attributive_pronouns = read_list(file_path)
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "junktors"
-            / f"junktors_{language}_{syntagset}.txt"
-        )
+        file_path = resource_path(f"junktors/junktors_{language}_{syntagset}.txt")
         with file_path.open("r", encoding="utf-8") as f:
             js = [line.strip() for line in f]
         self.junktor_form, self.junktor_rel = re.split("\t", js[0])
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "expletives"
-            / f"expletives_{language}_{syntagset}.txt"
-        )
+        file_path = resource_path(f"expletives/expletives_{language}_{syntagset}.txt")
         with file_path.open("r", encoding="utf-8") as f:
             js = [line.strip() for line in f]
             expletive_form_list, expletive_rel_list = re.split("\t", js[0])
         self.expletive_forms = re.split(r"\s*,\s*", expletive_form_list)
         self.expletive_rels = re.split(r"\s*,\s*", expletive_rel_list)
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "finite_verb_postags"
-            / f"finite_verb_postags_{language}_{postagset}.txt"
-        )
+        file_path = resource_path(f"finite_verb_postags/finite_verb_postags_{language}_{postagset}.txt")
         self.finite_verb_tags = read_list(file_path)
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "verb_postags"
-            / f"verb_postags_{language}_{postagset}.txt"
-        )
+        file_path = resource_path(f"verb_postags/verb_postags_{language}_{postagset}.txt")
         self.verb_postags = read_list(file_path)
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "modal_verb_postags"
-            / f"modal_verb_postags_{language}_{postagset}.txt"
-        )
+        file_path = resource_path(f"modal_verb_postags/modal_verb_postags_{language}_{postagset}.txt")
         self.modal_verb_postags = read_list(file_path)
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "modal_verb_postags"
-            / f"finite_modal_verb_postags_{language}_{postagset}.txt"
-        )
+        file_path = resource_path(f"modal_verb_postags/finite_modal_verb_postags_{language}_{postagset}.txt")
         self.finite_modal_verb_postags = read_list(file_path)
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "verb_postags"
-            / f"nonfinite_verb_postags_{language}_{postagset}.txt"
-        )
+        file_path = resource_path(f"verb_postags/nonfinite_verb_postags_{language}_{postagset}.txt")
         self.nonfinite_verb_postags = read_list(file_path)
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "conjunctions"
-            / f"default_conjunction_{language}.txt"
-        )
+        file_path = resource_path(f"conjunctions/default_conjunction_{language}.txt")
         self.default_conjunction = read_list(file_path)[0]
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "tiger_syntax"
-            / f"subject_labels.txt"
-        )
+        file_path = resource_path("tiger_syntax/subject_labels.txt")
         self.subject_labels = read_list(file_path)
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "tiger_syntax"
-            / f"conjunction_labels.txt"
-        )
+        file_path = resource_path("tiger_syntax/conjunction_labels.txt")
         self.conjunction_labels = read_list(file_path)
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "personal_pronouns"
-            / f"personal_and_reflexive_pronouns_{language}_{postagset}.txt"
-        )
+        file_path = resource_path(f"personal_pronouns/personal_and_reflexive_pronouns_{language}_{postagset}.txt")
         self.personal_and_reflexive_pronouns = read_list(file_path)
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "adpositions"
-            / f"adposition_postags_{language}_{postagset}.txt"
-        )
+        file_path = resource_path(f"adpositions/adposition_postags_{language}_{postagset}.txt")
         self.adposition_postags = read_list(file_path)
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "adpositions"
-            / f"preposition_postags_{language}_{postagset}.txt"
-        )
+        file_path = resource_path(f"adpositions/preposition_postags_{language}_{postagset}.txt")
         self.preposition_postags = read_list(file_path)
 
-        file_path = (
-            Path(__file__).parent.parent.parent
-            / "shared_resources"
-            / "resources"
-            / "adpositions"
-            / f"postposition_postags_{language}_{postagset}.txt"
-        )
+        file_path = resource_path(f"adpositions/postposition_postags_{language}_{postagset}.txt")
         self.postposition_postags = read_list(file_path)
 
     def annotate(self, cas, language):
