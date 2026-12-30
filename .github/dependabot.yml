@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /py_lift
+    schedule:
+      interval: monthly
+    # Keep the published version ranges as they are unless an update needs a wider one
+    versioning-strategy: increase-if-necessary
+    groups:
+      # Major updates get their own pull requests, as they are more likely to break something
+      python-minor:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      python-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    ignore:
+      # 0.3 breaks the workbench and the Streamlit example, 0.2 is untested. Remove this once they are adapted.
+      - dependency-name: cas-visualizer
+        versions: [">=0.2"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
