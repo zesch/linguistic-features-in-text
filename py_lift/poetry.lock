@@ -705,6 +705,18 @@ files = [
 ]
 
 [[package]]
+name = "cologne-phonetics"
+version = "2.0.0"
+description = "Python implementation of the cologne-phonetics algorithm"
+optional = false
+python-versions = ">=3.8"
+groups = ["main"]
+files = [
+    {file = "cologne_phonetics-2.0.0-py3-none-any.whl", hash = "sha256:8512deca088454c5a538bcdc93370d5c1059ab69afa8ea198bef6cc107cf8244"},
+    {file = "cologne_phonetics-2.0.0.tar.gz", hash = "sha256:f7379dc2c78116d2c9b4f2122a2a93e9cf4c04360831a6968f6ffc1b7eb6c097"},
+]
+
+[[package]]
 name = "colorama"
 version = "0.4.6"
 description = "Cross-platform colored terminal text."
@@ -6801,4 +6813,4 @@ rwse = ["rwse-checker"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11.5,<3.14"
-content-hash = "4f48b1bae034d62e7c109c6845167a945344244096e8bd25dce5e505da55608e"
+content-hash = "afa6685e66034521127587a890b924a86b04dfa05b31e33b680787480d0bda5c"
