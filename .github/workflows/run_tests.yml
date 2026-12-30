@@ -57,3 +57,10 @@ jobs:
       #----------------------------------------------
       - name: Test with pytest
         run: poetry run pytest --cov
+      #----------------------------------------------
+      #    build the package and check it works without the repository
+      #----------------------------------------------
+      - name: Build and check package
+        run: |
+          python scripts/build_package.py --output "$RUNNER_TEMP/dist"
+          poetry run python scripts/check_wheel.py "$RUNNER_TEMP"/dist/*.whl

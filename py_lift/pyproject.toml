@@ -3,6 +3,7 @@ name = "lift-linguistic-features-py"
 version = "0.1.1"
 description = "Linguistic feature extraction and annotation utilities for text."
 readme = "README.md"
+license = "GPL-3.0-or-later AND (GPL-2.0-only OR GPL-3.0-only) AND CC-BY-SA-2.0-UK"
 requires-python = ">=3.11.5,<3.14"
 authors = [
   { name = "PyLift Contributors" }
@@ -37,13 +38,15 @@ url = "https://pypi.cats.fernuni-hagen.de/"
 priority = "explicit"
 
 [build-system]
-requires = ["poetry-core>=1.0.0"]
+requires = ["poetry-core>=2.2.0"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 # Explicitly tell Poetry which package directory to include.
 # The source code lives in the `py_lift` package
 packages = [{ include = "py_lift", from = "." }]
+# Copied from shared_resources by scripts/build_package.py
+include = [{ path = "py_lift/resources/**/*", format = ["sdist", "wheel"] }]
 
 [tool.pytest.ini_options]
 pythonpath = [
