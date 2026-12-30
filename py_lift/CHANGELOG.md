@@ -14,10 +14,12 @@
 
 - Word lists are read once and then kept in memory, instead of being read again for every document. This mainly speeds up `SE_OOV_Annotator`.
 - `SEL_ListReader.read_list` returns a `frozenset`, which cannot be modified.
-- All list annotators raise `UnsupportedLanguageError` for an unsupported language, and `ValueError` if no language is given. `SE_EasyWordAnnotator` used to accept `None`.
+- All list annotators raise `UnsupportedLanguageError` for an unsupported language.
+- `Spacy_Preprocessor` stores the language in the document. Annotators created for another language now raise `UnsupportedLanguageError`, instead of processing the document with the wrong resources.
 
 ### Added
 
+- The list annotators can be created without a language, for example `SE_FiniteVerbAnnotator()`. They then use the list for the language of each document.
 - `SEL_ListAnnotator` and `SEL_PosListAnnotator` as base classes for annotators that use a list per language.
 
 ## 0.1.2

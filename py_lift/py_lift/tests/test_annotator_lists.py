@@ -7,6 +7,7 @@ from py_lift.utils.core import load_lift_typesystem
 from py_lift.tests.util import construct_cas, assert_annotations
 from py_lift.tests.lift_fixtures import *
 from py_lift.dkpro import T_SENT
+from py_lift.preprocessing import Spacy_Preprocessor
 from cassis import Cas
 from py_lift.annotators.lists import SE_FiniteVerbAnnotator, SE_ModalVerbAnnotator, SE_EasyWordAnnotator, SEL_ListReader, SE_OOV_Annotator
 
@@ -137,3 +138,48 @@ def test_changed_list_is_read_again(tmp_path):
 def test_unsupported_language(annotator):
     with pytest.raises(UnsupportedLanguageError):
         annotator("xy")
+
+def _create_cas(tokens, pos_tags, language):
+    cas = construct_cas(load_lift_typesystem(), tokens, tokens, pos_tags)
+    if language:
+        cas.document_language = language
+    return cas
+
+def test_language_is_taken_from_each_document():
+    annotator = SE_FiniteVerbAnnotator()
+    documents = [
+        (["Ich", "bin"], ["PPER", "VAFIN"], "de"),
+        (["He", "runs"], ["PRP", "VBZ"], "en"),
+        (["Sie", "sehen"], ["PPER", "VVFIN"], "de"),
+    ]
+    found = []
+    for document in documents:
+        cas = _create_cas(*document)
+        annotator.process(cas)
+        found += [s.get_covered_text() for s in cas.select("org.lift.type.Structure")]
+    assert found == ["bin", "runs", "sehen"]
+
+@pytest.mark.parametrize("language", [None, "x-unspecified"])
+def test_document_without_language(language):
+    cas = _create_cas(["Ich", "bin"], ["PPER", "VAFIN"], language)
+    with pytest.raises(ValueError, match="document has no language"):
+        SE_FiniteVerbAnnotator().process(cas)
+
+def test_document_with_unsupported_language():
+    cas = _create_cas(["Je", "suis"], ["PRON", "AUX"], "fr")
+    with pytest.raises(UnsupportedLanguageError, match="'fr'"):
+        SE_FiniteVerbAnnotator().process(cas)
+
+def test_read_list_without_language():
+    with pytest.raises(ValueError, match="read_list_for"):
+        SE_FiniteVerbAnnotator().read_list()
+
+@pytest.mark.requires_models
+def test_language_is_set_by_preprocessor():
+    annotator = SE_FiniteVerbAnnotator()
+    found = []
+    for language, text in (("de", "Ich bin hier."), ("en", "He runs home.")):
+        cas = Spacy_Preprocessor(language).run(text)
+        annotator.process(cas)
+        found += [s.get_covered_text() for s in cas.select("org.lift.type.Structure")]
+    assert found == ["bin", "runs"]
