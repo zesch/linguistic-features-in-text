@@ -1,4 +1,4 @@
-# Third-party resources
+# Sources and licences of the resources
 
 ## easy_words/en_BNC_easy_words.txt
 
@@ -14,3 +14,9 @@ Full word forms generated from the German Hunspell dictionary de_DE_frami.
 - Source: igerman98, <https://www.j3e.de/ispell/igerman98/>, with the "frami" add-on, <https://github.com/LibreOffice/dictionaries/tree/master/de>
 - Copyright: (C) 1998-2017 Björn Jacke; add-on by Franz Michael Baumann
 - Licence: GNU General Public License, version 2 or 3. It is distributed here under version 3.
+
+## Other lists
+
+All other lists in the Python package were created by LiFT contributors and are available under the licence of LiFT, the GNU General Public License, version 3 or later.
+
+The English Vocabulary Profile lists in `evp/` and `english_vocabulary_profile/` are not covered by this and are not part of the Python package.

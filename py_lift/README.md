@@ -54,6 +54,7 @@ prep = Spacy_Preprocessor("en", auto_install_models=True)
 `SE_EvpCefrAnnotator` needs the English Vocabulary Profile, which is not included
 in the package for licence reasons. Pass your own copy with `evp_file`.
 
+PyLift is licensed under the GNU General Public License, version 3 or later.
 The sources and licences of the included word lists are in
 [NOTICE.md](https://github.com/zesch/linguistic-features-in-text/blob/main/shared_resources/resources/NOTICE.md).
 

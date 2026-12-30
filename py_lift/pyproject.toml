@@ -3,7 +3,7 @@ name = "lift-linguistic-features-py"
 version = "0.1.1"
 description = "Linguistic feature extraction and annotation utilities for text."
 readme = "README.md"
-license = "GPL-3.0-only AND CC-BY-SA-2.0-UK"
+license = "GPL-3.0-or-later AND (GPL-2.0-only OR GPL-3.0-only) AND CC-BY-SA-2.0-UK"
 requires-python = ">=3.11.5,<3.14"
 authors = [
   { name = "PyLift Contributors" }
