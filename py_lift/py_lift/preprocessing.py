@@ -1,7 +1,7 @@
 import logging
 import unicodedata
 from cassis import Cas
-from py_lift.dkpro import T_TOKEN, T_SENT, T_POS, T_DEP, T_LEMMA
+from py_lift.dkpro import T_TOKEN, T_SENT, T_POS, T_DEP, T_LEMMA, T_NOUN_CHUNK
 from py_lift.model_setup import ensure_spacy_model
 from py_lift.utils.core import get_lift_typesystem
 
@@ -90,5 +90,11 @@ class Spacy_Preprocessor:
                 flavor='basic'
             )
             self.cas.add(cas_dep)
+
+        # spaCy does not support noun phrases for all languages, e.g. not for Slovenian
+        if doc.vocab.get_noun_chunks is not None:
+            NC = self.ts.get_type(T_NOUN_CHUNK)
+            for chunk in doc.noun_chunks:
+                self.cas.add(NC(begin=chunk.start_char, end=chunk.end_char, chunkValue=chunk.label_))
 
         return self.cas

@@ -294,12 +294,33 @@ class FE_NumberOfSpellingAnomalies(FEL_AnnotationCounter):
         super().__init__('SpellingAnomaly', strict=strict)
 
 class FE_NounPhrasesPerSentence(FEL_AnnotationRatio):
+    """
+    Noun phrases per sentence.
+
+    Without noun phrases in a document whose language is not in ``LANGUAGES``, no feature is added,
+    because the preprocessing cannot find them. In strict mode, this raises an error.
+    """
+
+    # Languages for which Spacy_Preprocessor annotates noun phrases
+    LANGUAGES = frozenset({'de', 'en', 'fr', 'tr'})
+
     def __init__(self, strict: Optional[bool] = None):
         super().__init__(
             FEL_AnnotationCounter('NC', strict=strict),
             FEL_AnnotationCounter('Sentence', strict=strict),
             strict=strict
         )
+
+    def extract(self, cas: Cas) -> bool:
+        language = cas.document_language
+        known = language and language != 'x-unspecified'
+        if known and language.split('-')[0] not in self.LANGUAGES and not self.counter_dividend.count(cas):
+            message = f"Noun phrases are not annotated for language '{language}', so they cannot be counted."
+            if self.strict:
+                raise ValueError(message)
+            logger.warning(message)
+            return False
+        return super().extract(cas)
 
 class FE_TokensPerSentence(FEL_AnnotationRatio):
     def __init__(self, strict: Optional[bool] = None):
