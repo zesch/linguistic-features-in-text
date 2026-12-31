@@ -5,8 +5,29 @@ from cassis import Cas
 from py_lift.preprocessing import Spacy_Preprocessor
 from py_lift.dkpro import T_TOKEN, T_POS, T_DEP, T_SENT
 
-pytestmark = pytest.mark.requires_models
+def test_undetected_language_is_reported():
+    with pytest.raises(ValueError, match="could not be detected"):
+        Spacy_Preprocessor().run("123 456")
 
+def test_detected_language_without_model_is_reported():
+    with pytest.raises(ValueError, match="detected as 'nl', which is not supported"):
+        Spacy_Preprocessor().run("Dit is een kleine test van de taal.")
+
+def test_model_name_needs_a_language():
+    with pytest.raises(ValueError, match="together with 'language'"):
+        Spacy_Preprocessor(model_name="de_core_news_sm")
+
+@pytest.mark.requires_models
+def test_language_is_detected_for_each_text():
+    preprocessor = Spacy_Preprocessor()
+    texts = {"de": "Das ist ein kurzer Text.", "en": "This is a short text.", "fr": "Ceci est un texte court."}
+    for language, text in texts.items():
+        cas = preprocessor.run(text)
+        assert cas.document_language == language
+        pos = [p.PosValue for p in cas.select(T_POS)]
+        assert pos == [p.PosValue for p in Spacy_Preprocessor(language).run(text).select(T_POS)]
+
+@pytest.mark.requires_models
 def test_spacy_preprocessing():
     ts = load_lift_typesystem()
     text = "Demokratie ist eher abstrakt. Leben ist konkret."
@@ -55,12 +76,14 @@ def test_spacy_preprocessing():
     for i in range(len(found_dep)):
         assert found_dep[i] == [gold_dep[i][0], gold_dep[i][1], gold_dep[i][3]]
 
+@pytest.mark.requires_models
 def test_spacy_tr():
     ts = load_lift_typesystem()
     text = "Okulda Türkçe öğrendim ama çok kötü konuşuyorum."
     spacy = Spacy_Preprocessor(language='tr')
     cas = spacy.run(text)
 
+@pytest.mark.requires_models
 def test_spacy_prepro_en():
     text = 'This is a test. A small one.'
     ts = load_lift_typesystem()
