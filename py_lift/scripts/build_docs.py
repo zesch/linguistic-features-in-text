@@ -54,6 +54,7 @@ def main() -> int:
         source = Path(folder) / "docs"
         shutil.copytree(REPO / "docs", source)
         shutil.copy(REPO / "py_lift" / "examples" / "pure_python_pipeline.py", source)  # shown in the tutorial
+        shutil.copy(REPO / "assets" / "img" / "logo.png", source / "_static")
         for page in source.glob("*.md"):
             page.write_text(fix_links(page.read_text(encoding="utf-8"), "docs"), encoding="utf-8")
         for name, content in generated_pages().items():

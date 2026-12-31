@@ -30,3 +30,12 @@ changelog
 
 reference/*
 ```
+
+```{toctree}
+:hidden:
+:caption: Project
+
+GitHub <https://github.com/zesch/linguistic-features-in-text>
+Report a problem <https://github.com/zesch/linguistic-features-in-text/issues>
+Python package (PyPI) <https://pypi.org/project/lift-linguistic-features-py/>
+```

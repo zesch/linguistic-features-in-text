@@ -1,0 +1,10 @@
+/* The logo has a white background, so it needs a margin in dark mode */
+.sidebar-logo.only-dark {
+    background: white;
+    border-radius: 0.5rem;
+    padding: 0.5rem;
+}
+
+.sidebar-logo {
+    max-width: 10rem;
+}
