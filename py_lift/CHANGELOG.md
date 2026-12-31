@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 ### Breaking
 
 - rwse-checker, and with it torch and transformers, is no longer installed by default. To use `SE_RWSE_Annotator`, install the extra: `pip install "lift-linguistic-features-py[rwse]"`.
+- `Spacy_Preprocessor` stores the language in the document. Annotators created for another language now raise `UnsupportedLanguageError`, instead of processing the document with the wrong resources.
 
 ### Fixed
 
@@ -15,17 +16,16 @@
 
 ### Changed
 
+- `SE_EvpCefrAnnotator` also marks phrases such as "on the other hand". Their words no longer get separate levels. `phrases=False` restores the annotation of single words only.
 - Word lists are read once and then kept in memory, instead of being read again for every document. This mainly speeds up `SE_OOV_Annotator`.
 - `SEL_ListReader.read_list` returns a `frozenset`, which cannot be modified.
 - All list annotators raise `UnsupportedLanguageError` for an unsupported language.
-- `Spacy_Preprocessor` stores the language in the document. Annotators created for another language now raise `UnsupportedLanguageError`, instead of processing the document with the wrong resources.
 
 ### Added
 
 - `SE_AuxiliaryVerbAnnotator` for German and English marks the forms of auxiliary verbs, as in the Java version.
 - `SE_ConnectivesAnnotator` for German and English marks connectives, including those of several words such as "on the other hand".
 - `Spacy_Preprocessor` annotates noun phrases for German, English, French and Turkish, so that `FE_NounPhrasesPerSentence` can count them. For other languages, the feature is not added, instead of being 0.
-- `SE_EvpCefrAnnotator` also marks phrases such as "on the other hand". Their words no longer get separate levels. `phrases=False` restores the annotation of single words only.
 - `Spacy_Preprocessor` can be created without a language. It then detects the language of each text.
 - `FE_MATTR` calculates the moving-average type-token ratio, for all words or for single parts of speech.
 - The list annotators can be created without a language, for example `SE_FiniteVerbAnnotator()`. They then use the list for the language of each document.
@@ -33,8 +33,8 @@
 - The rule for the stage `VEND` is now a decision table that can be edited without programming, with example sentences. `python -m py_lift.stage.check_rules` shows which row decides each example. The results of `SE_StageAnnotator` do not change.
 - `SE_PhoneticAnnotator` adds a phonetic code to each token, which is the same for words that sound similar. It uses Cologne phonetics for German and Soundex for English. This adds the small dependency `cologne-phonetics`.
 - `SEL_ListAnnotator` and `SEL_PosListAnnotator` as base classes for annotators that use a list per language.
-- The documentation shows what LiFT can measure by topic, and what works for each language. For this, all annotators and features have labels (`@describes` in `py_lift.catalog`), and `SYNTAX_FEATURES` describes the 30 features of `FE_CasToTree`.
-- Documentation with an overview of all annotators and features, generated from the code. Build it with `python scripts/build_docs.py`.
+- A [documentation website](https://zesch.github.io/linguistic-features-in-text/) shows what LiFT can measure, by topic and by language. It is generated from the code.
+- All annotators and features have labels with their topic and what they need (`@describes` in `py_lift.catalog`). `SYNTAX_FEATURES` describes the 30 features of `FE_CasToTree`.
 
 ## 0.1.2
 
