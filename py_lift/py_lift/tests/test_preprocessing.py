@@ -3,7 +3,8 @@ import pytest
 from py_lift.utils.core import load_lift_typesystem
 from cassis import Cas
 from py_lift.preprocessing import Spacy_Preprocessor
-from py_lift.dkpro import T_TOKEN, T_POS, T_DEP, T_SENT
+from py_lift.dkpro import T_TOKEN, T_POS, T_DEP, T_SENT, T_NOUN_CHUNK, T_FEATURE
+from py_lift.extractors import FE_NounPhrasesPerSentence
 
 def test_undetected_language_is_reported():
     with pytest.raises(ValueError, match="could not be detected"):
@@ -140,3 +141,20 @@ def test_spacy_prepro_en():
         assert expected_pos[i] == actual_pos[i]
     for i in range(len(actual_dependencies)):
         assert expected_dependencies[i] == actual_dependencies[i]
+
+@pytest.mark.parametrize("language, text, expected", [
+    ("de", "Der alte Mann aus Hagen kauft ein neues Buch.", ["Der alte Mann", "Hagen", "ein neues Buch"]),
+    ("en", "The old man buys a new book.", ["The old man", "a new book"]),
+    ("fr", "Le vieil homme achète un livre.", ["Le vieil homme", "un livre"]),
+    ("tr", "Yaşlı adam yeni bir kitap aldı.", ["Yaşlı adam", "yeni bir kitap"]),
+])
+def test_noun_phrases(language, text, expected):
+    cas = Spacy_Preprocessor(language).run(text)
+    assert [nc.get_covered_text() for nc in cas.select(T_NOUN_CHUNK)] == expected
+
+    assert FE_NounPhrasesPerSentence().extract(cas)
+    assert [f.value for f in cas.select(T_FEATURE)] == [len(expected)]
+
+def test_no_noun_phrases_for_slovenian():
+    cas = Spacy_Preprocessor("sl").run("Stari mož kupi novo knjigo.")
+    assert not cas.select(T_NOUN_CHUNK)
