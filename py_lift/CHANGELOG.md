@@ -21,6 +21,7 @@
 
 ### Added
 
+- `SE_AuxiliaryVerbAnnotator` for German and English marks the forms of auxiliary verbs, as in the Java version.
 - `Spacy_Preprocessor` annotates noun phrases for German, English, French and Turkish, so that `FE_NounPhrasesPerSentence` can count them. For other languages, the feature is not added, instead of being 0.
 - `Spacy_Preprocessor` can be created without a language. It then detects the language of each text.
 - The list annotators can be created without a language, for example `SE_FiniteVerbAnnotator()`. They then use the list for the language of each document.
