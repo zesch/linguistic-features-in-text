@@ -142,6 +142,7 @@ def test_spacy_prepro_en():
     for i in range(len(actual_dependencies)):
         assert expected_dependencies[i] == actual_dependencies[i]
 
+@pytest.mark.requires_models
 @pytest.mark.parametrize("language, text, expected", [
     ("de", "Der alte Mann aus Hagen kauft ein neues Buch.", ["Der alte Mann", "Hagen", "ein neues Buch"]),
     ("en", "The old man buys a new book.", ["The old man", "a new book"]),
@@ -155,6 +156,7 @@ def test_noun_phrases(language, text, expected):
     assert FE_NounPhrasesPerSentence().extract(cas)
     assert [f.value for f in cas.select(T_FEATURE)] == [len(expected)]
 
+@pytest.mark.requires_models
 def test_no_noun_phrases_for_slovenian():
     cas = Spacy_Preprocessor("sl").run("Stari mož kupi novo knjigo.")
     assert not cas.select(T_NOUN_CHUNK)
