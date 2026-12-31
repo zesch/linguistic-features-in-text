@@ -21,11 +21,14 @@ st.title('LiFT Workbench')
 
 text = st.text_area('Enter text', value="Das ist ein einfacher Beispielsatz. Hier ist ein zweiter Satz mit einem Fehler: einfcher.")    
 language_detected = detect_language(text)
-st.write(f'Detected language: {language_detected}')
+st.write(f'Detected language: {language_detected or "unknown"}')
 
 ts = load_lift_typesystem()
-spacy = Spacy_Preprocessor(language=language_detected)
-cas = spacy.run(text)
+try:
+    cas = Spacy_Preprocessor(language=language_detected).run(text)
+except ValueError as e:
+    st.error(str(e))
+    st.stop()
 
 classes_SEL = get_all_subclasses(misc, SEL_BaseAnnotator)
 classes_freq = get_all_subclasses(frequency, SEL_BaseAnnotator)

@@ -2,17 +2,14 @@ import sys
 
 import pytest
 from cassis.typesystem import TypeNotFoundError
-from py_lift.preprocessing import Spacy_Preprocessor
 from py_lift.annotators.misc import SE_SpellErrorAnnotator, SE_RWSE_Annotator
 from py_lift.dkpro import T_ANOMALY, T_RWSE
 from py_lift.tests.lift_fixtures import *
+from py_lift.tests.saved_input import load_saved
 from py_lift.tests.util import construct_cas
 
-@pytest.mark.requires_models
 def test_spelling_annotator_de():
-    text = "Das iste einex Biespeil fürr Texxt mit viehle Feler."
-    spacy = Spacy_Preprocessor(language='de')
-    cas = spacy.run(text)
+    cas = load_saved("de_spelling_errors")
     SE_SpellErrorAnnotator("de").process(cas)
 
     for anomaly in cas.select(T_ANOMALY):
@@ -42,6 +39,7 @@ def test_spelling_annotator_unknown_language(cas_en_simple):
 
 @pytest.mark.requires_models
 def test_rwse():
+    pytest.importorskip("rwse_checker", reason="requires the extra 'rwse'")
     ts = load_lift_typesystem()
     cas = Cas(typesystem=ts)
     cas.sofa_string = "Ich bin ein Besenstiel und sehe glut aus."

@@ -146,6 +146,32 @@ class SE_ModalVerbAnnotator(SEL_PosListAnnotator):
 
 
 @supported_languages('de', 'en')
+class SE_AuxiliaryVerbAnnotator(SEL_ListAnnotator):
+    """
+    Marks all forms of the verbs that can be auxiliaries.
+
+    The context is not considered, so "habe" is also marked in "Ich habe ein Auto".
+    """
+
+    STRUCTURE_NAME = "AuxiliaryVerb"
+    LIST_FILES = {
+        'de': 'auxiliary_verbs/auxiliary_verbs_de.txt',
+        'en': 'auxiliary_verbs/auxiliary_verbs_en.txt',
+    }
+
+    def __init__(self, language=None):
+        super().__init__(language)
+        self.S = self.get_type(T_STRUCTURE)
+
+    def _process(self, cas: Cas) -> bool:
+        auxiliaries = self.read_list_for(cas, lowercase=True)
+        for token in cas.select(T_TOKEN):
+            if token.get_covered_text().lower() in auxiliaries:
+                cas.add(self.S(begin=token.begin, end=token.end, name=self.STRUCTURE_NAME))
+        return True
+
+
+@supported_languages('de', 'en')
 class SE_ConnectivesAnnotator(SEL_ListAnnotator):
     """
     Marks connectives such as "because" or "on the other hand", ignoring case.
