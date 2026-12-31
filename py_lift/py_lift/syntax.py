@@ -93,6 +93,8 @@ class StuffRegistry:
 
 
 class FE_CasToTree:
+    """Calculates syntactic features from dependency trees. Only supports German."""
+
     def __init__(self, layer, ts, language, ud):
         # TODO do we need the option of selecting from multiple different tagsets for a given language?
         supported_langs = ["de"]

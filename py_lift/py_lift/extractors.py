@@ -111,6 +111,8 @@ def _sanitize(values: List[str]) -> List[str]:
     return [v.strip().lower() for v in values]
 
 class FEL_FeatureValueCounter(FEL_BaseExtractor, FEL_BaseCounter):
+    """Counts the annotations of a type that have certain values in one of their attributes."""
+
     allowed_feature_values: List[str]
 
     def __init__(
@@ -172,6 +174,12 @@ class FEL_FeatureValueCounter(FEL_BaseExtractor, FEL_BaseCounter):
         return True
 
 class FEL_AnnotationRatio(FEL_BaseExtractor):
+    """
+    Divides the result of one counter by that of another.
+
+    :param zero_division_policy: What to do if the divisor is 0: ``zero``, ``nan``, ``skip`` or ``raise``.
+    """
+
     def __init__(
         self,
         counter_dividend: FEL_BaseCounter,
@@ -208,6 +216,8 @@ class FEL_AnnotationRatio(FEL_BaseExtractor):
         return True
 
 class FEL_Length(FEL_BaseExtractor):
+    """Minimum, maximum and mean length of the annotations of a type, in characters."""
+
     def __init__(self, annotation_type: str, strict: Optional[bool] = None):
         super().__init__(strict=strict)
         self.annotation_type = annotation_type
@@ -239,6 +249,8 @@ class FEL_Length(FEL_BaseExtractor):
         return True
 
 class FEL_Min_Max_Mean(FEL_BaseExtractor):
+    """Minimum, maximum and mean of a numeric attribute of the annotations of a type."""
+
     def __init__(self, annotation_type: str, feature_path: str, strict: Optional[bool] = None):
         super().__init__(strict=strict)
         self.annotation_type = annotation_type
@@ -291,6 +303,8 @@ class FEL_Min_Max_Mean(FEL_BaseExtractor):
 
 
 class FE_NumberOfSpellingAnomalies(FEL_AnnotationCounter):
+    """Number of spelling errors. Needs `SE_SpellErrorAnnotator`."""
+
     def __init__(self, strict: Optional[bool] = None):
         super().__init__('SpellingAnomaly', strict=strict)
 
@@ -324,6 +338,8 @@ class FE_NounPhrasesPerSentence(FEL_AnnotationRatio):
         return super().extract(cas)
 
 class FE_TokensPerSentence(FEL_AnnotationRatio):
+    """Number of tokens per sentence."""
+
     def __init__(self, strict: Optional[bool] = None):
         super().__init__(
             FEL_AnnotationCounter('Token', strict=strict),
@@ -332,6 +348,8 @@ class FE_TokensPerSentence(FEL_AnnotationRatio):
         )
 
 class FE_EasyWordRatio(FEL_AnnotationRatio):
+    """Number of easy words per token. Needs `SE_EasyWordAnnotator`."""
+
     def __init__(self, strict: Optional[bool] = None):
         super().__init__(
             FEL_AnnotationCounter('EasyWord', strict=strict),
@@ -340,26 +358,36 @@ class FE_EasyWordRatio(FEL_AnnotationRatio):
         )
 
 class FE_AbstractnessStats(FEL_Min_Max_Mean):
+    """Minimum, maximum and mean of the abstractness ratings. Needs `SE_AbstractnessAnnotator`."""
+
     def __init__(self, strict: Optional[bool] = None):
         super().__init__('org.lift.type.AbstractnessConcreteness', 'value', strict=strict)
 
 
 class FE_AverageTokenLength(FEL_Length):
+    """Minimum, maximum and mean token length, in characters."""
+
     def __init__(self, strict: Optional[bool] = None):
         super().__init__('Token', strict=strict)
     # Das Feature heißt: 'Token_length_mean'
 
 class FE_SentenceCount(FEL_AnnotationCounter):
+    """Number of sentences."""
+
     def __init__(self, strict: Optional[bool] = None):
         super().__init__('Sentence', strict=strict)
     # Das Feature heißt: 'Sentence_COUNT'
 
 class FE_TokenCount(FEL_AnnotationCounter):
+    """Number of tokens."""
+
     def __init__(self, strict: Optional[bool] = None):
         super().__init__('Token', strict=strict)
     # Das Feature heißt: 'Sentence_COUNT'
 
 class FE_TreeMaxDepthStats(FEL_Min_Max_Mean):
+    """Minimum, maximum and mean depth of the dependency trees. Needs `SE_TreeStructureAnnotator`."""
+
     def __init__(self, strict: Optional[bool] = None):
         super().__init__('org.lift.type.TreeStructure', 'maxDepth', strict=strict)
 

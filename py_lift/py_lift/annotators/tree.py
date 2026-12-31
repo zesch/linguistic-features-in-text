@@ -15,9 +15,7 @@ from typing import Union, List
 logger = logging.getLogger(__name__)
 
 class SE_TreeStructureAnnotator(SEL_BaseAnnotator):
-    """
-        # TODO
-    """
+    """Adds the maximum depth of the dependency tree to each sentence, as ``TreeStructure``."""
 
     def __init__(self):
         super().__init__(language=None)

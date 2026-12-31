@@ -32,6 +32,7 @@
 - The rule for the stage `VEND` is now a decision table that can be edited without programming, with example sentences. `python -m py_lift.stage.check_rules` shows which row decides each example. The results of `SE_StageAnnotator` do not change.
 - `SE_PhoneticAnnotator` adds a phonetic code to each token, which is the same for words that sound similar. It uses Cologne phonetics for German and Soundex for English. This adds the small dependency `cologne-phonetics`.
 - `SEL_ListAnnotator` and `SEL_PosListAnnotator` as base classes for annotators that use a list per language.
+- Documentation with an overview of all annotators and features, generated from the code. Build it with `python scripts/build_docs.py`.
 
 ## 0.1.2
 

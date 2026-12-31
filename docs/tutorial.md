@@ -1,0 +1,30 @@
+# Tutorial
+
+LiFT works in three steps:
+
+1. **Preprocessing** turns a text into a document with tokens, sentences, lemmas, parts of speech and dependencies. The document is a [CAS](https://github.com/dkpro/dkpro-cassis), which stores all annotations together with the text.
+2. **Annotators** (`SE_...`) add linguistic structures to the document, such as spelling errors.
+3. **Extractors** (`FE_...` and `FEL_...`) calculate features from the document and its annotations.
+
+This example finds spelling errors in an English text, and calculates how easy it is to read. It is the file `py_lift/examples/pure_python_pipeline.py`.
+
+```{literalinclude} pure_python_pipeline.py
+:language: python
+```
+
+Some points to note:
+
+- Extractors only see what is in the document. `FEL_AnnotationCounter("SpellingAnomaly")` would report 0 without `SE_SpellErrorAnnotator`.
+- `df_features` returns all features of a document as a table.
+- `auto_install_models=True` installs a missing spaCy model automatically.
+
+To look at the annotations instead of counting them, select them from the document:
+
+```python
+from py_lift.dkpro import T_ANOMALY
+
+for error in cas.select(T_ANOMALY):
+    print(error.get_covered_text())
+```
+
+All other annotators and features are listed in [Annotators and features](overview.md).

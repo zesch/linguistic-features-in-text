@@ -97,6 +97,17 @@ Other examples (now also in top-level `examples/`):
 - `examples/visualization_streamlit.py`
 - `examples/visualization_notebook.ipynb`
 
+## Documentation
+
+```bash
+poetry install --with docs
+poetry run python scripts/build_docs.py
+```
+
+This creates a website in `dist/docs`. The overview of annotators and features, the
+reference and the pages about the shared resources are generated from the code and the
+resources, so new annotators appear automatically. Their descriptions come from the docstrings.
+
 ## Release (PyPI)
 
 Short release checklist:
