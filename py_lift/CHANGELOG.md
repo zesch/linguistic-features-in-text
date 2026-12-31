@@ -24,6 +24,7 @@
 - `SE_AuxiliaryVerbAnnotator` for German and English marks the forms of auxiliary verbs, as in the Java version.
 - `SE_ConnectivesAnnotator` for German and English marks connectives, including those of several words such as "on the other hand".
 - `Spacy_Preprocessor` annotates noun phrases for German, English, French and Turkish, so that `FE_NounPhrasesPerSentence` can count them. For other languages, the feature is not added, instead of being 0.
+- `SE_EvpCefrAnnotator` also marks phrases such as "on the other hand". Their words no longer get separate levels. `phrases=False` restores the annotation of single words only.
 - `Spacy_Preprocessor` can be created without a language. It then detects the language of each text.
 - The list annotators can be created without a language, for example `SE_FiniteVerbAnnotator()`. They then use the list for the language of each document.
 - The rule for the stage `VEND` is now a decision table that can be edited without programming, with example sentences. `python -m py_lift.stage.check_rules` shows which row decides each example. The results of `SE_StageAnnotator` do not change.

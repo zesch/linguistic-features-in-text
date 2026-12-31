@@ -66,3 +66,38 @@ def test_equal_levels_give_a_stable_result(tmp_path):
 def test_unknown_level_is_reported(tmp_path):
     with pytest.raises(ValueError, match="'7' is not a CEFR level"):
         _annotate(tmp_path, ["run,verb,7"], ["run"], ["VB"])
+
+
+PHRASES = [
+    "on the one hand ... on the other hand,phrase,3", "hand,noun,1", "other,adjective,2",
+    "give up,phrasal verb,4", "give up,phrasal verb,3", "give,verb,1",
+    "turn off sth or turn sth off,phrasal verb,2", "turn,verb,1",
+    "look forward to sth/doing sth,phrasal verb,3",
+    "at/from the outset,phrase,6", "outset,noun,6",
+]
+
+
+def _annotate_phrases(tmp_path, text, lemmas, **parameters):
+    evp_file = tmp_path / "evp.csv"
+    evp_file.write_text("word,pos,level\n" + "\n".join(PHRASES) + "\n", encoding="utf-8")
+    tokens = text.split()
+    cas = construct_cas(load_lift_typesystem(), tokens, lemmas.split(), ["X"] * len(tokens))
+    SE_EvpCefrAnnotator("en", evp_file=evp_file, **parameters).process(cas)
+    return [(a.get_covered_text(), a.level) for a in cas.select("org.lift.type.EvpCefr")]
+
+
+@pytest.mark.parametrize("text, lemmas, expected", [
+    ("On the other hand , my hand", "on the other hand , my hand", [("On the other hand", 3), ("hand", 1)]),
+    ("They gave up", "they give up", [("gave up", 3)]),  # inflected, lowest of two levels
+    ("Turn off the light", "turn off the light", [("Turn off", 2)]),
+    ("Looking forward to it", "look forward to it", [("Looking forward to", 3)]),
+    ("Turn it off", "turn it off", [("Turn", 1)]),  # interrupted phrases are not found
+    ("from the outset", "from the outset", [("outset", 6)]),  # neither are alternatives in the list
+])
+def test_phrases(tmp_path, text, lemmas, expected):
+    assert _annotate_phrases(tmp_path, text, lemmas) == expected
+
+
+def test_phrases_can_be_switched_off(tmp_path):
+    text = "On the other hand"
+    assert _annotate_phrases(tmp_path, text, text.lower(), phrases=False) == [("other", 2), ("hand", 1)]
