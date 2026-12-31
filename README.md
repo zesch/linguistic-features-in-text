@@ -10,6 +10,8 @@ LiFT is currently maintained by:
 
 See: [First Steps with LiFT](docs/first-steps.md)
 
+The [documentation](https://zesch.github.io/linguistic-features-in-text/) lists all annotators and features.
+
 ## Philosophy
 We rely on a UIMA CAS repesentation model based on the [DKPro Core](https://dkpro.github.io/dkpro-core/) type system and preprocessing components.
 This makes LiFT multi-lingual, supporting all the [languages](https://dkpro.github.io/dkpro-core/releases/2.2.0/docs/model-reference.html) included in DKPro Core.
