@@ -1,7 +1,7 @@
 """
 Build the documentation as a website, including the pages that come from the code and the resources.
 
-Run it in the folder 'py_lift':
+Run it in the folder 'py_lift', with Python 3.13:
     poetry install --with docs
     poetry run python scripts/build_docs.py
 """

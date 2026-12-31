@@ -39,9 +39,10 @@ cas-visualizer = "^0.1.5"
 optional = true
 
 [tool.poetry.group.docs.dependencies]
-sphinx = "^9.0.0"
-myst-parser = "^5.0.0"
-furo = ">=2025.12.19"
+# Older versions of sphinx need a docutils with known vulnerabilities, 9.2 needs Python 3.13
+sphinx = { version = "^9.2.0", python = ">=3.13" }
+myst-parser = { version = "^5.0.0", python = ">=3.13" }
+furo = { version = ">=2025.12.19", python = ">=3.13" }
 
 [[tool.poetry.source]]
 name = "catalpa-pypi"
