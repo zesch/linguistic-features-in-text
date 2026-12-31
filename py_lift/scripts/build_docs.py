@@ -17,11 +17,15 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
+from babel import Locale
+
 import py_lift.annotators
-from py_lift.annotators.api import SEL_BaseAnnotator
-from py_lift.extractors import FEL_BaseExtractor
+from py_lift.catalog import TOPICS, languages_of, requirements_of
+from py_lift.model_setup import DEFAULT_SPACY_MODELS
 
 REPO = Path(__file__).resolve().parents[2]
 REPO_URL = "https://github.com/zesch/linguistic-features-in-text/blob/main"
@@ -36,8 +40,8 @@ PAGES = {
 }
 
 ANNOTATOR_MODULES = [f"py_lift.annotators.{m.name}" for m in pkgutil.iter_modules(py_lift.annotators.__path__)]
-FEATURE_MODULES = ["py_lift.extractors", "py_lift.extractors_specific", "py_lift.readability"]
-OTHER_MODULES = ["py_lift.preprocessing", "py_lift.syntax", "py_lift.utils.core", "py_lift.utils.resources"]
+FEATURE_MODULES = ["py_lift.extractors", "py_lift.extractors_specific", "py_lift.readability", "py_lift.syntax"]
+OTHER_MODULES = ["py_lift.catalog", "py_lift.preprocessing", "py_lift.utils.core", "py_lift.utils.resources"]
 REFERENCE = [*ANNOTATOR_MODULES, *FEATURE_MODULES, *OTHER_MODULES]
 
 
@@ -66,8 +70,17 @@ def main() -> int:
         command += ["-D", f"release={version}", "-D", f"html_title=LiFT {version}", source, output]
         result = subprocess.run(command).returncode
     if result == 0:
+        for name in ("overview.html", "languages.html"):
+            allow_line_breaks(output / name)
         print(f"Documentation: {output / 'index.html'}")
     return result
+
+
+def allow_line_breaks(page: Path) -> None:
+    """Let the browser break long names after an underscore. Added to the finished page, so that the search still finds them."""
+    html = page.read_text(encoding="utf-8")
+    html = re.sub(r'<span class="pre">[^<]*</span>', lambda match: re.sub(r"(?<!\b[SF]E)_", "_<wbr>", match.group()), html)
+    page.write_text(html, encoding="utf-8")
 
 
 def generated_pages() -> dict[str, str]:
@@ -76,7 +89,9 @@ def generated_pages() -> dict[str, str]:
         for source, page in PAGES.items()
     }
     pages["stages.md"] += stage_tables()
-    pages["overview.md"] = overview()
+    entries = [*entries_of(FEATURE_MODULES, "FE_"), *entries_of(ANNOTATOR_MODULES, "SE_")]
+    pages["overview.md"] = topics_page(entries)
+    pages["languages.md"] = languages_page(entries)
     for module in REFERENCE:
         name = module.removeprefix("py_lift.")
         directive = f"```{{eval-rst}}\n.. automodule:: {module}\n   :members:\n   :undoc-members:\n   :show-inheritance:\n```"
@@ -106,43 +121,137 @@ def table(header: list[str], rows: list[list[str]]) -> str:
     return "\n".join("| " + " | ".join(cell.replace("|", "\\|") for cell in line) + " |" for line in lines) + "\n"
 
 
-def overview() -> str:
-    """List all annotators (SE_) and features (FE_) with their supported languages."""
-    annotators = class_rows(ANNOTATOR_MODULES, SEL_BaseAnnotator, "SE_")
-    features = class_rows(FEATURE_MODULES, FEL_BaseExtractor, "FE_")
-    header = ["Name", "Description", "Languages"]
-    return f"""# Annotators and features
+@dataclass(frozen=True)
+class Entry:
+    """A feature or an annotator, as a row of the overview pages."""
 
-This page is generated from the code.
-
-## Annotators
-
-Annotators add linguistic structures to a document, such as spelling errors or finite verbs.
-They need a document with tokens, which `Spacy_Preprocessor` creates.
-
-{table(header, annotators)}
-## Features
-
-Features are numbers that describe a document as a whole. Some of them need an annotator to run first.
-
-{table(header, features)}
-You can also build your own features with the general classes in
-[extractors](reference/py_lift.extractors.md), such as `FEL_AnnotationCounter` or `FEL_AnnotationRatio`.
-"""
+    name: str
+    topic: str
+    description: str
+    languages: frozenset[str]  # empty: any language
+    needs: str
+    is_feature: bool
 
 
-def class_rows(modules: list[str], base: type, prefix: str) -> list[list[str]]:
-    rows = []
+def entries_of(modules: list[str], prefix: str) -> list[Entry]:
+    entries = []
     for name in modules:
         module = importlib.import_module(name)
         for cls in vars(module).values():
-            if not (inspect.isclass(cls) and cls.__module__ == name and issubclass(cls, base)):
+            if not (inspect.isclass(cls) and cls.__module__ == name and cls.__name__.startswith(prefix)):
                 continue
-            if cls.__name__.startswith(prefix):
-                languages = ", ".join(sorted(cls.supported_languages)) if getattr(cls, "supported_languages", None) else "any"
-                link = f"{{py:class}}`~{name}.{cls.__name__}`"
-                rows.append([link, summary(cls), languages])
-    return sorted(rows)
+            is_feature, languages = prefix == "FE_", languages_of(cls)
+            if hasattr(cls, "features"):  # one class that calculates many features
+                for info in cls.features:
+                    entry = Entry(f"`{info.name}`", info.topic, info.description, languages, class_link(cls), is_feature)
+                    entries.append(entry)
+            else:
+                needs = ", ".join([*map(class_link, cls.needs), *requirements_of(cls)])
+                entries.append(Entry(class_link(cls), cls.topic, summary(cls), languages, needs, is_feature))
+    return entries
+
+
+def class_link(cls: type) -> str:
+    return f"{{py:class}}`~{cls.__module__}.{cls.__name__}`"
+
+
+def language_name(code: str) -> str:
+    return Locale("en").languages[code]
+
+
+def language_names(codes: frozenset[str]) -> str:
+    if not codes:
+        return "any"
+    if len(codes) > 12:
+        return f"[{len(codes)} languages](languages.md)"
+    return ", ".join(sorted(map(language_name, codes)))
+
+
+def entry_tables(entries: list[Entry], languages: bool = True) -> str:
+    """Return a table of the features and one of the annotators, without those that would be empty."""
+    text = ""
+    for title, group in (
+        ("Features", [e for e in entries if e.is_feature]),
+        ("Annotators", [e for e in entries if not e.is_feature]),
+    ):
+        if group:
+            columns = {"Name": [e.name for e in group], "Description": [e.description for e in group]}
+            if languages:
+                columns["Languages"] = [language_names(e.languages) for e in group]
+            if any(e.needs for e in group):
+                columns["Needs"] = [e.needs for e in group]
+            rows = [list(row) for row in zip(*columns.values())]
+            text += f"**{title}**\n\n{table(list(columns), rows)}\n"
+    return text
+
+
+HOW_TO_READ = """**Features** are numbers that describe a document as a whole. **Annotators** mark words or
+sentences in the document, such as spelling errors, which you can look at or count.
+
+The column "Needs" shows what has to run or be installed first. Features that need `FE_CasToTree` are all
+calculated by this class at once. The [tutorial](tutorial.md) shows how to use annotators and features.
+"""
+
+
+def topics_page(entries: list[Entry]) -> str:
+    """List all features and annotators by topic."""
+    text = f"# What can LiFT measure?\n\n{HOW_TO_READ}\n"
+    text += "See also [What works for my language?](languages.md)\n\n"
+    for topic, about in TOPICS.items():
+        text += f"## {topic}\n\n{about}\n\n{entry_tables([e for e in entries if e.topic == topic])}"
+    return text + """## Your own features
+
+You can count any annotation with the general classes in [extractors](reference/py_lift.extractors.md).
+For example, `FEL_AnnotationCounter` counts annotations, and `FEL_AnnotationRatio` divides two counts.
+"""
+
+
+def languages_page(entries: list[Entry]) -> str:
+    """List all features and annotators by language."""
+    restricted = [e for e in entries if e.languages]
+    prepared = sorted(DEFAULT_SPACY_MODELS, key=language_name)
+    others = frozenset().union(*(e.languages for e in restricted)) - set(prepared)
+    # Many languages have nothing but the word frequencies. One list is enough for them.
+    by_language: Callable[[str], list[Entry]] = lambda code: [e for e in restricted if code in e.languages]
+    widespread = [e for e in restricted if len(e.languages) > 12]
+    only_widespread = sorted((c for c in others if set(by_language(c)) <= set(widespread)), key=language_name)
+    partial = sorted(others - set(only_widespread), key=language_name)
+
+    text = f"""# What works for my language?
+
+{HOW_TO_READ}
+See also [What can LiFT measure?](overview.md)
+
+| Support | Languages |
+| --- | --- |
+| With preprocessing | {", ".join(f"[{language_name(c)}](#{anchor(c)})" for c in prepared)} |
+| Some features, without preprocessing | {", ".join(f"[{language_name(c)}](#{anchor(c)})" for c in partial)} |
+| Word frequencies, without preprocessing | {", ".join(map(language_name, only_widespread))} |
+
+`Spacy_Preprocessor` creates the tokens, sentences, parts of speech and dependencies. For languages without
+preprocessing, they have to come from another tool. The readability scores only need the text.
+
+## All languages
+
+These work for every language, if the document has the annotations that they count.
+
+{entry_tables([e for e in entries if not e.languages], languages=False)}"""
+    for code in [*prepared, *partial]:
+        text += f"## {language_name(code)}\n\nLanguage code: `{code}`. "
+        text += "In addition to what works for [all languages](#all-languages):\n\n"
+        found = sorted(by_language(code), key=lambda e: list(TOPICS).index(e.topic))
+        text += entry_tables(found, languages=False)
+    text += f"""## Other languages
+
+For {", ".join(f"{language_name(c)} (`{c}`)" for c in only_widespread)}, in addition to what works for
+[all languages](#all-languages):
+
+{entry_tables(widespread, languages=False)}"""
+    return text
+
+
+def anchor(code: str) -> str:
+    return language_name(code).lower().replace(" ", "-")
 
 
 def summary(cls: type) -> str:

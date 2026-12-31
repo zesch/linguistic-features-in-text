@@ -27,4 +27,4 @@ for error in cas.select(T_ANOMALY):
     print(error.get_covered_text())
 ```
 
-All other annotators and features are listed in [Annotators and features](overview.md).
+All other annotators and features are listed by topic in [What can LiFT measure?](overview.md) and by language in [What works for my language?](languages.md)

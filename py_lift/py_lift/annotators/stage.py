@@ -27,6 +27,7 @@ from typing import List, Optional, Sequence
 from cassis import Cas
 
 from py_lift.annotators.api import SEL_BaseAnnotator
+from py_lift.catalog import describes
 from py_lift.decorators import requires_types, supported_languages
 from py_lift.dkpro import (
     T_LEMMA,
@@ -58,6 +59,7 @@ SPACY_VIEW_PREFIX = "spacy"
 @requires_types(
     T_SENT, T_TOKEN, T_LEMMA, T_POS, T_UPOS, T_TOPOFIELD, T_UDEP, T_STAGE, T_STAGED_VERB
 )
+@describes("Verb position", requires="a parser that adds topological fields")
 class SE_StageAnnotator(SEL_BaseAnnotator):
     """Annotate German finite-verb placement stages on one or more CAS views."""
 

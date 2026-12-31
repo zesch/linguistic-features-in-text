@@ -4,6 +4,7 @@ import cologne_phonetics
 from cassis import Cas
 
 from py_lift.annotators.api import SEL_BaseAnnotator, UnsupportedLanguageError
+from py_lift.catalog import describes
 from py_lift.decorators import requires_types, supported_languages
 from py_lift.dkpro import T_PHONETIC, T_TOKEN
 
@@ -46,6 +47,7 @@ def cologne(word: str) -> str:
 
 @supported_languages('de', 'en')
 @requires_types(T_PHONETIC)
+@describes("Sound")
 class SE_PhoneticAnnotator(SEL_BaseAnnotator):
     """
     Adds a phonetic code to each token. Words that sound similar have the same code.

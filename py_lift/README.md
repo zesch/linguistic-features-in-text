@@ -106,9 +106,16 @@ poetry run python scripts/build_docs.py
 ```
 
 This creates a website in `dist/docs`. After every merge to `main`, GitHub publishes it at
-<https://zesch.github.io/linguistic-features-in-text/>. The overview of annotators and features, the
-reference and the pages about the shared resources are generated from the code and the
-resources, so new annotators appear automatically. Their descriptions come from the docstrings.
+<https://zesch.github.io/linguistic-features-in-text/>. The overviews by topic and by
+language, the API reference and the pages about the shared resources are generated from the code and the
+resources. A new annotator or feature needs three things to appear there:
+
+- a docstring, whose first paragraph is the description
+- `@supported_languages(...)`, if it does not work for every language
+- `@describes(...)` from `py_lift/catalog.py` with its topic, the annotators it needs and other requirements
+
+The features of `FE_CasToTree` are described in the list `SYNTAX_FEATURES` in `py_lift/syntax.py`. Tests
+fail if a label or a description is missing.
 
 ## Release (PyPI)
 

@@ -8,6 +8,8 @@ import re
 from py_lift.utils.conllu import cas_to_str
 from collections import Counter
 from typing import List, Dict, Union, Generator, Tuple
+from py_lift.catalog import FeatureInfo
+from py_lift.decorators import supported_languages
 from py_lift.dkpro import *
 from py_lift.utils.core import read_list
 from py_lift.utils.resources import resource_path
@@ -50,7 +52,165 @@ MAP_FEAT_TO_KEY_ATTRIB = {
 }
 
 
+# All features of FE_CasToTree. The descriptions say what the code calculates, also where the name suggests something else.
+SYNTAX_FEATURES = [
+    FeatureInfo(
+        "Average_Sentence_Length",
+        "Text length",
+        "Tokens per sentence, including punctuation.",
+    ),
+    FeatureInfo(
+        "Average_Number_Of_Verbs",
+        "Word classes",
+        "Verbs per sentence.",
+    ),
+    FeatureInfo(
+        "Average_Number_Of_Finite_Verbs",
+        "Word classes",
+        "Finite verbs per sentence. Imperatives do not count.",
+    ),
+    FeatureInfo(
+        "Proportion_of_modal_verbs_out_of_all_verbs",
+        "Word classes",
+        "Share of modal verbs among all verbs.",
+    ),
+    FeatureInfo(
+        "Personal_pronouns_per_1k_tokens",
+        "Word classes",
+        "Personal and reflexive pronouns per 1,000 tokens.",
+    ),
+    FeatureInfo(
+        "Relative_pronouns_per_1k_tokens",
+        "Word classes",
+        "Relative pronouns per 1,000 tokens.",
+    ),
+    FeatureInfo(
+        "Conjunctions_per_1k_tokens",
+        "Word classes",
+        'Coordinating conjunctions, such as "und" or "aber", per 1,000 tokens.',
+    ),
+    FeatureInfo(
+        "Subordinators_per_1k_tokens",
+        "Word classes",
+        'Subordinating conjunctions, such as "weil" or "um", per 1,000 tokens.',
+    ),
+    FeatureInfo(
+        "Adpositions_per_1k_tokens",
+        "Word classes",
+        "Prepositions, postpositions and the right part of circumpositions per 1,000 tokens.",
+    ),
+    FeatureInfo(
+        "Prepositions_per_1k_tokens",
+        "Word classes",
+        'Prepositions, including those joined with an article such as "im", per 1,000 tokens.',
+    ),
+    FeatureInfo(
+        "Postpositions_per_1k_tokens",
+        "Word classes",
+        'Postpositions, such as "zufolge", per 1,000 tokens.',
+    ),
+    FeatureInfo(
+        "Average_Tree_Depth",
+        "Sentence structure",
+        "Depth of the dependency tree of a sentence, averaged over all sentences.",
+    ),
+    FeatureInfo(
+        "Average_Dependency_Length_All",
+        "Sentence structure",
+        "Average distance between a word and its head, in tokens. Punctuation marks count as words.",
+    ),
+    FeatureInfo(
+        "Average_Dependency_Length_Left",
+        "Sentence structure",
+        "Average distance between a word and its head, only for words that stand before their head.",
+    ),
+    FeatureInfo(
+        "Average_Dependency_Length_Right",
+        "Sentence structure",
+        "Average distance between a word and its head, only for words that stand after their head.",
+    ),
+    FeatureInfo(
+        "Average_Maximal_Dependency_Length",
+        "Sentence structure",
+        "Longest distance between a word and its head in a sentence, averaged over all sentences.",
+    ),
+    FeatureInfo(
+        "Average_number_of_dependents_for_FINITE_VERBS_STTS_BROAD",
+        "Sentence structure",
+        "Number of words that depend directly on a finite verb or imperative. Not an exact average: each number that occurs counts once, and 0 always counts.",
+    ),
+    FeatureInfo(
+        "Average_number_of_dependents_for_NONFINITE_VERBS_STTS_BROAD",
+        "Sentence structure",
+        "Number of words that depend directly on an infinitive or participle. Not an exact average, as for finite verbs.",
+    ),
+    FeatureInfo(
+        "Average_number_of_dependents_for_LEXICAL_NOUNS_STTS",
+        "Sentence structure",
+        "Number of words that depend directly on a noun or name. Not an exact average, as for finite verbs.",
+    ),
+    FeatureInfo(
+        "Average_Size_Of_Lexical_NP",
+        "Sentence structure",
+        "Tokens per noun phrase, including everything that depends on the noun, such as relative clauses.",
+    ),
+    FeatureInfo(
+        "Proportion_S_without_verb",
+        "Sentence structure",
+        "Share of the sentences without any verb.",
+    ),
+    FeatureInfo(
+        "Proportion_S_without_finite_verb",
+        "Sentence structure",
+        "Share of the sentences without a finite verb. Imperatives do not count as finite.",
+    ),
+    FeatureInfo(
+        "Proportion_of_subjectless_finite_verbs",
+        "Sentence structure",
+        "Share of the finite verbs without a subject of their own.",
+    ),
+    FeatureInfo(
+        "Proportion_of_coordination_between_verbs",
+        "Sentence structure",
+        "Share of the coordinations with a conjunction that connect two verbs.",
+    ),
+    FeatureInfo(
+        "Share_of_conj_uses_without_left_clause",
+        "Sentence structure",
+        'Share of the uses of "und" that do not connect to anything before, as at the start of a sentence.',
+    ),
+    FeatureInfo(
+        "Proportion_of_Subj_Vfin_Inversions",
+        "Verb position",
+        'Share of the subjects that stand after their finite verb, as in "Heute kommt sie".',
+    ),
+    FeatureInfo(
+        "Proportion_of_canonical_brackets",
+        "Verb position",
+        'Share of the verbal brackets with the modal verb first, as in "Sie will das Buch lesen". Only brackets with a finite modal verb count.',
+    ),
+    FeatureInfo(
+        "Proportion_of_switched_brackets",
+        "Verb position",
+        'Share of the verbal brackets with the modal verb last, as in "Lesen will sie das Buch" or "weil sie lesen will".',
+    ),
+    FeatureInfo(
+        "Proportion_of_brackets_with_empty_midfields",
+        "Verb position",
+        'Share of the brackets with the modal verb first that have nothing between the two verbs, as in "Sie will lesen".',
+    ),
+    FeatureInfo(
+        "Proportion_of_missing_verbal_brackets",
+        "Verb position",
+        "Always 0 at present, because modal verbs without a second verb are not counted.",
+    ),
+]
+_SYNTAX_FEATURE_NAMES = frozenset(feature.name for feature in SYNTAX_FEATURES)
+
+
 class StuffRegistry:
+    """Collects the counts of all sentences, from which `FE_CasToTree` calculates the features."""
+
     def __init__(self):
         self.dependency_length_distribution_per_rel_type = {}
         self.dependents_count_distribution_per_verb_type = {}
@@ -92,13 +252,27 @@ class StuffRegistry:
         self.verbal_bracket_cands = []
 
 
+@supported_languages("de")
 class FE_CasToTree:
-    """Calculates syntactic features from dependency trees. Only supports German."""
+    """
+    Calculates all features in ``SYNTAX_FEATURES`` from the dependency trees of a German document.
+
+    Needs POS tags from the STTS and dependencies with TIGER labels, as `Spacy_Preprocessor` creates them.
+    `extract` adds the features. `annotate` marks some kinds of words, such as substituting pronouns, as structures.
+
+    Example: ``FE_CasToTree("_InitialView", cas.typesystem, "de", False).extract(cas)``
+
+    :param layer: Name of the view with the text. ``_InitialView`` is the default view.
+    :param ts: Type system of the document.
+    :param language: Only ``de``.
+    :param ud: ``False``. There are no resources for Universal Dependencies yet.
+    """
+
+    features = SYNTAX_FEATURES
 
     def __init__(self, layer, ts, language, ud):
         # TODO do we need the option of selecting from multiple different tagsets for a given language?
-        supported_langs = ["de"]
-        if language not in supported_langs:
+        if language not in self.supported_languages:
             raise ValueError(f"{language} is not a supported language.")
         self.ts = ts
         self.layer = layer
@@ -810,6 +984,8 @@ class FE_CasToTree:
         return True
 
     def _add_feat_to_cas(self, cas, name, featpath, value):
+        if name not in _SYNTAX_FEATURE_NAMES:
+            raise ValueError(f"The feature '{name}' is missing in SYNTAX_FEATURES, which describes all features.")
         F = self.ts.get_type(featpath)
         feature = F(name=name, value=value)
         cas.add(feature)

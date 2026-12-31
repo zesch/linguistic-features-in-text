@@ -1,4 +1,5 @@
 from cassis import Cas
+from py_lift.catalog import describes
 from py_lift.decorators import supported_languages, requires_types
 from py_lift.utils.core import load_lift_typesystem, is_digits_or_punct
 from wordfreq import zipf_frequency
@@ -52,6 +53,7 @@ from py_lift.annotators.api import SEL_BaseAnnotator
 'ur',
 'vi')
 @requires_types("org.lift.type.Frequency")
+@describes("Vocabulary")
 class SE_TokenZipfFrequency(SEL_BaseAnnotator):
     """
     Adds the word frequency to each token, on the Zipf scale from about 0 to 8, and its band from ``f1`` (rare) to ``f7``.

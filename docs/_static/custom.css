@@ -8,3 +8,9 @@
 .sidebar-logo {
     max-width: 10rem;
 }
+
+/* Long feature names may be broken where the build script allows it, to leave space for the descriptions */
+table.docutils td:first-child code,
+table.docutils td:first-child code .pre {
+    white-space: normal;
+}
