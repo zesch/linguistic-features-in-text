@@ -10,6 +10,7 @@
 
 - `detect_language` returns `None` when it cannot determine the language, for example for an empty text. It crashed before.
 - `SE_EvpCefrAnnotator` picked an arbitrary level for words with several levels, which could change between runs. It now uses the lowest one, and stores the level as a number from 1 to 6. Lists with the levels A1 to C2 work as well.
+- The readability features could use the wrong language, for example count English syllables in a German text, if features for several languages were created in the same program.
 - `SE_OOV_Annotator` with `case_sensitive=True` marked known words as unknown when they were capitalised at the start of a sentence, such as "Das".
 
 ### Changed
