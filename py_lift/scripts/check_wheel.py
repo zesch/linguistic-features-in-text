@@ -26,6 +26,7 @@ def main(wheel: str) -> None:
         from py_lift.annotators.lists import (
             SE_ConnectivesAnnotator,
             SE_AuxiliaryVerbAnnotator, SE_EasyWordAnnotator, SE_FiniteVerbAnnotator, SE_ModalVerbAnnotator, SE_OOV_Annotator,
+            SE_NominalizationAnnotator,
         )
         from py_lift.annotators.misc import SE_EvpCefrAnnotator
         from py_lift.stage.vend import vend_table
@@ -38,6 +39,7 @@ def main(wheel: str) -> None:
             assert SE_AuxiliaryVerbAnnotator(language).read_list()
             assert SE_ConnectivesAnnotator(language).read_list()
         assert SE_ModalVerbAnnotator("de").read_list()
+        assert SE_NominalizationAnnotator("de").read_list()
         assert SE_EasyWordAnnotator("en").read_list()
         assert SE_OOV_Annotator("de").read_list()
         assert vend_table().rows
