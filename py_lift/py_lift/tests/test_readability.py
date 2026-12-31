@@ -42,3 +42,14 @@ def test_unsupported_language_extractor():
         FE_TextstatFleschIndex("jp")
     
     assert "jp is not a supported language." in str(excinfo.value)
+
+@pytest.mark.parametrize("create", [lambda: FE_TextstatFleschIndex("de"), FE_TextstatWienerSachtextformel_1])
+def test_score_does_not_depend_on_other_languages(create):
+    # textstat has one language setting for the whole program
+    text = "Die Universität in Hagen bietet verschiedene Studiengänge an. Viele Menschen studieren neben der Arbeit."
+    german = create()
+    expected = german.score(text)
+    english = FE_TextstatFleschIndex("en")
+    assert german.score(text) == expected
+    english.score("This is a test.")
+    assert german.score(text) == expected

@@ -58,7 +58,12 @@ class FEL_TextstatReadabilityScore(FEL_ReadabilityScore):
         return self._name
 
     def score(self, text: str) -> float:
-        return self._score_func(text)
+        return self._textstat_score(text)
+
+    def _textstat_score(self, text: str, *args) -> float:
+        # textstat has one language for the whole program, which other features may have changed
+        textstat.set_lang(self.language)
+        return self._score_func(text, *args)
 
 @supported_languages('en', 'de', 'es', 'fr', 'it', 'nl', 'ru')
 class FE_TextstatFleschIndex(FEL_TextstatReadabilityScore):
@@ -261,4 +266,4 @@ class FE_TextstatWienerSachtextformel_1(FEL_TextstatReadabilityScore):
 
     # override to pass variant parameter
     def score(self, text: str) -> float:
-        return self._score_func(text, 1)
+        return self._textstat_score(text, 1)
