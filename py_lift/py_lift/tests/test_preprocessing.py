@@ -5,6 +5,7 @@ from cassis import Cas
 from py_lift.preprocessing import Spacy_Preprocessor
 from py_lift.dkpro import T_TOKEN, T_POS, T_DEP, T_SENT, T_NOUN_CHUNK, T_FEATURE
 from py_lift.extractors import FE_NounPhrasesPerSentence
+from py_lift.tests.saved_input import FOLDER, TEXTS, load_saved, preprocess
 
 def test_undetected_language_is_reported():
     with pytest.raises(ValueError, match="could not be detected"):
@@ -142,19 +143,36 @@ def test_spacy_prepro_en():
     for i in range(len(actual_dependencies)):
         assert expected_dependencies[i] == actual_dependencies[i]
 
-@pytest.mark.requires_models
-@pytest.mark.parametrize("language, text, expected", [
-    ("de", "Der alte Mann aus Hagen kauft ein neues Buch.", ["Der alte Mann", "Hagen", "ein neues Buch"]),
-    ("en", "The old man buys a new book.", ["The old man", "a new book"]),
-    ("fr", "Le vieil homme achète un livre.", ["Le vieil homme", "un livre"]),
-    ("tr", "Yaşlı adam yeni bir kitap aldı.", ["Yaşlı adam", "yeni bir kitap"]),
-])
-def test_noun_phrases(language, text, expected):
-    cas = Spacy_Preprocessor(language).run(text)
-    assert [nc.get_covered_text() for nc in cas.select(T_NOUN_CHUNK)] == expected
+NOUN_PHRASES = [
+    ("de_noun_phrases", ["Der alte Mann", "Hagen", "ein neues Buch"]),
+    ("en_noun_phrases", ["The old man", "a new book"]),
+    ("fr_noun_phrases", ["Le vieil homme", "un livre"]),
+    ("tr_noun_phrases", ["Yaşlı adam", "yeni bir kitap"]),
+]
 
+@pytest.mark.requires_models
+@pytest.mark.parametrize("name, expected", NOUN_PHRASES)
+def test_noun_phrases(name, expected):
+    assert [nc.get_covered_text() for nc in preprocess(name).select(T_NOUN_CHUNK)] == expected
+
+@pytest.mark.parametrize("name, expected", NOUN_PHRASES)
+def test_noun_phrases_per_sentence(name, expected):
+    cas = load_saved(name)
     assert FE_NounPhrasesPerSentence().extract(cas)
     assert [f.value for f in cas.select(T_FEATURE)] == [len(expected)]
+
+@pytest.mark.requires_models
+@pytest.mark.parametrize("name", TEXTS)
+def test_saved_input_is_up_to_date(name):
+    assert preprocess(name).to_xmi() == load_saved(name).to_xmi(), (
+        "The preprocessing has changed. Run 'python -m py_lift.tests.saved_input' and check the differences."
+    )
+
+def test_saved_input_matches_texts():
+    assert {path.stem for path in FOLDER.glob("*.xmi")} == set(TEXTS)
+    for name, (language, text) in TEXTS.items():
+        cas = load_saved(name)
+        assert (cas.document_language, cas.sofa_string) == (language, text)
 
 @pytest.mark.requires_models
 def test_no_noun_phrases_for_slovenian():
