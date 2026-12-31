@@ -51,6 +51,8 @@ packages = [{ include = "py_lift", from = "." }]
 include = [{ path = "py_lift/resources/**/*", format = ["sdist", "wheel"] }]
 
 [tool.pytest.ini_options]
+# Also needed for the option --run-model-tests, which is defined there
+testpaths = ["py_lift/tests"]
 pythonpath = [
   "py_lift"
 ]
