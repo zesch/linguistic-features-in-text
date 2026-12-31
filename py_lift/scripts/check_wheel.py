@@ -24,6 +24,7 @@ def main(wheel: str) -> None:
         assert Path(py_lift.__file__).resolve().is_relative_to(Path(folder).resolve()), py_lift.__file__
 
         from py_lift.annotators.lists import (
+            SE_ConnectivesAnnotator,
             SE_AuxiliaryVerbAnnotator, SE_EasyWordAnnotator, SE_FiniteVerbAnnotator, SE_ModalVerbAnnotator, SE_OOV_Annotator,
         )
         from py_lift.annotators.misc import SE_EvpCefrAnnotator
@@ -35,6 +36,7 @@ def main(wheel: str) -> None:
             assert SE_FiniteVerbAnnotator(language).read_list()
         for language in ("en", "de"):
             assert SE_AuxiliaryVerbAnnotator(language).read_list()
+            assert SE_ConnectivesAnnotator(language).read_list()
         assert SE_ModalVerbAnnotator("de").read_list()
         assert SE_EasyWordAnnotator("en").read_list()
         assert SE_OOV_Annotator("de").read_list()
