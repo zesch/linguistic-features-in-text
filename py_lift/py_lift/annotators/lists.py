@@ -11,6 +11,7 @@ from typing import ClassVar, FrozenSet, Mapping, TextIO, Union
 import gzip
 import zipfile
 import io
+from py_lift.utils.phrases import PhraseFinder
 from py_lift.utils.resources import resource_path
 from py_lift.utils.core import is_digits_or_punct, contains_punct_except_apostrophe
 
@@ -172,6 +173,33 @@ class SE_AuxiliaryVerbAnnotator(SEL_ListAnnotator):
         return True
 
 
+@supported_languages('de', 'en')
+class SE_ConnectivesAnnotator(SEL_ListAnnotator):
+    """
+    Marks connectives such as "because" or "on the other hand", ignoring case.
+
+    A connective of several words is marked as one structure. The context is not considered,
+    so words that can also have another function, such as "as", are always marked.
+    """
+
+    STRUCTURE_NAME = "Connectives"
+    LIST_FILES = {
+        'de': 'connectives/connectives_de.txt',
+        'en': 'connectives/connectives_en.txt',
+    }
+
+    def __init__(self, language=None):
+        super().__init__(language)
+        self.S = self.get_type(T_STRUCTURE)
+
+    def _process(self, cas: Cas) -> bool:
+        finder = PhraseFinder(self.read_list_for(cas, lowercase=True))
+        tokens = list(cas.select(T_TOKEN))
+        for start, end in finder.find([token.get_covered_text().lower() for token in tokens]):
+            cas.add(self.S(begin=tokens[start].begin, end=tokens[end - 1].end, name=self.STRUCTURE_NAME))
+        return True
+
+
 @supported_languages('en')
 class SE_EasyWordAnnotator(SEL_ListAnnotator):
     """Marks words as ``EasyWord`` if their lemma is among the 1,000 most frequent words of the British National Corpus."""
@@ -195,6 +223,38 @@ class SE_EasyWordAnnotator(SEL_ListAnnotator):
                 logger.debug("Found easy word: %s", l_str)
             else:
                 logger.debug("Found not so easy word: %s", l_str)
+        return True
+
+
+@supported_languages('de')
+class SE_NominalizationAnnotator(SEL_ListAnnotator):
+    """
+    Marks nouns whose lemma ends in a typical suffix of nominalizations, such as "Freiheit" or "Bewegung".
+
+    Only the suffix counts, so nouns such as "Sprung" are marked as well.
+    """
+
+    STRUCTURE_NAME = "Nominalizations"
+    LIST_FILES = {
+        'de': 'nominalizations/nominalization_suffixes_de.txt',
+    }
+    # Common nouns only, no proper names
+    NOUN_TAGS = {
+        'de': 'NN',
+    }
+
+    def __init__(self, language=None):
+        super().__init__(language)
+        self.S = self.get_type(T_STRUCTURE)
+
+    def _process(self, cas: Cas) -> bool:
+        suffixes = tuple(self.read_list_for(cas))
+        noun_tag = self.NOUN_TAGS[self.language or self.get_cas_language(cas)]
+        nouns = {(pos.begin, pos.end) for pos in cas.select(T_POS) if pos.PosValue == noun_tag}
+        for lemma in cas.select(T_LEMMA):
+            # [1:] because a suffix alone is not a nominalization
+            if (lemma.begin, lemma.end) in nouns and str(lemma.value)[1:].endswith(suffixes):
+                cas.add(self.S(begin=lemma.begin, end=lemma.end, name=self.STRUCTURE_NAME))
         return True
 
 

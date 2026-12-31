@@ -27,18 +27,21 @@ similarly
 equally
 in the same manner
 little by little
-therefore, that is why
+therefore
+that is why
 for this reason
 since
 as
 because
-because of, on account of
+because of
+on account of
 consequently
 subsequently
 while
 whereas
 as well
-with regard to, regarding
+with regard to
+regarding
 as to
 in other words
 in that case
@@ -64,7 +67,7 @@ if
 whenever
 unless
 in case that
-suppose that, 
+suppose that
 supposing that
 provided that
 on the condition that
@@ -89,7 +92,7 @@ but
 however
 nevertheless
 on the contrary
-on the one hand…
+on the one hand
 on the other hand
 yet
 still

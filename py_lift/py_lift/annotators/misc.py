@@ -1,9 +1,11 @@
 import polars as pl
 import logging
+import re
 from cassis import Cas
 from cassis.typesystem import TypeNotFoundError
 
 from py_lift.decorators import supported_languages
+from py_lift.utils.phrases import PhraseFinder
 from py_lift.utils.resources import resource_path
 from py_lift.utils.core import load_lift_typesystem, read_tsv_to_dict, require_same_typesystem
 from spellchecker import SpellChecker
@@ -95,7 +97,7 @@ class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
 @supported_languages('en')
 class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
     """
-    Annotates words with their CEFR level from the English Vocabulary Profile (EVP).
+    Annotates words and phrases with their CEFR level from the English Vocabulary Profile (EVP).
 
     The EVP list is not part of the published package, because its terms of use do not
     allow redistribution without permission.
@@ -103,13 +105,18 @@ class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
     The level is a number from 1 (A1) to 6 (C2). If a word has several levels for its part of speech,
     or none, the lowest level of the word counts.
 
+    Phrases such as "on the other hand" or "give up" are marked as a whole, also when inflected ("gave up").
+    Their words are not annotated separately. Phrases that are interrupted ("turn it off"), or that contain
+    alternatives in the list ("at/from the outset"), are not found.
+
     :param evp_file: CSV file with the columns 'word', 'pos' and 'level' (1 to 6 or A1 to C2).
         Defaults to the list in the LiFT repository.
+    :param phrases: If False, only single words are annotated.
     """
 
     CEFR_LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
 
-    def __init__(self, language, evp_file: Union[str, Path, None] = None):
+    def __init__(self, language, evp_file: Union[str, Path, None] = None, phrases: bool = True):
         super().__init__(language)
 
         if not evp_file:
@@ -171,7 +178,39 @@ class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
             levels[str(pos)] = min(level, levels.get(str(pos), level))
 
         self.evp_cefr_words: dict[str, dict[str, int]] = cefr_words
+        self.evp_phrases = self._collect_phrases(cefr_words) if phrases else {}
+        self.phrase_finder = PhraseFinder(self.evp_phrases)
         self.T_evp_cefr = self.ts.get_type("org.lift.type.EvpCefr")
+
+    @staticmethod
+    def _collect_phrases(cefr_words: dict[str, dict[str, int]]) -> dict[str, tuple[str, int]]:
+        """Return the phrases that can be found word by word, in lower case, with their part of speech and level."""
+        phrases: dict[str, tuple[str, int]] = {}
+        for entry, levels in cefr_words.items():
+            pos, level = min(levels.items(), key=lambda kv: (kv[1], kv[0]))
+            # Entries can contain variants and placeholders, e.g. "turn off sth or turn sth off",
+            # or several parts, e.g. "on the one hand ... on the other hand"
+            has_placeholder = re.search(r"\b(sth|sb)\b", entry)
+            for variant in re.split(r" or | \.\.\. " if has_placeholder else r" \.\.\. ", entry):
+                variant = re.sub(r"( \(?(sth|sb|sth/sb|sb/sth|(sth/)?doing sth)\)?)+$", "", variant.strip()).lower()
+                if not re.fullmatch(r"[a-z'-]+( [a-z'-]+)+", variant) or re.search(r"\b(sth|sb)\b", variant):
+                    continue
+                if variant not in phrases or (level, pos) < phrases[variant][::-1]:
+                    phrases[variant] = (pos, level)
+        return phrases
+
+    def _find_phrases(self, tokens: list, lemmas: list[str]) -> list[tuple[int, int, str]]:
+        """Return the phrases as start, end and entry. Longer ones come first, then the exact wording, without overlaps."""
+        found = []
+        for priority, words in enumerate(([t.get_covered_text().lower() for t in tokens], lemmas)):
+            for start, end in self.phrase_finder.find(words):
+                found.append((start - end, priority, start, end, " ".join(words[start:end])))
+        result, used = [], set()
+        for _, _, start, end, entry in sorted(found):
+            if used.isdisjoint(range(start, end)):
+                used.update(range(start, end))
+                result.append((start, end, entry))
+        return sorted(result)
 
     @classmethod
     def _parse_level(cls, level: Union[str, int]) -> int:
@@ -185,7 +224,21 @@ class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
 
     def _process(self, cas: Cas) -> bool:
         changed = False
+
+        in_phrase = set()  # start positions of the words in phrases
+        if self.evp_phrases:
+            tokens = list(cas.select(T_TOKEN))
+            lemma_at = {lemma.begin: str(lemma.value).lower() for lemma in cas.select(T_LEMMA)}
+            lemmas = [lemma_at.get(token.begin, "") for token in tokens]
+            for start, end, entry in self._find_phrases(tokens, lemmas):
+                pos, level = self.evp_phrases[entry]
+                cas.add(self.T_evp_cefr(begin=tokens[start].begin, end=tokens[end - 1].end, level=level, pos=pos))
+                in_phrase.update(token.begin for token in tokens[start:end])
+                changed = True
+
         for lemma in cas.select(T_LEMMA):
+            if lemma.begin in in_phrase:
+                continue
             t_str = str(lemma.value)
             word_dict = self.evp_cefr_words.get(t_str)
             if not word_dict:
