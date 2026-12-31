@@ -114,7 +114,21 @@ marked as `requires_models` and skipped by default. Run them explicitly with:
 
 ```bash
 poetry install --extras rwse
+poetry run python -m py_lift.model_setup --languages de en fr sl tr
 poetry run pytest --run-model-tests
+```
+
+On GitHub, they run every week and for changes that can affect the preprocessing
+(workflow `model tests`, without the test for `rwse`).
+
+Tests of annotators and extractors should not run a model. They can use the saved
+output of `Spacy_Preprocessor` in `py_lift/tests/data/preprocessed`:
+`load_saved("de_example")` from `py_lift.tests.saved_input`. To add a document, add
+its text to `TEXTS` in that file. After that, or when the preprocessing has changed,
+create the files again and check the differences:
+
+```bash
+poetry run python -m py_lift.tests.saved_input
 ```
 
 3. Build distribution artifacts:
