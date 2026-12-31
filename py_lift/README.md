@@ -60,6 +60,15 @@ from py_lift.preprocessing import Spacy_Preprocessor
 prep = Spacy_Preprocessor("en", auto_install_models=True)
 ```
 
+Without a language, the preprocessor detects the language of each text. This needs
+at least a full sentence to be reliable:
+
+```python
+prep = Spacy_Preprocessor()
+cas = prep.run("Das ist ein kurzer Text.")
+cas.document_language  # 'de'
+```
+
 `SE_EvpCefrAnnotator` needs the English Vocabulary Profile, which is not included
 in the package for licence reasons. Pass your own copy with `evp_file`.
 
