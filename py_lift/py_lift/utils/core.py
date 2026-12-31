@@ -12,8 +12,8 @@ from functools import lru_cache
 from cassis import Cas
 from py_lift.dkpro import T_FEATURE, T_TOKEN, T_LEMMA, T_POS
 from types import ModuleType
-from typing import Type, List, Union, Optional
-from lingua import LanguageDetectorBuilder
+from typing import Iterable, Type, List, Union, Optional
+from lingua import IsoCode639_1, LanguageDetector, LanguageDetectorBuilder
 from importlib.resources import files
 
 
@@ -112,9 +112,26 @@ def require_same_typesystem(cas: cassis.Cas, ts: Optional[cassis.TypeSystem] = N
             "typesystem=get_lift_typesystem() when loading XMI."
         )
 
-def detect_language(text: str) -> str:
-    detector = LanguageDetectorBuilder.from_all_spoken_languages().build()
-    return str(detector.detect_language_of(text).iso_code_639_1.name).lower()
+@lru_cache(maxsize=None)
+def _get_language_detector(languages: Optional[frozenset]) -> LanguageDetector:
+    if languages is None:
+        return LanguageDetectorBuilder.from_all_spoken_languages().build()
+    codes = [IsoCode639_1.from_str(language.upper()) for language in sorted(languages)]
+    return LanguageDetectorBuilder.from_iso_codes_639_1(*codes).build()
+
+
+def detect_language(text: str, languages: Optional[Iterable[str]] = None) -> Optional[str]:
+    """
+    Return the language of a text as ISO 639-1 code, e.g. 'en', or None if it cannot be determined.
+
+    Texts of only one or two words are often assigned to the wrong language.
+
+    :param languages: Codes of at least two languages to choose from. By default, all languages
+        are considered. Texts in any other language are then assigned to one of the given ones.
+    """
+    detector = _get_language_detector(None if languages is None else frozenset(languages))
+    language = detector.detect_language_of(text)
+    return language.iso_code_639_1.name.lower() if language else None
 
 def resolve_annotation(annotation_path: str, feature_seperator='/') -> typing.Tuple[str, str]:
     if feature_seperator == '.':
