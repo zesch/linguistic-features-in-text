@@ -17,9 +17,11 @@ overview
 :hidden:
 :caption: Background
 
+design
 resources-or-code
 stages
 resources
+publications
 changelog
 ```
 

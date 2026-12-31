@@ -20,6 +20,7 @@ Structures are represented in the document model and can be visualized.
 Features are numeric values that represent properties of the document, e.g. SpellingErrorRatio may have a value of 0.06 meaning that 6% of all tokens in the text contain a spelling error.
 
 Linguistic knowledge is kept separate from the code where linguists can check it there, see [Resources or code?](docs/resources-or-code.md)
+More on the ideas behind LiFT: [Design principles](docs/design.md)
 
 The project is under heavy development, but we are working towards a stable release.
 
@@ -39,3 +40,9 @@ We plan to implement the following types of structures:
 We also support various meta-features of linguistic complexity:
 * readability measures
 * type-token ratio (TTR)
+
+## Publications
+
+If you use LiFT, please cite this paper, see [how to cite](docs/publications.md).
+
+* Torsten Zesch, Jeanette Bewersdorff, Marie Bexte, Josef Ruppenhofer, Yuning Ding, Julian F. Lohmann and Andrea Horbach. 2026. [Separating Identification and Quantification of Linguistic Structures to Enable Reusable Resources](https://www.korpuslab.uni-hamburg.de/en/konvens2026/68.pdf). KONVENS 2026.
