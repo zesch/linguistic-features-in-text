@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xmi:XMI xmlns:xmi="http://www.omg.org/XMI" xmlns:cas="http:///uima/cas.ecore" xmlns:tcas="http:///uima/tcas.ecore" xmlns:type="http:///de/tudarmstadt/ukp/dkpro/core/api/segmentation/type.ecore" xmlns:pos="http:///de/tudarmstadt/ukp/dkpro/core/api/lexmorph/type/pos.ecore" xmlns:dependency="http:///de/tudarmstadt/ukp/dkpro/core/api/syntax/type/dependency.ecore" xmlns:chunk="http:///de/tudarmstadt/ukp/dkpro/core/api/syntax/type/chunk.ecore" xmi:version="2.0">
+  <cas:NULL xmi:id="0"/>
+  <tcas:DocumentAnnotation xmi:id="2" sofa="1" begin="0" end="0" language="de"/>
+  <type:Sentence xmi:id="3" sofa="1" begin="0" end="21"/>
+  <type:Sentence xmi:id="4" sofa="1" begin="22" end="52"/>
+  <pos:POS xmi:id="5" sofa="1" begin="0" end="3" PosValue="PDS"/>
+  <type:Lemma xmi:id="6" sofa="1" begin="0" end="3" value="der"/>
+  <type:Token xmi:id="7" sofa="1" begin="0" end="3" lemma="6" pos="5" id="0"/>
+  <pos:POS xmi:id="8" sofa="1" begin="4" end="7" PosValue="VAFIN"/>
+  <type:Lemma xmi:id="9" sofa="1" begin="4" end="7" value="sein"/>
+  <type:Token xmi:id="10" sofa="1" begin="4" end="7" lemma="9" pos="8" id="1"/>
+  <pos:POS xmi:id="11" sofa="1" begin="8" end="11" PosValue="ART"/>
+  <type:Lemma xmi:id="12" sofa="1" begin="8" end="11" value="ein"/>
+  <type:Token xmi:id="13" sofa="1" begin="8" end="11" lemma="12" pos="11" id="2"/>
+  <pos:POS xmi:id="14" sofa="1" begin="12" end="20" PosValue="NN"/>
+  <type:Lemma xmi:id="15" sofa="1" begin="12" end="20" value="Beispiel"/>
+  <type:Token xmi:id="16" sofa="1" begin="12" end="20" lemma="15" pos="14" id="3"/>
+  <pos:POS xmi:id="17" sofa="1" begin="20" end="21" PosValue="$."/>
+  <type:Lemma xmi:id="18" sofa="1" begin="20" end="21" value="--"/>
+  <type:Token xmi:id="19" sofa="1" begin="20" end="21" lemma="18" pos="17" id="4"/>
+  <pos:POS xmi:id="20" sofa="1" begin="22" end="25" PosValue="ART"/>
+  <type:Lemma xmi:id="21" sofa="1" begin="22" end="25" value="der"/>
+  <type:Token xmi:id="22" sofa="1" begin="22" end="25" lemma="21" pos="20" id="5"/>
+  <pos:POS xmi:id="23" sofa="1" begin="26" end="31" PosValue="NN"/>
+  <type:Lemma xmi:id="24" sofa="1" begin="26" end="31" value="Katze"/>
+  <type:Token xmi:id="25" sofa="1" begin="26" end="31" lemma="24" pos="23" id="6"/>
+  <pos:POS xmi:id="26" sofa="1" begin="32" end="37" PosValue="VVFIN"/>
+  <type:Lemma xmi:id="27" sofa="1" begin="32" end="37" value="sitzen"/>
+  <type:Token xmi:id="28" sofa="1" begin="32" end="37" lemma="27" pos="26" id="7"/>
+  <pos:POS xmi:id="29" sofa="1" begin="38" end="41" PosValue="APPR"/>
+  <type:Lemma xmi:id="30" sofa="1" begin="38" end="41" value="auf"/>
+  <type:Token xmi:id="31" sofa="1" begin="38" end="41" lemma="30" pos="29" id="8"/>
+  <pos:POS xmi:id="32" sofa="1" begin="42" end="45" PosValue="ART"/>
+  <type:Lemma xmi:id="33" sofa="1" begin="42" end="45" value="der"/>
+  <type:Token xmi:id="34" sofa="1" begin="42" end="45" lemma="33" pos="32" id="9"/>
+  <pos:POS xmi:id="35" sofa="1" begin="46" end="51" PosValue="NN"/>
+  <type:Lemma xmi:id="36" sofa="1" begin="46" end="51" value="Matte"/>
+  <type:Token xmi:id="37" sofa="1" begin="46" end="51" lemma="36" pos="35" id="10"/>
+  <pos:POS xmi:id="38" sofa="1" begin="51" end="52" PosValue="$."/>
+  <type:Lemma xmi:id="39" sofa="1" begin="51" end="52" value="--"/>
+  <type:Token xmi:id="40" sofa="1" begin="51" end="52" lemma="39" pos="38" id="11"/>
+  <dependency:Dependency xmi:id="41" sofa="1" begin="0" end="3" Governor="10" Dependent="7" DependencyType="sb" flavor="basic"/>
+  <dependency:Dependency xmi:id="42" sofa="1" begin="4" end="7" Governor="10" Dependent="10" DependencyType="ROOT" flavor="basic"/>
+  <dependency:Dependency xmi:id="43" sofa="1" begin="8" end="11" Governor="16" Dependent="13" DependencyType="nk" flavor="basic"/>
+  <dependency:Dependency xmi:id="44" sofa="1" begin="12" end="20" Governor="10" Dependent="16" DependencyType="pd" flavor="basic"/>
+  <dependency:Dependency xmi:id="45" sofa="1" begin="20" end="21" Governor="10" Dependent="19" DependencyType="punct" flavor="basic"/>
+  <dependency:Dependency xmi:id="46" sofa="1" begin="22" end="25" Governor="25" Dependent="22" DependencyType="nk" flavor="basic"/>
+  <dependency:Dependency xmi:id="47" sofa="1" begin="26" end="31" Governor="28" Dependent="25" DependencyType="sb" flavor="basic"/>
+  <dependency:Dependency xmi:id="48" sofa="1" begin="32" end="37" Governor="28" Dependent="28" DependencyType="ROOT" flavor="basic"/>
+  <dependency:Dependency xmi:id="49" sofa="1" begin="38" end="41" Governor="28" Dependent="31" DependencyType="mo" flavor="basic"/>
+  <dependency:Dependency xmi:id="50" sofa="1" begin="42" end="45" Governor="37" Dependent="34" DependencyType="nk" flavor="basic"/>
+  <dependency:Dependency xmi:id="51" sofa="1" begin="46" end="51" Governor="31" Dependent="37" DependencyType="nk" flavor="basic"/>
+  <dependency:Dependency xmi:id="52" sofa="1" begin="51" end="52" Governor="28" Dependent="40" DependencyType="punct" flavor="basic"/>
+  <chunk:NC xmi:id="53" sofa="1" begin="0" end="3" chunkValue="NP"/>
+  <chunk:NC xmi:id="54" sofa="1" begin="8" end="20" chunkValue="NP"/>
+  <chunk:NC xmi:id="55" sofa="1" begin="22" end="31" chunkValue="NP"/>
+  <chunk:NC xmi:id="56" sofa="1" begin="42" end="51" chunkValue="NP"/>
+  <cas:Sofa xmi:id="1" sofaNum="1" sofaID="_InitialView" sofaString="Das ist ein Beispiel. Die Katze sitzt auf der Matte."/>
+  <cas:View sofa="1" members="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56"/>
+</xmi:XMI>

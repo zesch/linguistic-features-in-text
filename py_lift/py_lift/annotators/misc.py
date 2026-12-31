@@ -100,9 +100,14 @@ class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
     The EVP list is not part of the published package, because its terms of use do not
     allow redistribution without permission.
 
-    :param evp_file: CSV file with the columns 'word', 'pos' and 'level'.
+    The level is a number from 1 (A1) to 6 (C2). If a word has several levels for its part of speech,
+    or none, the lowest level of the word counts.
+
+    :param evp_file: CSV file with the columns 'word', 'pos' and 'level' (1 to 6 or A1 to C2).
         Defaults to the list in the LiFT repository.
     """
+
+    CEFR_LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
 
     def __init__(self, language, evp_file: Union[str, Path, None] = None):
         super().__init__(language)
@@ -117,7 +122,6 @@ class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
                 ) from exc
 
         df = pl.read_csv(evp_file)
-        df = df.unique(subset=['word', 'pos'])
 
         self.pos_tag_map = {
 
@@ -159,21 +163,25 @@ class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
             "WRB": "adverb"
         }
 
-        cefr_words: dict[str, dict[str, str]] = {}
+        # A word can have several levels per part of speech, one for each meaning. The lowest one counts.
+        cefr_words: dict[str, dict[str, int]] = {}
         for word, pos, level in zip(df['word'], df['pos'], df['level']):
-            w = str(word)
-            p = str(pos)
-            lv = str(level)
-            d = cefr_words.get(w, {})
-            d[p] = lv
-            cefr_words[w] = d
+            levels = cefr_words.setdefault(str(word), {})
+            level = self._parse_level(level)
+            levels[str(pos)] = min(level, levels.get(str(pos), level))
 
-        self.evp_cefr_words: dict[str, dict[str, str]] = cefr_words
-        self.cefr_order: dict[str, int] = {"A1": 1, "A2": 2, "B1": 3, "B2": 4, "C1": 5, "C2": 6}
+        self.evp_cefr_words: dict[str, dict[str, int]] = cefr_words
         self.T_evp_cefr = self.ts.get_type("org.lift.type.EvpCefr")
 
-    def cefr_rank(self, level: str) -> int:
-        return self.cefr_order.get(level, 999)
+    @classmethod
+    def _parse_level(cls, level: Union[str, int]) -> int:
+        """Return the level as a number from 1 (A1) to 6 (C2)."""
+        text = str(level).strip().upper()
+        if text in cls.CEFR_LEVELS:
+            return cls.CEFR_LEVELS.index(text) + 1
+        if text in ("1", "2", "3", "4", "5", "6"):
+            return int(text)
+        raise ValueError(f"'{level}' is not a CEFR level. Use 1 to 6 or A1 to C2.")
 
     def _process(self, cas: Cas) -> bool:
         changed = False
@@ -194,8 +202,8 @@ class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
                 pos = our_pos_value
                 level = word_dict[pos]
             else:
-                # Choose the “lowest” level by CEFR order
-                pos, level = min(word_dict.items(), key=lambda kv: self.cefr_rank(kv[1]))
+                # The lowest level counts. With equal levels, the first in the alphabet, so that the result is stable.
+                pos, level = min(word_dict.items(), key=lambda kv: (kv[1], kv[0]))
 
             lemma_begin = lemma.get("begin")
             lemma_end = lemma.get("end")
