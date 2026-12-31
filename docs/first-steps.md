@@ -24,7 +24,7 @@ Continue with the [tutorial](tutorial.md), or see all [annotators and features](
 - Install [Poetry](https://python-poetry.org).
 - Clone the project and run `poetry install` in the folder `py_lift`.
 - Run the tests with `poetry run pytest`.
-- Build this documentation with `poetry install --with docs` and `poetry run python scripts/build_docs.py`.
+- Build this documentation (needs Python 3.13) with `poetry install --with docs` and `poetry run python scripts/build_docs.py`.
 
 ## Java
 

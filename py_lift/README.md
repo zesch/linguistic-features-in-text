@@ -100,6 +100,7 @@ Other examples (now also in top-level `examples/`):
 ## Documentation
 
 ```bash
+poetry env use python3.13  # needed by Sphinx
 poetry install --with docs
 poetry run python scripts/build_docs.py
 ```
