@@ -21,7 +21,6 @@ design
 resources-or-code
 stages
 resources
-publications
 changelog
 ```
 

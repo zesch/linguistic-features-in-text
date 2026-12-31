@@ -1,6 +1,6 @@
 # Design principles
 
-This page explains the ideas behind LiFT. It is based on our [KONVENS 2026 paper](publications.md), updated where LiFT has changed since then.
+This page explains the ideas behind LiFT. It is based on our [KONVENS 2026 paper](https://www.korpuslab.uni-hamburg.de/en/konvens2026/68.pdf), updated where LiFT has changed since then.
 
 ## Finding and counting are separate
 
