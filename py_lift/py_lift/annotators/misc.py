@@ -4,6 +4,7 @@ import re
 from cassis import Cas
 from cassis.typesystem import TypeNotFoundError
 
+from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
 from py_lift.utils.phrases import PhraseFinder
 from py_lift.utils.resources import resource_path
@@ -18,6 +19,7 @@ from typing import Union, List
 logger = logging.getLogger(__name__)
 
 @supported_languages('en', 'es', 'fr', 'pt', 'de', 'it', 'ru', 'ar', 'eu', 'lv', 'nl')
+@describes("Spelling")
 class SE_SpellErrorAnnotator(SEL_BaseAnnotator):
     """Marks misspelled tokens as ``SpellingAnomaly`` and adds a suggested correction."""
 
@@ -50,6 +52,7 @@ class SE_SpellErrorAnnotator(SEL_BaseAnnotator):
         return True
 
 @supported_languages('de', 'en')
+@describes("Vocabulary", requires="the package `lift-resources-lists`")
 class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
     """
     Adds a rating of how abstract or concrete a word is to each lemma that is in the list.
@@ -95,6 +98,7 @@ class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
         return True
 
 @supported_languages('en')
+@describes("Vocabulary", requires="your own copy of the EVP list")
 class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
     """
     Annotates words and phrases with their CEFR level from the English Vocabulary Profile (EVP).
@@ -267,10 +271,13 @@ class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
         return changed
     
 @supported_languages('de')
+@describes("Word classes")
 class SE_CoarsePosTagAnnotator(SEL_BaseAnnotator):
-    """ Takes fine grained POS tags and maps them to coarse grained ones based on a mapping file.
-    Add the coarse grained POS tag as new annotation type.
-    Remove the old POS tag anotation.
+    """
+    Replaces the fine-grained POS tags by coarse-grained ones, based on a mapping file.
+
+    :param mapping: Name of the mapping file in ``data/pos_maps``, without ``.map``.
+    :param remove_old: Remove the old POS tags.
     """
 
     def __init__(self, language, mapping: str, remove_old: bool = True):
@@ -314,6 +321,7 @@ class SE_CoarsePosTagAnnotator(SEL_BaseAnnotator):
         return True
 
 # TODO add language decorator and load language-specific resources
+@describes("Spelling", requires="the extra `rwse`, and a language model and confusion sets for the language")
 class SE_RWSE_Annotator(SEL_BaseAnnotator):
     """
         Finds real-word spelling errors, such as "form" instead of "from", and suggests corrections.

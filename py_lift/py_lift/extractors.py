@@ -1,5 +1,10 @@
 import logging
 from cassis import Cas
+from py_lift.annotators.lists import SE_EasyWordAnnotator
+from py_lift.annotators.misc import SE_AbstractnessAnnotator, SE_SpellErrorAnnotator
+from py_lift.annotators.tree import SE_TreeStructureAnnotator
+from py_lift.catalog import describes
+from py_lift.decorators import supported_languages
 from py_lift.dkpro import T_FEATURE, T_POS, T_TOKEN
 from py_lift.utils.core import get_lift_typesystem, is_digits_or_punct
 from statistics import fmean, pstdev
@@ -302,22 +307,27 @@ class FEL_Min_Max_Mean(FEL_BaseExtractor):
 
 
 
+@describes("Spelling", needs=[SE_SpellErrorAnnotator])
 class FE_NumberOfSpellingAnomalies(FEL_AnnotationCounter):
-    """Number of spelling errors. Needs `SE_SpellErrorAnnotator`."""
+    """
+    Number of spelling errors.
+
+    Needs `SE_SpellErrorAnnotator`.
+    """
 
     def __init__(self, strict: Optional[bool] = None):
         super().__init__('SpellingAnomaly', strict=strict)
 
+# Languages for which Spacy_Preprocessor annotates noun phrases
+@supported_languages('de', 'en', 'fr', 'tr')
+@describes("Sentence structure")
 class FE_NounPhrasesPerSentence(FEL_AnnotationRatio):
     """
     Noun phrases per sentence.
 
-    Without noun phrases in a document whose language is not in ``LANGUAGES``, no feature is added,
+    Without noun phrases in a document whose language is not supported, no feature is added,
     because the preprocessing cannot find them. In strict mode, this raises an error.
     """
-
-    # Languages for which Spacy_Preprocessor annotates noun phrases
-    LANGUAGES = frozenset({'de', 'en', 'fr', 'tr'})
 
     def __init__(self, strict: Optional[bool] = None):
         super().__init__(
@@ -329,7 +339,7 @@ class FE_NounPhrasesPerSentence(FEL_AnnotationRatio):
     def extract(self, cas: Cas) -> bool:
         language = cas.document_language
         known = language and language != 'x-unspecified'
-        if known and language.split('-')[0] not in self.LANGUAGES and not self.counter_dividend.count(cas):
+        if known and language.split('-')[0] not in self.supported_languages and not self.counter_dividend.count(cas):
             message = f"Noun phrases are not annotated for language '{language}', so they cannot be counted."
             if self.strict:
                 raise ValueError(message)
@@ -337,6 +347,7 @@ class FE_NounPhrasesPerSentence(FEL_AnnotationRatio):
             return False
         return super().extract(cas)
 
+@describes("Text length")
 class FE_TokensPerSentence(FEL_AnnotationRatio):
     """Number of tokens per sentence."""
 
@@ -347,8 +358,13 @@ class FE_TokensPerSentence(FEL_AnnotationRatio):
             strict=strict
         )
 
+@describes("Vocabulary", needs=[SE_EasyWordAnnotator])
 class FE_EasyWordRatio(FEL_AnnotationRatio):
-    """Number of easy words per token. Needs `SE_EasyWordAnnotator`."""
+    """
+    Number of easy words per token.
+
+    Needs `SE_EasyWordAnnotator`.
+    """
 
     def __init__(self, strict: Optional[bool] = None):
         super().__init__(
@@ -357,13 +373,19 @@ class FE_EasyWordRatio(FEL_AnnotationRatio):
             strict=strict
         )
 
+@describes("Vocabulary", needs=[SE_AbstractnessAnnotator])
 class FE_AbstractnessStats(FEL_Min_Max_Mean):
-    """Minimum, maximum and mean of the abstractness ratings. Needs `SE_AbstractnessAnnotator`."""
+    """
+    Minimum, maximum and mean of the abstractness ratings of the words.
+
+    Needs `SE_AbstractnessAnnotator`.
+    """
 
     def __init__(self, strict: Optional[bool] = None):
         super().__init__('org.lift.type.AbstractnessConcreteness', 'value', strict=strict)
 
 
+@describes("Text length")
 class FE_AverageTokenLength(FEL_Length):
     """Minimum, maximum and mean token length, in characters."""
 
@@ -371,6 +393,7 @@ class FE_AverageTokenLength(FEL_Length):
         super().__init__('Token', strict=strict)
     # Das Feature heißt: 'Token_length_mean'
 
+@describes("Text length")
 class FE_SentenceCount(FEL_AnnotationCounter):
     """Number of sentences."""
 
@@ -378,6 +401,7 @@ class FE_SentenceCount(FEL_AnnotationCounter):
         super().__init__('Sentence', strict=strict)
     # Das Feature heißt: 'Sentence_COUNT'
 
+@describes("Text length")
 class FE_TokenCount(FEL_AnnotationCounter):
     """Number of tokens."""
 
@@ -385,13 +409,19 @@ class FE_TokenCount(FEL_AnnotationCounter):
         super().__init__('Token', strict=strict)
     # Das Feature heißt: 'Sentence_COUNT'
 
+@describes("Sentence structure", needs=[SE_TreeStructureAnnotator])
 class FE_TreeMaxDepthStats(FEL_Min_Max_Mean):
-    """Minimum, maximum and mean depth of the dependency trees. Needs `SE_TreeStructureAnnotator`."""
+    """
+    Minimum, maximum and mean depth of the dependency trees.
+
+    Needs `SE_TreeStructureAnnotator`.
+    """
 
     def __init__(self, strict: Optional[bool] = None):
         super().__init__('org.lift.type.TreeStructure', 'maxDepth', strict=strict)
 
 
+@describes("Vocabulary")
 class FE_MATTR(FEL_BaseExtractor):
     """
     Moving-average type-token ratio: mean and standard deviation of the ratio over all windows of a fixed size.

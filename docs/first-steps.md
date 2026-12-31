@@ -11,7 +11,7 @@ python -m py_lift.model_setup --languages en de
 
 The second command installs the spaCy models for the languages you need. The available ones are `de`, `en`, `fr`, `sl` and `tr`.
 
-Continue with the [tutorial](tutorial.md), or see all [annotators and features](overview.md).
+Continue with the [tutorial](tutorial.md), or see [what LiFT can measure](overview.md) and [what works for your language](languages.md).
 
 ### Optional parts
 

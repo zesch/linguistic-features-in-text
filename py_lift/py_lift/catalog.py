@@ -1,0 +1,80 @@
+"""
+Labels that say what the annotators and features measure, and for which languages they work.
+
+The pages "What can LiFT measure?" and "What works for my language?" of the documentation are made from them.
+"""
+from dataclasses import dataclass
+from typing import FrozenSet, List, Sequence
+
+# Topic -> what it is about. The documentation shows the topics in this order.
+TOPICS = {
+    "Text length": "How long the text, its sentences and its words are.",
+    "Vocabulary": "Which words the text uses: how frequent, easy, abstract or varied they are.",
+    "Readability": "How easy the text is to read, according to established formulas.",
+    "Word classes": "How often certain kinds of words occur, such as verbs, pronouns or conjunctions.",
+    "Sentence structure": "How complex the sentences are, and how their parts are connected.",
+    "Verb position": "Where the verbs stand in German sentences.",
+    "Spelling": "Which words are misspelled.",
+    "Sound": "How words are pronounced.",
+}
+
+
+def _check_topic(topic: str) -> None:
+    if topic not in TOPICS:
+        raise ValueError(f"Unknown topic '{topic}'. Topics: {', '.join(TOPICS)}")
+
+
+@dataclass(frozen=True)
+class FeatureInfo:
+    """Describes one feature of a class that calculates many features."""
+
+    name: str
+    topic: str
+    description: str
+
+    def __post_init__(self):
+        _check_topic(self.topic)
+
+
+def describes(topic: str, *, needs: Sequence[type] = (), requires: str = ""):
+    """
+    Class decorator that says what an annotator or a feature is about.
+
+    :param topic: One of ``TOPICS``.
+    :param needs: Annotators that have to run first.
+    :param requires: Anything else that is needed, such as an optional package.
+    """
+    _check_topic(topic)
+
+    def decorator(cls):
+        cls.topic = topic
+        cls.needs = tuple(needs)
+        cls.requires = requires
+        return cls
+
+    return decorator
+
+
+def languages_of(cls: type) -> FrozenSet[str]:
+    """
+    Return the languages for which the class and all annotators that it needs work.
+
+    An empty set means any language.
+    """
+    declared = [frozenset(getattr(cls, "supported_languages", ()))]
+    declared += [languages_of(annotator) for annotator in getattr(cls, "needs", ())]
+    restricted = [languages for languages in declared if languages]
+    if not restricted:
+        return frozenset()
+    common = frozenset.intersection(*restricted)
+    if not common:
+        raise ValueError(f"{cls.__name__} and the annotators it needs have no language in common.")
+    return common
+
+
+def requirements_of(cls: type) -> List[str]:
+    """Return what the class and all annotators that it needs require, apart from annotators."""
+    found = [getattr(cls, "requires", "")]
+    for annotator in getattr(cls, "needs", ()):
+        found += requirements_of(annotator)
+    return list(dict.fromkeys(text for text in found if text))

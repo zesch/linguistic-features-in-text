@@ -281,4 +281,4 @@ def test_noun_phrases_are_not_counted_for_languages_without_them():
 
 def test_noun_phrase_languages_match_spacy():
     supported = {lang for lang in DEFAULT_SPACY_MODELS if spacy.blank(lang).vocab.get_noun_chunks is not None}
-    assert supported == FE_NounPhrasesPerSentence.LANGUAGES
+    assert supported == FE_NounPhrasesPerSentence.supported_languages

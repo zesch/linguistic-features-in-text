@@ -2,6 +2,7 @@ import logging
 from cassis import Cas
 from cassis.typesystem import TypeNotFoundError
 
+from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
 from py_lift.utils.core import load_lift_typesystem, read_tsv_to_dict, require_same_typesystem
 from spellchecker import SpellChecker
@@ -14,6 +15,7 @@ from typing import Union, List
 
 logger = logging.getLogger(__name__)
 
+@describes("Sentence structure")
 class SE_TreeStructureAnnotator(SEL_BaseAnnotator):
     """Adds the maximum depth of the dependency tree to each sentence, as ``TreeStructure``."""
 

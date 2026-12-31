@@ -5,7 +5,8 @@ import sys
 from py_lift.dkpro import T_FEATURE
 from py_lift.utils.core import load_lift_typesystem
 from cassis import load_cas_from_xmi
-from py_lift.syntax import FE_CasToTree
+from py_lift.syntax import SYNTAX_FEATURES, FE_CasToTree
+from py_lift.tests.saved_input import load_saved
 from pyconll.load import load_from_file
 import logging
 import statistics as stats
@@ -157,3 +158,18 @@ def test_multi_sentence_results():
     assert stored_vals["Average_Dependency_Length_All"] == round(
         stats.mean(all_deps), 2
     )
+
+
+def test_all_features_are_described():
+    """SYNTAX_FEATURES lists exactly the features that are calculated, each of them once."""
+    cas = load_saved("de_two_sentences")
+    FE_CasToTree("_InitialView", cas.typesystem, "de", False).extract(cas)
+    calculated = sorted(feature.name for feature in cas.select(T_FEATURE))
+    assert calculated == sorted(feature.name for feature in SYNTAX_FEATURES)
+
+
+def test_undescribed_features_are_rejected():
+    cas = load_saved("de_two_sentences")
+    with pytest.raises(ValueError, match="'New_Feature' is missing in SYNTAX_FEATURES"):
+        fe2cas._add_feat_to_cas(cas, "New_Feature", T_FEATURE, 1.0)
+    assert not cas.select(T_FEATURE)

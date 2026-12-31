@@ -2,12 +2,18 @@ from collections import Counter, defaultdict
 from typing import List, Dict, Set, Tuple, Optional
 
 from cassis import Cas
+from py_lift.annotators.frequency import SE_TokenZipfFrequency
+from py_lift.catalog import describes
 from py_lift.dkpro import T_SENT, T_TOKEN, T_DEP
 from py_lift.extractors import FEL_BaseExtractor, get_default_extractor_strict
 
+@describes("Vocabulary", needs=[SE_TokenZipfFrequency])
 class FE_FreqBandRatios(FEL_BaseExtractor):
-    """Extractor that computes the ratio of frequency bands per token. 
-    Assumes that 'org.lift.type.Frequency' structure annotations are present in the CAS."""
+    """
+    Share of the words in each frequency band, from ``f1`` (rare) to ``f7`` (frequent), and of unknown words (``oov``).
+
+    Needs `SE_TokenZipfFrequency`. Digits and punctuation are left out.
+    """
     
     def __init__(self, verbose=False):
         super().__init__()
