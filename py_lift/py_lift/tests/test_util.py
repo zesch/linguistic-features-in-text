@@ -25,3 +25,12 @@ def test_language_detection():
     assert detect_language("Parlez-vous français?") == "fr"
     assert detect_language("Ich spreche Französisch nur ein bisschen.") == "de"
     assert detect_language("A little bit is better than nothing.") == "en"
+
+@pytest.mark.parametrize("text", ["", "   ", "123 456", "?!"])
+def test_unknown_language(text):
+    assert detect_language(text) is None
+
+def test_language_detection_with_given_languages():
+    # Dutch is not among the languages, so the most similar one is returned
+    assert detect_language("Dit is een kleine test van de taal.") == "nl"
+    assert detect_language("Dit is een kleine test van de taal.", languages=["de", "fr"]) == "de"

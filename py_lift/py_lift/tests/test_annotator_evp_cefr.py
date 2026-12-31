@@ -2,31 +2,23 @@ import pytest
 from py_lift.utils.core import load_lift_typesystem
 from py_lift.tests.util import construct_cas
 from py_lift.annotators.misc import SE_EvpCefrAnnotator
-from py_lift.dkpro import T_FEATURE
 from py_lift.utils import resources
 
 def test_evp_cefr_annotator():
-    ts = load_lift_typesystem()
-    
     cas = construct_cas(
-        ts, 
-        " ".split("This is a test . A minimal metaphor . Fake . Fake ."),
-        " ".split("this be a test . a minimal metaphor . Fake . Fake ."),
-        ["NN VB DT NN . DT JJ NN . JJ . NN ."]
+        load_lift_typesystem(),
+        "This is a test . A minimal metaphor . fake . fake .".split(),
+        "this be a test . a minimal metaphor . fake . fake .".split(),
+        "DT VBZ DT NN . DT JJ NN . JJ . NN .".split(),
     )
-    
+
     SE_EvpCefrAnnotator("en").process(cas)
 
-    words = ["This", "is", "a", "test", "A", "minimal", "metaphor", "Fake", "Fake"]
-    labels_cefr = [1, 1, 1, 1, 1, 5, 6, 5, 6]
-
-    words_with_level = {word: level for word, level in zip(words, labels_cefr)}
-
-    for feature in cas.select(T_FEATURE):
-        if feature.get_covered_text() in words:
-            assert feature.level == words_with_level[feature.get_covered_text()]
-        else:
-            pytest.fail('Unexpected token: ' + feature.get_covered_text())
+    assert [(a.get_covered_text(), a.level) for a in cas.select("org.lift.type.EvpCefr")] == [
+        ("This", 1), ("is", 1), ("a", 1), ("test", 1),
+        ("A", 1), ("minimal", 5), ("metaphor", 6),
+        ("fake", 5), ("fake", 6),
+    ]
 
 
 def test_evp_file_can_be_passed(tmp_path):
@@ -40,3 +32,37 @@ def test_missing_evp_list_is_explained(monkeypatch, tmp_path):
     monkeypatch.setattr(resources, "_BUNDLED_DIR", tmp_path)
     with pytest.raises(FileNotFoundError, match="evp_file"):
         SE_EvpCefrAnnotator("en")
+
+
+def _annotate(tmp_path, rows, words, pos_tags):
+    evp_file = tmp_path / "evp.csv"
+    evp_file.write_text("word,pos,level\n" + "\n".join(rows) + "\n", encoding="utf-8")
+    cas = construct_cas(load_lift_typesystem(), words, words, pos_tags)
+    SE_EvpCefrAnnotator("en", evp_file=evp_file).process(cas)
+    return [(a.get_covered_text(), a.level, a.pos) for a in cas.select("org.lift.type.EvpCefr")]
+
+
+@pytest.mark.parametrize("rows", [
+    ["light,verb,4", "light,noun,1", "light,adjective,2"],
+    ["light,verb,B2", "light,noun,A1", "light,adjective,A2"],
+])
+def test_level_by_part_of_speech_or_lowest(tmp_path, rows):
+    words = ["light", "light", "light"]
+    assert _annotate(tmp_path, rows, words, ["VB", "JJ", "RB"]) == [
+        ("light", 4, "verb"),
+        ("light", 2, "adjective"),
+        ("light", 1, "noun"),  # no adverb in the list, so the lowest level counts
+    ]
+
+
+def test_lowest_level_of_several_meanings(tmp_path):
+    assert _annotate(tmp_path, ["run,verb,5", "run,verb,1", "run,verb,3"], ["run"], ["VB"]) == [("run", 1, "verb")]
+
+
+def test_equal_levels_give_a_stable_result(tmp_path):
+    assert _annotate(tmp_path, ["fast,verb,2", "fast,adverb,2"], ["fast"], ["NN"]) == [("fast", 2, "adverb")]
+
+
+def test_unknown_level_is_reported(tmp_path):
+    with pytest.raises(ValueError, match="'7' is not a CEFR level"):
+        _annotate(tmp_path, ["run,verb,7"], ["run"], ["VB"])
