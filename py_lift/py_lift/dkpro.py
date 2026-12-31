@@ -2,6 +2,7 @@ T_ANOMALY      = 'de.tudarmstadt.ukp.dkpro.core.api.anomaly.type.SpellingAnomaly
 T_DEP          = "de.tudarmstadt.ukp.dkpro.core.api.syntax.type.dependency.Dependency"
 T_LEMMA        = "de.tudarmstadt.ukp.dkpro.core.api.segmentation.type.Lemma"
 T_MORPH        = "de.tudarmstadt.ukp.dkpro.core.api.lexmorph.type.morph.Morpheme"
+T_NOUN_CHUNK   = "de.tudarmstadt.ukp.dkpro.core.api.syntax.type.chunk.NC"
 T_POS          = "de.tudarmstadt.ukp.dkpro.core.api.lexmorph.type.pos.POS"
 T_RWSE         = 'de.tudarmstadt.ukp.dkpro.core.api.anomaly.type.RWSE'
 T_SENT         = "de.tudarmstadt.ukp.dkpro.core.api.segmentation.type.Sentence"

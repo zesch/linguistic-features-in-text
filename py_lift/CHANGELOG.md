@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- `detect_language` returns `None` when it cannot determine the language, for example for an empty text. It crashed before.
+- `SE_EvpCefrAnnotator` picked an arbitrary level for words with several levels, which could change between runs. It now uses the lowest one, and stores the level as a number from 1 to 6. Lists with the levels A1 to C2 work as well.
 - `SE_OOV_Annotator` with `case_sensitive=True` marked known words as unknown when they were capitalised at the start of a sentence, such as "Das".
 
 ### Changed
@@ -19,8 +21,11 @@
 
 ### Added
 
-- `SE_NominalizationAnnotator` for German marks nominalizations by their suffix, as in the Java version.
+- `SE_AuxiliaryVerbAnnotator` for German and English marks the forms of auxiliary verbs, as in the Java version.
+- `Spacy_Preprocessor` annotates noun phrases for German, English, French and Turkish, so that `FE_NounPhrasesPerSentence` can count them. For other languages, the feature is not added, instead of being 0.
+- `Spacy_Preprocessor` can be created without a language. It then detects the language of each text.
 - The list annotators can be created without a language, for example `SE_FiniteVerbAnnotator()`. They then use the list for the language of each document.
+- `SE_NominalizationAnnotator` for German marks nominalizations by their suffix, as in the Java version.
 - The rule for the stage `VEND` is now a decision table that can be edited without programming, with example sentences. `python -m py_lift.stage.check_rules` shows which row decides each example. The results of `SE_StageAnnotator` do not change.
 - `SEL_ListAnnotator` and `SEL_PosListAnnotator` as base classes for annotators that use a list per language.
 

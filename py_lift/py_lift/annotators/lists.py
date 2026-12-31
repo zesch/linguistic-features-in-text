@@ -144,6 +144,57 @@ class SE_ModalVerbAnnotator(SEL_PosListAnnotator):
     }
 
 
+@supported_languages('de', 'en')
+class SE_AuxiliaryVerbAnnotator(SEL_ListAnnotator):
+    """
+    Marks all forms of the verbs that can be auxiliaries.
+
+    The context is not considered, so "habe" is also marked in "Ich habe ein Auto".
+    """
+
+    STRUCTURE_NAME = "AuxiliaryVerb"
+    LIST_FILES = {
+        'de': 'auxiliary_verbs/auxiliary_verbs_de.txt',
+        'en': 'auxiliary_verbs/auxiliary_verbs_en.txt',
+    }
+
+    def __init__(self, language=None):
+        super().__init__(language)
+        self.S = self.get_type(T_STRUCTURE)
+
+    def _process(self, cas: Cas) -> bool:
+        auxiliaries = self.read_list_for(cas, lowercase=True)
+        for token in cas.select(T_TOKEN):
+            if token.get_covered_text().lower() in auxiliaries:
+                cas.add(self.S(begin=token.begin, end=token.end, name=self.STRUCTURE_NAME))
+        return True
+
+
+@supported_languages('en')
+class SE_EasyWordAnnotator(SEL_ListAnnotator):
+
+    LIST_FILES = {
+        'en': 'easy_words/en_BNC_easy_words.txt',
+    }
+
+    def __init__(self, language=None, ts=None):
+        super().__init__(language)
+        self.EW = self.get_type("org.lift.type.EasyWord")
+
+    def _process(self, cas: Cas) -> bool:
+        easy_words = self.read_list_for(cas)
+        for lemma in cas.select(T_LEMMA):
+            l_str = lemma.value
+            # TODO punctuation currently counted as not easy word
+            if l_str in easy_words:
+                easy_word = self.EW(begin=lemma.get('begin'), end=lemma.get('end'))
+                cas.add(easy_word)
+                logger.debug("Found easy word: %s", l_str)
+            else:
+                logger.debug("Found not so easy word: %s", l_str)
+        return True
+
+
 @supported_languages('de')
 class SE_NominalizationAnnotator(SEL_ListAnnotator):
     """
@@ -173,31 +224,6 @@ class SE_NominalizationAnnotator(SEL_ListAnnotator):
             # [1:] because a suffix alone is not a nominalization
             if (lemma.begin, lemma.end) in nouns and str(lemma.value)[1:].endswith(suffixes):
                 cas.add(self.S(begin=lemma.begin, end=lemma.end, name=self.STRUCTURE_NAME))
-        return True
-
-
-@supported_languages('en')
-class SE_EasyWordAnnotator(SEL_ListAnnotator):
-
-    LIST_FILES = {
-        'en': 'easy_words/en_BNC_easy_words.txt',
-    }
-
-    def __init__(self, language=None, ts=None):
-        super().__init__(language)
-        self.EW = self.get_type("org.lift.type.EasyWord")
-
-    def _process(self, cas: Cas) -> bool:
-        easy_words = self.read_list_for(cas)
-        for lemma in cas.select(T_LEMMA):
-            l_str = lemma.value
-            # TODO punctuation currently counted as not easy word
-            if l_str in easy_words:
-                easy_word = self.EW(begin=lemma.get('begin'), end=lemma.get('end'))
-                cas.add(easy_word)
-                logger.debug("Found easy word: %s", l_str)
-            else:
-                logger.debug("Found not so easy word: %s", l_str)
         return True
 
 

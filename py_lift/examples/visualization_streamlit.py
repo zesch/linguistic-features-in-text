@@ -57,8 +57,12 @@ ts = load_lift_typesystem()
 ## Turkish POS visualization example with input box
 tr_example = st.text_area('Enter text', value="Okulda Türkçe öğrendim ama çok kötü konuşuyorum.")  
 language_detected = detect_language(tr_example)
-st.write(f'Detected language: {language_detected}')
-tr_cas = get_preprocessed_cas(text=tr_example, language=language_detected)
+st.write(f'Detected language: {language_detected or "unknown"}')
+try:
+    tr_cas = get_preprocessed_cas(text=tr_example, language=language_detected)
+except ValueError as e:
+    st.error(str(e))
+    st.stop()
 vis_pos(tr_cas)
 
 
