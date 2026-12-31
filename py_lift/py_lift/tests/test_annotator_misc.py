@@ -1,15 +1,9 @@
-
-import pytest
-from py_lift.preprocessing import Spacy_Preprocessor
 from py_lift.annotators.misc import SE_CoarsePosTagAnnotator
 from py_lift.dkpro import T_POS
-
-pytestmark = pytest.mark.requires_models
+from py_lift.tests.saved_input import load_saved
 
 def test_coarse_postag_annotator():
-    text = "Ich bin ein Beispiel und sehe gut aus."
-    spacy = Spacy_Preprocessor(language='de')
-    cas = spacy.run(text)
+    cas = load_saved("de_example")
     fine_pos_tags = [pos.PosValue for pos in cas.select(T_POS)]
     assert fine_pos_tags == ['PPER', 'VAFIN', 'ART', 'NN', 'KON', 'VVFIN', 'ADJD', 'PTKVZ', '$.']                                
     

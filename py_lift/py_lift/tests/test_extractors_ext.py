@@ -1,8 +1,11 @@
 import pytest
 import cassis
+import spacy
 from cassis import Cas, TypeSystem
 
 from py_lift.dkpro import T_FEATURE
+from py_lift.model_setup import DEFAULT_SPACY_MODELS
+from py_lift.utils.core import load_lift_typesystem
 
 from py_lift.extractors import (
     FEL_AnnotationCounter,
@@ -263,3 +266,19 @@ def test_convenience_extractors(cas: Cas, typesystem: TypeSystem):
     assert feats["org.lift.type.AbstractnessConcreteness_value_min"] == pytest.approx(1.0)
     assert feats["org.lift.type.AbstractnessConcreteness_value_max"] == pytest.approx(4.0)
     assert feats["org.lift.type.AbstractnessConcreteness_value_mean"] == pytest.approx(2.5)
+
+
+def test_noun_phrases_are_not_counted_for_languages_without_them():
+    cas = Cas(typesystem=load_lift_typesystem())
+    cas.sofa_string = "Stari mož kupi novo knjigo."
+    cas.document_language = "sl"
+
+    assert not FE_NounPhrasesPerSentence(strict=False).extract(cas)
+    assert not cas.select("org.lift.type.FeatureAnnotationNumeric")
+    with pytest.raises(ValueError, match="language 'sl'"):
+        FE_NounPhrasesPerSentence(strict=True).extract(cas)
+
+
+def test_noun_phrase_languages_match_spacy():
+    supported = {lang for lang in DEFAULT_SPACY_MODELS if spacy.blank(lang).vocab.get_noun_chunks is not None}
+    assert supported == FE_NounPhrasesPerSentence.LANGUAGES

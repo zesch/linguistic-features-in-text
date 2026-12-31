@@ -9,7 +9,7 @@ from py_lift.tests.lift_fixtures import *
 from py_lift.dkpro import T_SENT
 from py_lift.preprocessing import Spacy_Preprocessor
 from cassis import Cas
-from py_lift.annotators.lists import SE_FiniteVerbAnnotator, SE_ModalVerbAnnotator, SE_EasyWordAnnotator, SEL_ListReader, SE_OOV_Annotator
+from py_lift.annotators.lists import SE_AuxiliaryVerbAnnotator, SE_FiniteVerbAnnotator, SE_ModalVerbAnnotator, SE_EasyWordAnnotator, SEL_ListReader, SE_OOV_Annotator
 
 def test_finite_verbs_annotator():
     ts = load_lift_typesystem()
@@ -183,3 +183,18 @@ def test_language_is_set_by_preprocessor():
         annotator.process(cas)
         found += [s.get_covered_text() for s in cas.select("org.lift.type.Structure")]
     assert found == ["bin", "runs"]
+
+
+@pytest.mark.parametrize("language, text, expected", [
+    ("de", "Das ist ein Test . Wir haben es getestet . Hat er ein Auto ?", ["ist", "haben", "Hat"]),
+    ("en", "This is a test . We have tested it . Were they here ?", ["is", "have", "Were"]),
+])
+def test_auxiliary_verbs_annotator(language, text, expected):
+    tokens = text.split()
+    for annotator in (SE_AuxiliaryVerbAnnotator(language), SE_AuxiliaryVerbAnnotator()):
+        cas = construct_cas(load_lift_typesystem(), tokens, tokens, ["X"] * len(tokens))
+        cas.document_language = language
+        annotator.process(cas)
+        assert [(s.get_covered_text(), s.name) for s in cas.select("org.lift.type.Structure")] == [
+            (word, "AuxiliaryVerb") for word in expected
+        ]
