@@ -13,35 +13,19 @@ See: [First Steps with LiFT](docs/first-steps.md)
 The documentation shows [what LiFT can measure](https://zesch.github.io/linguistic-features-in-text/overview.html) and [what works for your language](https://zesch.github.io/linguistic-features-in-text/languages.html).
 
 ## Philosophy
-We rely on a UIMA CAS repesentation model based on the [DKPro Core](https://dkpro.github.io/dkpro-core/) type system and preprocessing components.
-This makes LiFT multi-lingual, supporting all the [languages](https://dkpro.github.io/dkpro-core/releases/2.2.0/docs/model-reference.html) included in DKPro Core.
-However, not all structures might be supported in each language.
 
-LiFT distinguishes betwen linguistic structures (lemmas, POS tags, spelling errors, etc.) and features (based on these structures).
-Structures are represented in the document model and can be visualized.
-Features are numeric values that represent properties of the document, e.g. SpellingErrorRatio may have a value of 0.06 meaning that 6% of all tokens in the text contain a spelling error.
+LiFT distinguishes between linguistic structures (such as lemmas, part-of-speech tags or spelling errors) and features (based on these structures).
+Structures are marked in the document and can be visualized.
+Features are numeric values that represent properties of the document. For example, 0.06 spelling errors per token mean that there are 6 spelling errors in 100 tokens.
+
+Documents are stored as UIMA CAS with the type system of [DKPro Core](https://dkpro.github.io/dkpro-core/).
+The Python version comes with preprocessing for German, English, French, Slovenian and Turkish, based on [spaCy](https://spacy.io). Documents in other languages can come from other tools.
+Not every structure is supported in each language.
 
 Linguistic knowledge is kept separate from the code where linguists can check it there, see [Resources or code?](docs/resources-or-code.md)
 More on the ideas behind LiFT: [Design principles](docs/design.md)
 
 The project is under heavy development, but we are working towards a stable release.
-
-We plan to implement the following types of structures:
-* casing
-* lemmas
-* quotations
-* POS tags
-* phrases
-* spelling errors
-* stems
-* syllables
-* tokens
-* T-units
-* voice
-
-We also support various meta-features of linguistic complexity:
-* readability measures
-* type-token ratio (TTR)
 
 ## Publications
 
