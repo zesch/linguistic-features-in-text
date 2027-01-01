@@ -65,17 +65,23 @@ class FEL_AnnotationCounter(FEL_BaseExtractor, FEL_BaseCounter):
     """Counts annotations of a specific type.
     For unique counts, a custom function can be provided to convert
     an annotation to a string representation.
-    By default, the covered text is used."""
+    By default, the covered text is used.
+
+    :param name: Name of the feature. Needed if several custom functions are used for the same type,
+        because their results would otherwise have the same name.
+    """
 
     def __init__(
         self,
         _type: str,
         unique: bool = False,
         custom_to_string: Optional[Callable[[Any], str]] = None,
-        strict: Optional[bool] = None
+        strict: Optional[bool] = None,
+        name: Optional[str] = None,
     ):
         super().__init__(strict=strict)
         self.type = _type
+        self.name = name
         self.unique = unique
         self.to_string = custom_to_string or self._default_to_string
 
@@ -86,6 +92,8 @@ class FEL_AnnotationCounter(FEL_BaseExtractor, FEL_BaseCounter):
             return str(x) if x is not None else ''
 
     def feature_name(self) -> str:
+        if self.name:
+            return self.name
         return f"{self.type}_COUNT" + ("_UNIQUE" if self.unique else "")
 
     def count(self, cas: Cas) -> int:
@@ -120,7 +128,15 @@ def _sanitize(values: List[str]) -> List[str]:
     return [v.strip().lower() for v in values]
 
 class FEL_FeatureValueCounter(FEL_BaseExtractor, FEL_BaseCounter):
-    """Counts the annotations of a type that have certain values in one of their attributes."""
+    """
+    Counts the annotations of a type that have certain values in one of their attributes.
+
+    The name of the feature contains the type, the attribute and the values, such as ``POS_PosValue_nn_FEATURECOUNT``.
+
+    :param feature_values: Values to count. Without them, all annotations of the type are counted.
+    :param count_only_if_feature_present: Without ``feature_values``, count only the annotations that have any value.
+        The name of the feature then ends with ``_PRESENT_FEATURECOUNT``.
+    """
 
     allowed_feature_values: List[str]
 
@@ -145,9 +161,11 @@ class FEL_FeatureValueCounter(FEL_BaseExtractor, FEL_BaseCounter):
             self.allowed_feature_values = _sanitize(list(feature_values))
 
     def feature_name(self) -> str:
-        name = f"{self.type}"
+        name = f"{self.type}_{self.feature_path}"
         if self.allowed_feature_values:
             name += "_" + "_".join(self.allowed_feature_values)
+        elif self.count_only_if_feature_present:
+            name += "_PRESENT"
         name += "_FEATURECOUNT"
         return name
 

@@ -137,22 +137,22 @@ def test_feature_value_counter_specific_values(cas: Cas, typesystem: TypeSystem)
     # Zählt nur Tokens mit tag=="easy"
     fvc = FEL_FeatureValueCounter("Token", feature_path="tag", feature_values="easy")
     assert fvc.count(cas) == 3  # is, a, a(duplikat)
-    assert fvc.feature_name() == "Token_easy_FEATURECOUNT"
+    assert fvc.feature_name() == "Token_tag_easy_FEATURECOUNT"
 
     fvc.extract(cas)
     feats = _get_feature_value_map(cas)
-    assert feats["Token_easy_FEATURECOUNT"] == pytest.approx(3.0)
+    assert feats["Token_tag_easy_FEATURECOUNT"] == pytest.approx(3.0)
 
 
 def test_feature_value_counter_all_when_no_values_specified(cas: Cas, typesystem: TypeSystem):
     # Keine Allowed-Values => zählt alle Annotations des Typs
     fvc = FEL_FeatureValueCounter("Token", feature_path="tag", feature_values=None)
     assert fvc.count(cas) == 5
-    assert fvc.feature_name() == "Token_FEATURECOUNT"
+    assert fvc.feature_name() == "Token_tag_FEATURECOUNT"
 
     fvc.extract(cas)
     feats = _get_feature_value_map(cas)
-    assert feats["Token_FEATURECOUNT"] == pytest.approx(5.0)
+    assert feats["Token_tag_FEATURECOUNT"] == pytest.approx(5.0)
 
 
 def test_annotation_ratio_tokens_per_sentence(cas: Cas, typesystem: TypeSystem):
