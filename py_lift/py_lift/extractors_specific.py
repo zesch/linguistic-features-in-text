@@ -6,6 +6,7 @@ from py_lift.annotators.frequency import SE_TokenZipfFrequency
 from py_lift.catalog import describes
 from py_lift.dkpro import T_SENT, T_TOKEN, T_DEP
 from py_lift.extractors import FEL_BaseExtractor, get_default_extractor_strict
+from py_lift.utils.duplicates import remove_features
 
 @describes("Vocabulary", needs=[SE_TokenZipfFrequency])
 class FE_FreqBandRatios(FEL_BaseExtractor):
@@ -20,19 +21,12 @@ class FE_FreqBandRatios(FEL_BaseExtractor):
         self.verbose = verbose
     
     def extract(self, cas: Cas) -> bool:
-        F = self.ts.get_type("FeatureAnnotationNumeric")
-        
         # Count frequency bands
         band_counts = Counter(
             band
             for freq in cas.select('org.lift.type.Frequency')
             if (band := freq.get('frequencyBand')) is not None
         )
-        
-        # Handle empty case
-        total = sum(band_counts.values())
-        if total == 0:
-            return True  # or False, depending on your requirements
         
         # Define feature mappings
         feature_mappings = {
@@ -46,11 +40,16 @@ class FE_FreqBandRatios(FEL_BaseExtractor):
             'oov': 'Freq_Ratio_OOV_PER_Token'
         }
         
+        # Handle empty case
+        total = sum(band_counts.values())
+        if total == 0:
+            remove_features(cas, *feature_mappings.values())
+            return True  # or False, depending on your requirements
+
         # Create and add features
         for band, feature_name in feature_mappings.items():
             ratio = band_counts.get(band, 0) / total
-            feature = F(name=feature_name, value=ratio, begin=0, end=0)
-            cas.add(feature)
+            self._add_feature(cas, feature_name, ratio)
 
         if (self.verbose):
             self._print_distribution(band_counts, total)

@@ -7,6 +7,7 @@ from cassis import Cas
 from abc import ABC, abstractmethod
 from py_lift.utils.core import get_lift_typesystem
 from py_lift.decorators import normalize_language
+from py_lift.utils.duplicates import skip_existing
 
 logger = logging.getLogger(__name__)
 
@@ -102,11 +103,13 @@ class SEL_BaseAnnotator(ABC):
         return self.ts.get_type(typename)
 
     def process(self, cas: Cas) -> bool:
+            """Annotate the document. Annotations that are already there are not added again."""
             self.require_same_typesystem(cas)
             self.ensure_required_types(cas)
             self.validate_language_against_cas(cas)
 
-            return self._process(cas)
+            with skip_existing(cas):
+                return self._process(cas)
 
     @abstractmethod
     def _process(self, cas: Cas) -> bool:

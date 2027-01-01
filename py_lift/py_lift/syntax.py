@@ -12,6 +12,7 @@ from py_lift.catalog import FeatureInfo
 from py_lift.decorators import supported_languages
 from py_lift.dkpro import *
 from py_lift.utils.core import read_list
+from py_lift.utils.duplicates import no_duplicates
 from py_lift.utils.resources import resource_path
 import statistics as stats
 
@@ -341,6 +342,7 @@ class FE_CasToTree:
         file_path = resource_path(f"adpositions/postposition_postags_{language}_{postagset}.txt")
         self.postposition_postags = read_list(file_path)
 
+    @no_duplicates
     def annotate(self, cas, language):
         view = cas.get_view(self.layer)
 
@@ -483,6 +485,7 @@ class FE_CasToTree:
                         pass
         return bracket_candidates
 
+    @no_duplicates
     def extract(self, cas):
         # TODO find out author id ~ file name from  metadatastringfield  within cas
 
