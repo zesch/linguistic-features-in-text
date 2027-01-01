@@ -8,7 +8,7 @@ from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
 from py_lift.utils.phrases import PhraseFinder
 from py_lift.utils.resources import resource_path
-from py_lift.utils.core import load_lift_typesystem, read_tsv_to_dict, require_same_typesystem
+from py_lift.utils.core import is_digits_or_punct, load_lift_typesystem, read_tsv_to_dict, require_same_typesystem
 from spellchecker import SpellChecker
 from cassis.typesystem import TYPE_NAME_FS_ARRAY
 from py_lift.dkpro import T_TOKEN, T_ANOMALY, T_SUGGESTION, T_LEMMA, T_POS, T_RWSE, T_SENT
@@ -35,6 +35,8 @@ class SE_SpellErrorAnnotator(SEL_BaseAnnotator):
         
         for token in cas.select(T_TOKEN):
             t_str = token.get_covered_text()
+            if is_digits_or_punct(t_str):
+                continue
             if t_str in self.spell.unknown([t_str]):
                 suggested_action = self.S(
                     replacement=self.spell.correction(t_str),
