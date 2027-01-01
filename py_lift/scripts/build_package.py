@@ -19,14 +19,6 @@ EXCLUDED = (
     # English Vocabulary Profile: may not be redistributed without permission
     "evp/",
     "english_vocabulary_profile/",
-    # Build files, not resources
-    "build_all.sh",
-    "lift_resources_lists/info.txt",
-    "lift_resources_lists/poetry.lock",
-    "lift_resources_lists/poetry.toml",
-    "lift_resources_lists/pyproject.toml",
-    "lift_resources_lists/lift_resources_lists/__init__.py",
-    "lift_resources_lists/lift_resources_lists/abstractness/",
 )
 
 

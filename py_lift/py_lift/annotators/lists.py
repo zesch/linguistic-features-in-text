@@ -280,7 +280,7 @@ class SE_OOV_Annotator(SEL_ListAnnotator):
 
     STRUCTURE_NAME = "OOV_Token"
     LIST_FILES = {
-        'de': 'lift_resources_lists/lift_resources_lists/full_form/hunspell_dict_de.txt.zip',
+        'de': 'full_form/hunspell_dict_de.txt.zip',
     }
     global_oov_counter = Counter()
 
