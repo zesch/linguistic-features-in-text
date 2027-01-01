@@ -147,6 +147,13 @@ def test_numbers_for_own_features_are_those_of_the_generic_extractors(name):
     assert not {"LSK", "RSK"} & {s["value"] for s in structures}
 
 
+@pytest.mark.parametrize("name", TEXTS)
+def test_parts_of_speech_have_the_color_of_their_word_class(name):
+    html = next(r["html"] for r in of_kind(run(name), "found") if r["id"] == "Parts of speech")
+    assert display.WORD_CLASSES["Nouns"][0] in html
+    assert ">Nouns</li>" in html
+
+
 def test_sentences_are_shown_as_a_list():
     found = {result["id"]: result["html"] for result in of_kind(run("de_two_sentences"), "found")}
     assert found["Sentences"].count("<li>") == 2

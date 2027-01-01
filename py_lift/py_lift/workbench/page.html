@@ -27,8 +27,10 @@ select, input[type=search], textarea { border: 1px solid var(--field); border-ra
 textarea { width: 100%; min-height: 110px; margin-top: 10px; resize: vertical; display: block }
 #state { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; min-height: 20px }
 #state.problem { color: var(--red); font-weight: 600 }
-#shown { font-size: 18px; min-height: 120px; overflow-x: auto }
+#shown { font-size: 18px; min-height: 120px; overflow-x: auto; margin-right: -20px; padding-right: 44px }  /* labels can be longer than the last word */
 #shown .entities { display: inline }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 12px; padding: 0; font-size: 13.5px }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px }
 .sentences { margin: 0; padding-left: 1.8em }
 .sentences li { padding: 5px 0 5px 4px; line-height: 1.4; border-top: 1px solid var(--line) }
 .sentences li:first-child { border-top: 0 }

@@ -53,7 +53,7 @@ NUMERIC = {f"uima.cas.{name}" for name in ("Integer", "Long", "Float", "Double")
 PREPROCESSING = [
     ("Sentences", "Where the sentences begin and end.", T_SENT, None),
     ("Tokens", "Words and punctuation marks.", T_TOKEN, None),
-    ("Parts of speech", "Tag of each token, in the tagset of the language.", T_POS, "PosValue"),
+    ("Parts of speech", "Tag of each token, in the tagset of the language. The colors show the coarse tags, which are the same for all languages.", T_POS, "PosValue"),
     ("Lemmas", "Basic form of each token.", T_LEMMA, "value"),
     ("Noun phrases", "Nouns with the words that belong to them.", T_NOUN_CHUNK, None),
 ]

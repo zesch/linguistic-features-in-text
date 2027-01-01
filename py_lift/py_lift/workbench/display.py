@@ -7,7 +7,18 @@ from cas_visualizer.span import Span, SpanView
 from cassis import Cas
 from cassis.typesystem import FeatureStructure
 
-from py_lift.dkpro import T_ABSTRACTNESS, T_ANOMALY, T_FREQUENCY, T_SENT, T_STRUCTURE, T_TREE
+from py_lift.dkpro import T_ABSTRACTNESS, T_ANOMALY, T_FREQUENCY, T_POS, T_SENT, T_STRUCTURE, T_TREE
+
+# Groups of word classes with their coarse tags. The colors can be told apart with color blindness as well.
+WORD_CLASSES = {
+    "Nouns": ("#1a4fa0", ("NOUN", "PROPN")),
+    "Verbs": ("#b3261e", ("VERB", "AUX")),
+    "Adjectives": ("#f2a600", ("ADJ",)),
+    "Adverbs": ("#00a888", ("ADV",)),
+    "Pronouns and articles": ("#9b6fe0", ("PRON", "DET")),
+    "Prepositions, conjunctions and particles": ("#5a6570", ("ADP", "CCONJ", "SCONJ", "CONJ", "PART")),
+}
+OTHER_WORDS = ("Other", "#b4bdc5")
 
 WHOLE_SENTENCES = (T_SENT, T_TREE)
 
@@ -19,6 +30,24 @@ NEXT_COLOR = "#66b88f"  # where one annotation directly follows another
 WARNING = "#b3261e"
 # From rare to frequent, or from abstract to concrete
 SCALE = ["#08306b", "#08519c", "#2171b5", "#3787c0", "#5ba3d0", "#7ab6d9", "#9ac8e0"]
+
+
+def _word_class(annotation: FeatureStructure) -> Tuple[str, str]:
+    for label, (color, tags) in WORD_CLASSES.items():
+        if annotation.coarseValue in tags:
+            return label, color
+    return OTHER_WORDS
+
+
+def _legend(annotations: List[FeatureStructure]) -> str:
+    found = {_word_class(a) for a in annotations}
+    classes = [(label, color) for label, (color, _) in WORD_CLASSES.items()] + [OTHER_WORDS]
+    items = [f'<li><i style="background: {color}"></i>{label}</li>' for label, color in classes if (label, color) in found]
+    return f'<ul class="legend">{"".join(items)}</ul>'
+
+
+def _is_pos(annotation: FeatureStructure) -> bool:
+    return T_POS in (annotation.type.name, annotation.type.supertype.name)
 
 
 def _label_and_color(annotation: FeatureStructure, attribute: Optional[str]) -> Tuple[Optional[str], str]:
@@ -33,6 +62,8 @@ def _label_and_color(annotation: FeatureStructure, attribute: Optional[str]) -> 
         return f"{value:.1f}", SCALE[min(6, max(0, int(value / 10 * 7)))]
     if name == T_ANOMALY:
         return f"→ {annotation.suggestions.elements[0].replacement or '?'}", WARNING
+    if _is_pos(annotation):
+        return str(annotation.get(attribute) or "?"), _word_class(annotation)[1]
     return str(annotation.get(attribute)), COLOR
 
 
@@ -52,7 +83,7 @@ def spans_as_html(cas: Cas, annotations: Iterable[FeatureStructure], attribute: 
         before, span = spans[i - 1], spans[i]
         if span.color == COLOR == before.color and not span.label and span.begin == before.end:
             spans[i] = replace(span, color=NEXT_COLOR)
-    parts, position = [], 0
+    parts, position = [_legend(annotations)] if annotations and _is_pos(annotations[0]) else [], 0
     for end in [*_places_to_split(cas, spans), len(text)]:
         part = []
         while spans and spans[0].begin < end:

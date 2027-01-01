@@ -90,7 +90,8 @@ class Spacy_Preprocessor:
         token_annos = []
         for token in doc:
             # TODO need to map from spacy pos tags to dkpro 
-            cas_pos = P(begin=token.idx, end=token.idx+len(token.text), PosValue=token.tag_)
+            # PosValue is in the tagset of the language, coarseValue is the same for all languages, such as NOUN
+            cas_pos = P(begin=token.idx, end=token.idx+len(token.text), PosValue=token.tag_, coarseValue=token.pos_ or None)
             self.cas.add(cas_pos)
             
             cas_lemma = L(begin=token.idx, end=token.idx+len(token.text), value=token.lemma_)

@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 @supported_languages('de')
-@describes("Word classes", label="Coarse parts of speech", creates={T_POS: ["PosValue"]})
+@describes("Word classes", label="Coarse parts of speech", creates={T_POS: ["coarseValue", "PosValue"]})
 class SE_CoarsePosTagAnnotator(SEL_BaseAnnotator):
     """
     Replaces the fine-grained POS tags by coarse-grained ones, based on a mapping file.
@@ -57,7 +57,8 @@ class SE_CoarsePosTagAnnotator(SEL_BaseAnnotator):
 
             coarse_tag = self.pmap.get(mapped_tag)
             T = cas.typesystem.get_type(self.pmap['__META_TYPE_BASE__'] + coarse_tag)
-            anno = T(begin=pos.get('begin'), end=pos.get('end'), PosValue=fine_tag)
+            coarse_value = coarse_tag.removeprefix("POS_") if coarse_tag != "POS" else None
+            anno = T(begin=pos.get('begin'), end=pos.get('end'), PosValue=fine_tag, coarseValue=coarse_value)
             cas.add(anno)
             if self.remove_old:
                 cas.remove(pos)
