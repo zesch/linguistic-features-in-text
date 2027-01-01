@@ -1,4 +1,4 @@
-from typing import FrozenSet, Optional, Callable, Tuple, TypeVar, cast
+from typing import FrozenSet, Optional, Callable, TypeVar
 
 def normalize_language(lang: Optional[str]) -> Optional[str]:
     if not lang:

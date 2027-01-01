@@ -1,17 +1,10 @@
 import logging
 from cassis import Cas
-from cassis.typesystem import TypeNotFoundError
 
 from py_lift.catalog import describes
-from py_lift.decorators import supported_languages
-from py_lift.utils.core import load_lift_typesystem, read_tsv_to_dict, require_same_typesystem
-from spellchecker import SpellChecker
-from cassis.typesystem import TYPE_NAME_FS_ARRAY
 from py_lift.dkpro import T_TREE, T_SENT
 from py_lift.annotators.api import SEL_BaseAnnotator
 from py_lift.utils.tree import TreeBuilder
-from pathlib import Path
-from typing import Union, List
 
 logger = logging.getLogger(__name__)
 

@@ -1,7 +1,7 @@
 import pytest
 
 from py_lift.annotators.frequency import SE_TokenZipfFrequency
-from py_lift.annotators.misc import SE_SpellErrorAnnotator
+from py_lift.annotators.spelling import SE_SpellErrorAnnotator
 from py_lift.dkpro import T_ANOMALY
 from py_lift.extractors import FE_MATTR
 from py_lift.tests.util import construct_cas

@@ -9,7 +9,9 @@ from py_lift import extractors, extractors_specific, readability
 from py_lift.annotators.api import SEL_BaseAnnotator, UnsupportedLanguageError
 from py_lift.annotators.frequency import SE_TokenZipfFrequency
 from py_lift.annotators.lists import SE_FiniteVerbAnnotator
-from py_lift.annotators.misc import SE_AbstractnessAnnotator, SE_CoarsePosTagAnnotator, SE_EvpCefrAnnotator, SE_SpellErrorAnnotator
+from py_lift.annotators.pos import SE_CoarsePosTagAnnotator
+from py_lift.annotators.spelling import SE_SpellErrorAnnotator
+from py_lift.annotators.vocabulary import SE_AbstractnessAnnotator, SE_EvpCefrAnnotator
 from py_lift.annotators.phonetic import SE_PhoneticAnnotator
 from py_lift.dkpro import T_ANOMALY, T_FEATURE, T_STRUCTURE
 from py_lift.readability import FE_TextstatFleschIndex, FE_TextstatGunningFog

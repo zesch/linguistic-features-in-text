@@ -3,7 +3,7 @@
 This script runs a small pipeline and prints results to stdout.
 """
 
-from py_lift.annotators.misc import SE_SpellErrorAnnotator
+from py_lift.annotators.spelling import SE_SpellErrorAnnotator
 from py_lift.dkpro import T_ANOMALY
 from py_lift.extractors import FEL_AnnotationCounter
 from py_lift.preprocessing import Spacy_Preprocessor

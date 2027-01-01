@@ -5,7 +5,8 @@ from cassis import load_cas_from_xmi
 
 from py_lift.annotators.frequency import SE_TokenZipfFrequency
 from py_lift.annotators.lists import SE_FiniteVerbAnnotator
-from py_lift.annotators.misc import SE_CoarsePosTagAnnotator, SE_SpellErrorAnnotator
+from py_lift.annotators.pos import SE_CoarsePosTagAnnotator
+from py_lift.annotators.spelling import SE_SpellErrorAnnotator
 from py_lift.annotators.phonetic import SE_PhoneticAnnotator
 from py_lift.annotators.tree import SE_TreeStructureAnnotator
 from py_lift.dkpro import T_FEATURE, T_POS, T_STRUCTURE, T_TOKEN

@@ -3,7 +3,7 @@ import pytest
 from py_lift.utils.core import load_lift_typesystem
 from py_lift.tests.util import construct_cas, assert_annotations
 from cassis import Cas
-from py_lift.annotators.misc import SE_AbstractnessAnnotator
+from py_lift.annotators.vocabulary import SE_AbstractnessAnnotator
 
 @pytest.mark.requires_downloads
 def test_abstractness_annotator(downloads):

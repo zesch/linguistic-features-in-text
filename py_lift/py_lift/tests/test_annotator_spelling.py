@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 from cassis.typesystem import TypeNotFoundError
-from py_lift.annotators.misc import SE_SpellErrorAnnotator, SE_RWSE_Annotator
+from py_lift.annotators.spelling import SE_SpellErrorAnnotator, SE_RWSE_Annotator
 from py_lift.dkpro import T_ANOMALY, T_RWSE
 from py_lift.tests.lift_fixtures import *
 from py_lift.tests.saved_input import load_saved

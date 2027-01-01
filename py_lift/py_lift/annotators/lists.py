@@ -1,7 +1,6 @@
 import logging
 
 from cassis import Cas
-from collections import Counter
 from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
 from py_lift.dkpro import T_TOKEN, T_POS, T_STRUCTURE, T_LEMMA, T_SENT
@@ -276,7 +275,6 @@ class SE_OOV_Annotator(SEL_ListAnnotator):
     LIST_FILES = {
         'de': 'full_form/hunspell_dict_de.txt.zip',
     }
-    global_oov_counter = Counter()
 
     def __init__(self, language=None, case_sensitive = False, verbose = False, extra_known_tokens=None):
         super().__init__(language)
@@ -284,14 +282,6 @@ class SE_OOV_Annotator(SEL_ListAnnotator):
         self.verbose = verbose
         self.case_sensitive = case_sensitive
         self.extra_known_tokens = set(extra_known_tokens) if extra_known_tokens else set()
-
-    def _uppercase_at_sentence_start(self, token, cas):
-        """Check if token is at the beginning of a sentence and starts with uppercase."""
-        token_begin = token.get('begin')
-        for sentence in cas.select(T_SENT):
-            if token_begin == sentence.get('begin'):
-                return token.get_covered_text().isupper()
-        return False
 
     def _process(self, cas: Cas) -> bool:
 
@@ -330,7 +320,6 @@ class SE_OOV_Annotator(SEL_ListAnnotator):
             if check_token not in known_tokens and check_token not in extra_known_tokens:
                 if (self.verbose):
                     print(check_token)
-                SE_OOV_Annotator.global_oov_counter[check_token] += 1
                 feature = self.S(name=self.STRUCTURE_NAME, begin=token_begin, end=token_end)
                 cas.add(feature)
 

@@ -4,7 +4,7 @@ import streamlit as st
 from cas_visualizer.visualizer import SpanVisualizer
 
 from py_lift import extractors, extractors_specific, readability
-from py_lift.annotators import frequency, lists, misc, phonetic, tree
+from py_lift.annotators import frequency, lists, phonetic, pos, spelling, tree, vocabulary
 from py_lift.annotators.api import SEL_BaseAnnotator
 from py_lift.catalog import languages_of
 from py_lift.dkpro import T_ANOMALY, T_POS, T_STRUCTURE, T_TOKEN
@@ -84,7 +84,7 @@ except (ValueError, OSError) as e:  # language not supported, or model not insta
     st.stop()
 
 with st.sidebar:
-    SEs = classes_for(language, [misc, frequency, lists, phonetic, tree], SEL_BaseAnnotator, 'SE_')
+    SEs = classes_for(language, [frequency, lists, phonetic, pos, spelling, tree, vocabulary], SEL_BaseAnnotator, 'SE_')
     selected_SE = SEs[st.selectbox('Choose an SE', SEs, key='se')]
     parameters = ask_for_parameters(selected_SE, language)
     if st.button('Run SE'):
