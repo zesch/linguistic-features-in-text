@@ -103,6 +103,19 @@ Other examples:
 - `examples/visualization_streamlit.py`
 - `examples/visualization_notebook.ipynb`
 
+## Workbench
+
+The workbench is a small web app for trying out annotators and features on a text. It is started from the
+repository, in the folder `py_lift`:
+
+```bash
+poetry install --with examples
+poetry run python -m py_lift.model_setup --languages de en
+poetry run streamlit run py_lift/workbench.py
+```
+
+It opens in the browser, usually at <http://localhost:8501>. Press Ctrl+C in the terminal to stop it.
+
 ## Documentation
 
 ```bash
