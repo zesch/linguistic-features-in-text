@@ -18,3 +18,8 @@ def test_tree_structure_annotator_german():
 
     assert hasattr(trees[1], 'maxDepth')
     assert trees[1].maxDepth == 4
+
+
+def test_nothing_is_printed(capsys):
+    SE_TreeStructureAnnotator().process(load_saved("de_two_sentences"))
+    assert capsys.readouterr().out == ""

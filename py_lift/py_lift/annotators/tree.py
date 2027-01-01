@@ -29,8 +29,6 @@ class SE_TreeStructureAnnotator(SEL_BaseAnnotator):
 
         for sentence in cas.select(T_SENT):
             tree = tb.build_tree(cas, sentence)
-            logger.debug(tree.draw())
-            
             anno = Tree(
                 begin=sentence.begin,
                 end=sentence.end,
