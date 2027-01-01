@@ -1,4 +1,5 @@
 import contextlib
+import gc
 import io
 import logging
 
@@ -25,7 +26,15 @@ class TreeBuilder:
 
     def build_tree(self, cas: Cas, sent: FeatureStructure) -> Node:
         udapi_doc = Document()
-        udapi_doc.from_conllu_string(cas_to_str(cas, sent))
+        # udapi cleans up the whole memory after reading, unless the garbage collection is off.
+        # For single sentences, that takes much longer than everything else.
+        was_enabled = gc.isenabled()
+        gc.disable()
+        try:
+            udapi_doc.from_conllu_string(cas_to_str(cas, sent))
+        finally:
+            if was_enabled:
+                gc.enable()
         if len(udapi_doc.bundles) > 1:
             raise ValueError("Multiple bundles per sentence are not supported.")
 
