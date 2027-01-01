@@ -127,3 +127,13 @@ def test_feature_name_contains_the_attribute():
         'Token_lemma_FEATURECOUNT', 'Token_pos_FEATURECOUNT', 'Token_lemma_x_FEATURECOUNT', 'Token_pos_x_FEATURECOUNT',
     }
 
+
+def test_different_counts_have_different_names():
+    everything = FEL_FeatureValueCounter('Token', 'lemma')
+    with_value = FEL_FeatureValueCounter('Token', 'lemma', count_only_if_feature_present=True)
+    assert everything.feature_name() == 'Token_lemma_FEATURECOUNT'
+    assert with_value.feature_name() == 'Token_lemma_PRESENT_FEATURECOUNT'
+
+    first_letters = FEL_AnnotationCounter('Token', unique=True, custom_to_string=lambda t: t.get_covered_text()[0], name='FirstLetters')
+    assert first_letters.feature_name() == 'FirstLetters'
+    assert FEL_AnnotationCounter('Token', unique=True).feature_name() == 'Token_COUNT_UNIQUE'
