@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "lift-resources-lists"
-version = "0.1.0"
+version = "0.2.0"
 description = "LiFT list resources"
 authors = ["Your Name <you@example.com>"]
 
@@ -9,7 +9,8 @@ packages = [
 ]
 
 include = [
-    "lift_resources_lists/abstractness/de/**/*.txt",
+    "lift_resources_lists/abstractness/**/*.txt",
+    "lift_resources_lists/abstractness/**/*.csv",
 ]
 
 exclude = [

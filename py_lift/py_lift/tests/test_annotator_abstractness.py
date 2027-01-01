@@ -39,12 +39,13 @@ def test_abstractness_annotator():
 
 def test_each_language_uses_its_own_list(tmp_path, monkeypatch):
     """With a small copy of the package, as the real one is not on PyPI."""
-    folder = tmp_path / "lift_resources_lists" / "abstractness" / "de"
-    folder.mkdir(parents=True)
+    folder = tmp_path / "lift_resources_lists" / "abstractness"
+    (folder / "de").mkdir(parents=True)
+    (folder / "en").mkdir()
     (tmp_path / "lift_resources_lists" / "__init__.py").touch()
-    (folder / "ratings_lrec16_koeper_ssiw.txt").write_text("Word\tAbstConc\tArou\nhouse\t1.5\t3\n", encoding="utf-8")
+    (folder / "de" / "ratings_lrec16_koeper_ssiw.txt").write_text("Word\tAbstConc\tArou\nhouse\t1.5\t3\n", encoding="utf-8")
     # A quotation mark must not swallow the following lines
-    (folder / "AC_ratings_google3m_koeper_SiW.csv").write_text('WORD\tRATING\n"\t2.0\nhouse\t8.179\n', encoding="utf-8")
+    (folder / "en" / "AC_ratings_google3m_koeper_SiW.csv").write_text('WORD\tRATING\n"\t2.0\nhouse\t8.179\n', encoding="utf-8")
     monkeypatch.syspath_prepend(tmp_path)
     monkeypatch.delitem(sys.modules, "lift_resources_lists", raising=False)
 

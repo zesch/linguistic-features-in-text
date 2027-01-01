@@ -59,13 +59,13 @@ class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
     Adds a rating of how abstract or concrete a word is to each lemma that is in the list.
 
     The ratings go from 0 (abstract) to 10 (concrete).
-    Requires the optional package ``lift-resources-lists``.
+    Requires the optional package ``lift-resources-lists``, for English version 0.2.0 or later.
     """
 
     # Language -> file in the folder 'abstractness' of the package, column of the words, column of the ratings
     RATING_FILES: ClassVar[Mapping[str, tuple[str, str, str]]] = {
         'de': ('de/ratings_lrec16_koeper_ssiw.txt', 'Word', 'AbstConc'),
-        'en': ('de/AC_ratings_google3m_koeper_SiW.csv', 'WORD', 'RATING'),  # in the folder 'de' as well
+        'en': ('en/AC_ratings_google3m_koeper_SiW.csv', 'WORD', 'RATING'),
     }
 
     def __init__(self, language):
@@ -87,7 +87,10 @@ class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
         filename, self.word_column, self.rating_column = self.RATING_FILES[self.language]
         self.rating_file = Path(str(files('lift_resources_lists'))) / 'abstractness' / filename
         if not self.rating_file.exists():
-            raise FileNotFoundError(f"Abstractness ratings not found: {self.rating_file}")
+            raise FileNotFoundError(
+                f"Abstractness ratings not found: {self.rating_file}. "
+                "For English, 'lift-resources-lists' 0.2.0 or later is needed."
+            )
         logger.debug("Abstractness ratings: %s", self.rating_file)
 
         self.AC = self.get_type("org.lift.type.AbstractnessConcreteness")
