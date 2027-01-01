@@ -1,3 +1,4 @@
+import gc
 import logging
 
 from py_lift.dkpro import T_TREE
@@ -33,3 +34,13 @@ def test_trees_are_only_logged_in_debug_mode(capsys, caplog):
     assert "Katze NN sb" in caplog.text
 
     assert capsys.readouterr().out == ""
+
+
+def test_memory_is_not_cleaned_up_after_every_sentence(monkeypatch):
+    # That took most of the time
+    calls = []
+    monkeypatch.setattr(gc, "collect", lambda *args: calls.append(args))
+    assert gc.isenabled()
+    SE_TreeStructureAnnotator().process(load_saved("de_two_sentences"))
+    assert not calls
+    assert gc.isenabled()
