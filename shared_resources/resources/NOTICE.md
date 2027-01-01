@@ -7,7 +7,7 @@ First 1,000 entries, words only, of the lemmatised frequency list of the British
 - Source: Geoffrey Leech, Paul Rayson and Andrew Wilson (2001), *Word Frequencies in Written and Spoken English: based on the British National Corpus*, Longman, London. <https://ucrel.lancs.ac.uk/bncfreq/>
 - Licence: Creative Commons Attribution-ShareAlike 2.0 UK: England & Wales, <https://creativecommons.org/licenses/by-sa/2.0/uk/>. The adapted list is available under the same licence.
 
-## lift_resources_lists/lift_resources_lists/full_form/hunspell_dict_de.txt.zip
+## full_form/hunspell_dict_de.txt.zip
 
 Full word forms generated from the German Hunspell dictionary de_DE_frami.
 
