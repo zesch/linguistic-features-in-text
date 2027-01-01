@@ -1,19 +1,24 @@
 """Shows annotations in the text, with the CAS visualizer."""
+from dataclasses import replace
+from html import escape
 from typing import Iterable, List, Optional, Tuple
 
 from cas_visualizer.span import Span, SpanView
 from cassis import Cas
 from cassis.typesystem import FeatureStructure
 
-from py_lift.dkpro import T_ABSTRACTNESS, T_ANOMALY, T_FREQUENCY, T_SENT, T_STRUCTURE
+from py_lift.dkpro import T_ABSTRACTNESS, T_ANOMALY, T_FREQUENCY, T_SENT, T_STRUCTURE, T_TREE
+
+WHOLE_SENTENCES = (T_SENT, T_TREE)
 
 # In characters
 PART_LENGTH = 500
 
-COLOR = "#7cc6a4"
-WARNING = "#f08a7c"
+COLOR = "#1f7a4d"
+NEXT_COLOR = "#66b88f"  # where one annotation directly follows another
+WARNING = "#b3261e"
 # From rare to frequent, or from abstract to concrete
-SCALE = ["#08519c", "#2171b5", "#4292c6", "#6baed6", "#9ecae1", "#c6dbef", "#e3eef9"]
+SCALE = ["#08306b", "#08519c", "#2171b5", "#3787c0", "#5ba3d0", "#7ab6d9", "#9ac8e0"]
 
 
 def _label_and_color(annotation: FeatureStructure, attribute: Optional[str]) -> Tuple[Optional[str], str]:
@@ -39,7 +44,14 @@ def spans_as_html(cas: Cas, annotations: Iterable[FeatureStructure], attribute: 
     The page shows them as running text.
     """
     text = cas.sofa_string or ""
+    annotations = list(annotations)
+    if annotations and all(a.type.name in WHOLE_SENTENCES for a in annotations):
+        return _as_list(text, annotations, attribute)
     spans = sorted((Span(a.begin, a.end, *_label_and_color(a, attribute)) for a in annotations), key=lambda s: (s.begin, s.end))
+    for i in range(1, len(spans)):
+        before, span = spans[i - 1], spans[i]
+        if span.color == COLOR == before.color and not span.label and span.begin == before.end:
+            spans[i] = replace(span, color=NEXT_COLOR)
     parts, position = [], 0
     for end in [*_places_to_split(cas, spans), len(text)]:
         part = []
@@ -49,6 +61,15 @@ def spans_as_html(cas: Cas, annotations: Iterable[FeatureStructure], attribute: 
         parts.append(SpanView(text[position:end], tuple(part)).to_html())
         position = end
     return "".join(parts)
+
+
+def _as_list(text: str, annotations: List[FeatureStructure], attribute: Optional[str]) -> str:
+    """One line for each annotation. Underlining would mark the whole text and hide where a sentence ends."""
+    items = []
+    for a in annotations:
+        value = f"<b>{escape(attribute)} {escape(str(a.get(attribute)))}</b> " if attribute else ""
+        items.append(f"<li>{value}{escape(text[a.begin:a.end])}</li>")
+    return f'<ol class="sentences">{"".join(items)}</ol>'
 
 
 def _places_to_split(cas: Cas, spans: List[Span]) -> List[int]:

@@ -21,16 +21,18 @@ from py_lift.annotators.api import SEL_BaseAnnotator
 from py_lift.annotators.spelling import SE_SpellErrorAnnotator
 from py_lift.annotators.vocabulary import SE_AbstractnessAnnotator, SE_EvpCefrAnnotator
 from py_lift.catalog import languages_of, name_for_counting, requirements_of
-from py_lift.dkpro import T_FEATURE, T_LEMMA, T_NOUN_CHUNK, T_POS, T_SENT, T_STRUCTURE, T_TOKEN
+from py_lift.dkpro import T_DEP, T_FEATURE, T_LEMMA, T_NOUN_CHUNK, T_POS, T_SENT, T_STRUCTURE, T_TOKEN
 from py_lift.downloads import available_downloads
 from py_lift.extractors import (
     FEL_AnnotationCounter,
+    FEL_AnnotationRatio,
     FEL_BaseExtractor,
     FEL_FeatureValueCounter,
     FEL_Length,
     FEL_Min_Max_Mean,
 )
 from py_lift.preprocessing import Spacy_Preprocessor
+from py_lift.readability import FEL_ReadabilityScore
 from py_lift.syntax import FE_CasToTree
 from py_lift.utils.tree import fast_udapi
 from py_lift.workbench.display import spans_as_html
@@ -43,6 +45,8 @@ FEATURE_MODULES = ["py_lift.extractors", "py_lift.extractors_specific", "py_lift
 # These take much longer than the others, so their results come last
 SLOW = (SE_SpellErrorAnnotator, FE_CasToTree)
 
+# Attributes that can be counted by their value
+COUNTABLE = {"uima.cas.String", "uima.cas.Boolean"}
 NUMERIC = {f"uima.cas.{name}" for name in ("Integer", "Long", "Float", "Double")}
 
 # What the preprocessing finds: name, description, type, attribute to show
@@ -53,6 +57,20 @@ PREPROCESSING = [
     ("Lemmas", "Basic form of each token.", T_LEMMA, "value"),
     ("Noun phrases", "Nouns with the words that belong to them.", T_NOUN_CHUNK, None),
 ]
+PREPROCESSED = {**{type_name: label for label, _, type_name, _ in PREPROCESSING}, T_DEP: "Dependencies"}
+
+# The generic extractors, which most features inherit from: name and description.
+# A feature belongs to the first one that fits.
+FAMILIES = {
+    FEL_AnnotationCounter: ("Number of annotations", "Counts all annotations of a type."),
+    FEL_FeatureValueCounter: ("Number of annotations with a value", "Counts only those with a certain value in one of their attributes."),
+    FEL_AnnotationRatio: ("Ratios", "Divides one number by another."),
+    FEL_Length: ("Lengths", "Minimum, mean and maximum length of the annotations of a type, in characters."),
+    FEL_Min_Max_Mean: ("Values", "Minimum, mean and maximum of a number that the annotations have."),
+    FEL_ReadabilityScore: ("Readability scores", "Published formulas. Each one is made for certain languages."),
+    FE_CasToTree: ("Syntax", "One extractor calculates all of these from the dependency trees."),
+    FEL_BaseExtractor: ("Other features", "These have a calculation of their own."),
+}
 
 
 def _classes(modules: List[str], prefix: str) -> List[type]:
@@ -124,6 +142,25 @@ def _feature_code(cls: type, language: str) -> str:
     return "\n".join(imports) + "\n\n" + "\n".join(calls)
 
 
+def _generic_code(extractor: FEL_BaseExtractor) -> str:
+    """Return the generic extractor that does the same, or '' if the feature has a calculation of its own."""
+    def name_for(type_name):
+        return name_for_counting(type_name) if "." in type_name else type_name
+
+    if isinstance(extractor, FEL_AnnotationRatio):
+        parts = [_generic_code(extractor.counter_dividend), _generic_code(extractor.counter_divisor)]
+        return f"FEL_AnnotationRatio({', '.join(parts)})" if all(parts) else ""
+    if isinstance(extractor, FEL_AnnotationCounter):
+        return f'FEL_AnnotationCounter("{name_for(extractor.type)}"{", unique=True" if extractor.unique else ""})'
+    if isinstance(extractor, FEL_FeatureValueCounter):
+        return f'FEL_FeatureValueCounter("{name_for(extractor.type)}", "{extractor.feature_path}", {json.dumps(extractor.allowed_feature_values)})'
+    if isinstance(extractor, FEL_Length):
+        return f'FEL_Length("{name_for(extractor.annotation_type)}")'
+    if isinstance(extractor, FEL_Min_Max_Mean):
+        return f'FEL_Min_Max_Mean("{name_for(extractor.annotation_type)}", "{extractor.feature_path}")'
+    return ""
+
+
 def plan(language: str) -> dict:
     """Describe everything that LiFT offers, before anything is calculated."""
     annotators = [
@@ -147,6 +184,7 @@ def plan(language: str) -> dict:
         common = {
             "languages": sorted(languages_of(cls)), "unavailable": why_not(cls, language),
             "needs": [needed.__name__ for needed in getattr(cls, "needs", ())], "code": _feature_code(cls, language),
+            "family": next(family.__name__ for family in FAMILIES if issubclass(cls, family)), "generic": "",
         }
         if hasattr(cls, "features"):  # one class that calculates many features
             features += [
@@ -156,9 +194,14 @@ def plan(language: str) -> dict:
             ]
         else:
             features.append({
-                "id": cls.__name__, "label": cls.label, "topic": cls.topic, "description": _description(cls), **common,
+                "id": cls.__name__, "label": cls.label, "topic": cls.topic, "description": _description(cls),
+                **common, "generic": _generic_code(cls()),
             })
-    return {"kind": "plan", "language": language, "annotators": basics + annotators, "features": features}
+    return {"kind": "plan", "language": language, "annotators": basics + annotators, "features": features, "families": [
+        {"id": family.__name__, "label": label, "description": text} for family, (label, text) in sorted(
+            FAMILIES.items(), key=lambda item: item[0] is FE_CasToTree  # last, because these are many
+        )
+    ]}
 
 
 def analyse(text: str, language: str) -> Iterator[dict]:
@@ -166,12 +209,13 @@ def analyse(text: str, language: str) -> Iterator[dict]:
     Run all annotators and features. Every result is returned as soon as it is there.
 
     The results have a 'kind': first the 'plan', then 'found' for annotators, 'values' for features, and
-    'countable' and 'numbers' for what can be counted in features of one's own. 'done' comes last.
+    'type' for each type of annotation that can be used in features of one's own. 'done' comes last.
     """
     start = time.perf_counter()
     cas = _preprocessor(language).run(text)
     yield plan(language)
     yield from _basics(cas)
+    origins = {}
 
     annotators = [cls for cls in annotator_classes() if not why_not(cls, language)]
     features = [cls for cls in feature_classes() if not why_not(cls, language)]
@@ -182,28 +226,22 @@ def analyse(text: str, language: str) -> Iterator[dict]:
     for slow in (False, True):
         for cls in annotators:
             if is_slow(cls) == slow:
-                yield from _find(cls, cas, text, language)
+                yield from _find(cls, cas, text, language, origins)
         # The syntax features take longest
         for cls in sorted((c for c in features if is_slow(c) == slow), key=lambda c: c in SLOW):
             yield from _calculate(cls, cas, language)
+    yield from _countable_types(cas, origins)
     yield {"kind": "done", "seconds": round(time.perf_counter() - start, 2)}
 
 
 def _basics(cas: Cas) -> Iterator[dict]:
     for label, _, type_name, attribute in PREPROCESSING:
-        annotations = cas.select(type_name)
-        yield _found(label, cas, annotations, attribute)
-        if annotations and type_name in (T_SENT, T_TOKEN, T_NOUN_CHUNK):
-            yield _countable(label, label, cas, name_for_counting(type_name))
+        yield _found(label, cas, cas.select(type_name), attribute)
     html = DependencyVisualizer(strict=False).build(cas).to_html()
     yield {"kind": "found", "id": "Dependencies", "number": None, "html": html}
 
-    for tag in sorted({pos.PosValue for pos in cas.select(T_POS) if pos.PosValue}):
-        yield _countable(tag, "Parts of speech", cas, T_POS, "PosValue", tag)
-    yield from _numbers("Length of the tokens", "Tokens", cas, FEL_Length("Token"), 'FEL_Length("Token")')
 
-
-def _find(cls: type, cas: Cas, text: str, language: str) -> Iterator[dict]:
+def _find(cls: type, cas: Cas, text: str, language: str, origins: dict) -> Iterator[dict]:
     replaces_tags = T_POS in cls.creates
     if replaces_tags:
         # Other annotators need the original tags, so it gets a document of its own
@@ -223,36 +261,54 @@ def _find(cls: type, cas: Cas, text: str, language: str) -> Iterator[dict]:
         if id(annotation) not in before and type_name in (annotation.type.name, annotation.type.supertype.name)
     ]
     yield _found(cls.__name__, cas, new, next(iter(attributes), None))
-    if not new or replaces_tags:
-        return
-
-    short = name_for_counting(type_name)
-    types = {feature.name: feature.rangeType.name for feature in cas.typesystem.get_type(type_name).all_features}
-    numeric = [attribute for attribute in attributes if types[attribute] in NUMERIC]
-    for attribute in numeric:
-        extractor = FEL_Min_Max_Mean(short, attribute)
-        yield from _numbers(cls.label, cls.__name__, cas, extractor, f'FEL_Min_Max_Mean("{short}", "{attribute}")')
-    if type_name == T_STRUCTURE:
-        yield _countable(cls.label, cls.__name__, cas, short, "name", cls.STRUCTURE_NAME)
-    elif not numeric:  # with a number, nearly every word is annotated, so counting them says nothing
-        yield _countable(cls.label, cls.__name__, cas, short)
+    if not replaces_tags:
+        origins.update((id(a), cls.__name__) for a in cas.select_all_annotations() if id(a) not in before)
 
 
 def _found(key: str, cas: Cas, annotations: list, attribute) -> dict:
     return {"kind": "found", "id": key, "number": len(annotations), "html": spans_as_html(cas, annotations, attribute)}
 
 
-def _countable(label: str, source: str, cas: Cas, *arguments: str) -> dict:
-    """Something that can be counted: all annotations of a type, or those with a value of an attribute."""
-    counter = FEL_AnnotationCounter if len(arguments) == 1 else FEL_FeatureValueCounter
-    code = f"{counter.__name__}({', '.join(json.dumps(a, ensure_ascii=False) for a in arguments)})"
-    return {"kind": "countable", "label": label, "source": source, "number": counter(*arguments).count(cas), "code": code}
+def _countable_types(cas: Cas, origins: dict) -> Iterator[dict]:
+    """
+    Describe each type in the document with everything that the generic extractors need, for features of one's own.
 
+    :param origins: The annotator that created an annotation, by the id() of the annotation.
+    """
+    names = dict.fromkeys([*PREPROCESSED, *(name for cls in annotator_classes() for name in cls.creates)])
+    for name in names:
+        annotations = [a for a in cas.select(name) if hasattr(a, "begin")]
+        if not annotations:
+            continue
+        short = name_for_counting(name)
 
-def _numbers(label: str, source: str, cas: Cas, extractor: FEL_BaseExtractor, code: str) -> Iterator[dict]:
-    values = _new_values(extractor, cas)
-    if values:
-        yield {"kind": "numbers", "label": label, "source": source, "values": dict(values), "code": code}
+        def sources(some):
+            return sorted({origins.get(id(a)) or PREPROCESSED[name] for a in some})
+
+        values, numbers = {}, {}
+        for attribute in cas.typesystem.get_type(name).all_features:
+            if attribute.name in ("begin", "end", "id"):
+                continue
+            if attribute.rangeType.name in NUMERIC:
+                found = _new_values(FEL_Min_Max_Mean(short, attribute.name), cas)
+                if found:
+                    numbers[attribute.name] = dict(found)
+            elif attribute.rangeType.name in COUNTABLE:
+                groups = {}
+                for annotation in annotations:
+                    value = str(annotation.get(attribute.name) or "").strip()
+                    if value:  # FEL_FeatureValueCounter ignores the case
+                        groups.setdefault(value.lower(), (value, []))[1].append(annotation)
+                if groups:
+                    values[attribute.name] = [
+                        {"value": value, "number": len(some), "sources": sources(some)}
+                        for value, some in sorted(groups.values(), key=lambda group: -len(group[1]))
+                    ]
+        yield {
+            "kind": "type", "type": short, "label": name.split(".")[-1], "sources": sources(annotations),
+            "number": FEL_AnnotationCounter(short).count(cas), "different": FEL_AnnotationCounter(short, unique=True).count(cas),
+            "length": dict(_new_values(FEL_Length(short), cas)), "values": values, "numbers": numbers,
+        }
 
 
 def _calculate(cls: type, cas: Cas, language: str) -> Iterator[dict]:
@@ -275,11 +331,12 @@ def _calculate(cls: type, cas: Cas, language: str) -> Iterator[dict]:
 
 def _new_values(extractor: FEL_BaseExtractor, cas: Cas) -> List[list]:
     """Run a feature extractor and return the names and values. The document stays as it was."""
-    before = {id(feature): feature for feature in cas.select(T_FEATURE)}
+    # FE_CasToTree also adds structures
+    before = {id(annotation): annotation for name in (T_FEATURE, T_STRUCTURE) for annotation in cas.select(name)}
     extractor.extract(cas)
     new = [feature for feature in cas.select(T_FEATURE) if id(feature) not in before]
-    for feature in new:
-        cas.remove(feature)
+    for annotation in [*new, *(s for s in cas.select(T_STRUCTURE) if id(s) not in before)]:
+        cas.remove(annotation)
     names = [feature.name for feature in new]
     if not hasattr(extractor, "features"):
         names = _short_names(names)

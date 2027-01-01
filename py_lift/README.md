@@ -108,7 +108,8 @@ Another example, which shows annotations in a notebook:
 
 The workbench is a page to try out LiFT on a text, in two steps: what is found in the text (annotators), and
 what is counted (features). Everything that works for the language is calculated as you type, and the
-Python code for each result is shown.
+Python code for each result is shown. The features are grouped by the generic extractor they are based on, such as
+`FEL_AnnotationCounter`, and each group lets you make your own from any type, attribute and value in the text.
 
 ```bash
 pip install "lift-linguistic-features-py[workbench]"

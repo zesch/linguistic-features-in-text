@@ -8,9 +8,10 @@ import pytest
 
 pytest.importorskip("cas_visualizer", reason="requires the extra 'workbench'")
 
+from py_lift import extractors
 from py_lift.catalog import TOPICS
 from py_lift.dkpro import T_FEATURE, T_STRUCTURE, T_TOKEN
-from py_lift.extractors import FEL_AnnotationCounter, FEL_AnnotationRatio, FEL_FeatureValueCounter
+from py_lift.extractors import FEL_AnnotationCounter, FEL_FeatureValueCounter
 from py_lift.tests.saved_input import TEXTS, load_saved
 from py_lift.tests.test_catalog import classes
 from py_lift.workbench import analysis, display, server
@@ -53,6 +54,7 @@ def test_everything_that_is_available_gets_a_result(name):
     available = [entry["id"] for entry in plan["annotators"] + plan["features"] if not entry["unavailable"]]
     assert sorted(available) == sorted(r["id"] for r in results if r["kind"] in ("found", "values"))
     json.dumps(results, allow_nan=False)
+    assert {entry["family"] for entry in plan["features"]} <= {family["id"] for family in plan["families"]}
 
 
 def test_all_annotators_and_features_are_listed_separately():
@@ -111,17 +113,51 @@ def test_shown_code_gives_the_shown_results(name):
         assert sorted(values[feature["id"]]) == pytest.approx(sorted(calculated.values())), feature["id"]
 
 
-def test_countables_can_be_used_in_a_ratio():
-    results = run("de_example")
-    counts = {r["label"]: r for r in of_kind(results, "countable")}
+@pytest.mark.parametrize("name", ["de_example", EN])
+def test_generic_extractors_give_the_same_results(name):
+    results = run(name)
+    values = {r["id"]: sorted(value for _, value in r["values"]) for r in of_kind(results, "values")}
+    features = [f for f in results[0]["features"] if f["generic"] and not f["unavailable"]]
+    assert {"FE_TokenCount", "FE_TokensPerSentence", "FE_AverageTokenLength", "FE_TreeMaxDepthStats"} <= {f["id"] for f in features}
+    for feature in features:
+        cas = load_saved(name)
+        for needed in feature["needs"]:
+            exec(next(e["code"] for e in results[0]["annotators"] if e["id"] == needed), {"cas": cas})
+        eval(feature["generic"], vars(extractors)).extract(cas)
+        assert sorted(f.value for f in cas.select(T_FEATURE)) == pytest.approx(values[feature["id"]]), feature["id"]
+
+
+@pytest.mark.parametrize("name", ["de_example", DE, EN])
+def test_numbers_for_own_features_are_those_of_the_generic_extractors(name):
+    results = run(name)
+    cas = load_saved(name)
+    annotators = {entry["id"]: entry for entry in results[0]["annotators"]}
+    types = of_kind(results, "type")
+    for source in sorted({source for t in types for source in t["sources"]}):
+        exec(annotators[source]["code"], {"cas": cas})
+    for t in types:
+        assert t["number"] == FEL_AnnotationCounter(t["type"]).count(cas)
+        assert t["different"] == FEL_AnnotationCounter(t["type"], unique=True).count(cas)
+        for attribute, values in t["values"].items():
+            for value in values:
+                assert value["number"] == FEL_FeatureValueCounter(t["type"], attribute, value["value"]).count(cas), value
+    structures = next(t for t in types if t["type"] == "Structure")["values"]["name"]
+    assert {"FiniteVerb"} <= {s["value"] for s in structures} or name == DE
+    # FE_CasToTree adds these, but they belong to no annotator
+    assert not {"LSK", "RSK"} & {s["value"] for s in structures}
+
+
+def test_sentences_are_shown_as_a_list():
+    found = {result["id"]: result["html"] for result in of_kind(run("de_two_sentences"), "found")}
+    assert found["Sentences"].count("<li>") == 2
+    assert "<b>maxDepth " in found["SE_TreeStructureAnnotator"]
+    assert "<li>" not in found["Tokens"]
+
+
+def test_annotations_without_space_between_them_have_different_colors():
     cas = load_saved("de_example")
-    exec(next(e["code"] for e in results[0]["annotators"] if e["id"] == "SE_FiniteVerbAnnotator"), {"cas": cas})
-    names = {c.__name__: c for c in (FEL_AnnotationCounter, FEL_FeatureValueCounter)}
-    verbs, tokens = (eval(counts[label]["code"], names) for label in ("Finite verbs", "Tokens"))
-    FEL_AnnotationRatio(verbs, tokens).extract(cas)
-    expected = counts["Finite verbs"]["number"] / counts["Tokens"]["number"]
-    assert [f.value for f in cas.select(T_FEATURE)] == [pytest.approx(expected)]
-    assert counts["NN"]["number"] == 1
+    html = display.spans_as_html(cas, cas.select(T_TOKEN))
+    assert display.COLOR in html and display.NEXT_COLOR in html
 
 
 def test_long_texts_are_shown_completely(monkeypatch):
@@ -152,7 +188,7 @@ def test_page_knows_all_kinds_of_results():
     with open(page, encoding="utf-8") as file:
         text = file.read()
     assert text.count("/*SETTINGS*/null") == 1
-    assert not re.search(r"(src|href)=", text), "The page must work without internet access"
+    assert set(re.findall(r'(?:src|href)="(.*?)"', text)) == {"logo.png"}, "The page must work without internet access"
 
 
 @pytest.fixture
@@ -185,6 +221,10 @@ def test_server_returns_the_page_and_results(address):
     status, page = ask(address, "GET", "/")
     assert status == 200 and '"Vocabulary"' in page
     assert ask(address, "GET", "/other")[0] == 404
+    connection = http.client.HTTPConnection(*address, timeout=30)
+    connection.request("GET", "/logo.png")
+    assert connection.getresponse().read().startswith(b"\x89PNG")
+    connection.close()
 
     results = analyse(address, text=TEXTS["de_noun_phrases"][1])
     assert results[0]["language"] == "de" and results[-1]["kind"] == "done"

@@ -17,7 +17,7 @@ def main(wheel: str) -> None:
             archive.extractall(folder)
         assert not [n for n in names if "evp" in n.lower().split("/") or "english_vocabulary_profile" in n]
         assert "py_lift/resources/NOTICE.md" in names
-        assert "py_lift/workbench/page.html" in names
+        assert {"py_lift/workbench/page.html", "py_lift/workbench/logo.png"} <= set(names)
         assert [n for n in names if ".dist-info/" in n and n.endswith("LICENSE")]
 
         sys.path.insert(0, folder)

@@ -53,6 +53,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._is_local():
             return
+        if self.path == "/logo.png":
+            content = files("py_lift.workbench").joinpath("logo.png").read_bytes()
+            self._start("image/png", len(content))
+            self.wfile.write(content)
+            return
         if self.path != "/":
             self.send_error(404)
             return
