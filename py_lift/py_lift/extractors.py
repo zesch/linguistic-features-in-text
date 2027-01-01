@@ -5,7 +5,7 @@ from py_lift.annotators.misc import SE_AbstractnessAnnotator, SE_SpellErrorAnnot
 from py_lift.annotators.tree import SE_TreeStructureAnnotator
 from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
-from py_lift.dkpro import T_FEATURE, T_POS, T_TOKEN
+from py_lift.dkpro import T_FEATURE, T_POS, T_STRUCTURE, T_TOKEN
 from py_lift.utils.core import get_lift_typesystem, is_digits_or_punct
 from statistics import fmean, pstdev
 from typing import Callable, Iterable, Any, Optional, List, Dict, Union, Tuple
@@ -172,7 +172,23 @@ class FEL_FeatureValueCounter(FEL_BaseExtractor, FEL_BaseCounter):
                         cnt += 1
                 else:
                     cnt += 1
+        if cnt == 0:
+            self._warn_if_structure_is_missing(cas)
         return cnt
+
+    def _warn_if_structure_is_missing(self, cas: Cas) -> None:
+        # All structures have the same type and differ in their name, so a typo in the name would go unnoticed
+        if not self.allowed_feature_values or self.feature_path != 'name':
+            return
+        if cas.typesystem.get_type(self.type).name != T_STRUCTURE:
+            return
+        found = sorted({str(structure.name) for structure in cas.select(T_STRUCTURE)})
+        logger.warning(
+            "No structure with the name %s in the document. Structures found: %s. "
+            "The result 0 is only correct if the annotator was run.",
+            ' or '.join(f"'{value}'" for value in self.allowed_feature_values),
+            ', '.join(found) or 'none',
+        )
 
     def extract(self, cas: Cas) -> bool:
         self._add_feature(cas, self.feature_name(), self.count(cas))
