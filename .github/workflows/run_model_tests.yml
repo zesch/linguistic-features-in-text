@@ -1,5 +1,6 @@
-# Tests that run the spaCy models. The models are about 1.3 GB, so this is separate from 'tests',
-# and only runs every week and for changes that can affect the preprocessing.
+# Tests that run the spaCy models or download lists. The models are about 1.3 GB, so this is separate from 'tests',
+# and only runs every week and for changes that can affect the preprocessing or the downloads.
+# The weekly run also shows if a download link in downloads.tsv is broken.
 name: model tests
 
 on:
@@ -14,12 +15,15 @@ on:
       - 'py_lift/pyproject.toml'
       - 'py_lift/py_lift/data/TypeSystem.xml'
       - 'py_lift/py_lift/dkpro.py'
+      - 'py_lift/py_lift/downloads.py'
       - 'py_lift/py_lift/model_setup.py'
       - 'py_lift/py_lift/preprocessing.py'
       - 'py_lift/py_lift/utils/core.py'
       - 'py_lift/py_lift/tests/data/preprocessed/**'
       - 'py_lift/py_lift/tests/saved_input.py'
+      - 'py_lift/py_lift/tests/test_downloads.py'
       - 'py_lift/py_lift/tests/test_preprocessing.py'
+      - 'shared_resources/resources/downloads.tsv'
   pull_request:
     branches: [ main ]
     paths: *paths
@@ -58,4 +62,4 @@ jobs:
         run: poetry run python -m py_lift.model_setup --languages de en fr sl tr
       # test_rwse is skipped, because the extra 'rwse' is not installed
       - name: Test with pytest
-        run: poetry run pytest --run-model-tests -m requires_models -rs
+        run: poetry run pytest --run-model-tests -m "requires_models or requires_downloads" -rs

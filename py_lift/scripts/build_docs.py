@@ -25,6 +25,7 @@ from babel import Locale
 
 import py_lift.annotators
 from py_lift.catalog import TOPICS, languages_of, requirements_of
+from py_lift.downloads import available_downloads
 from py_lift.model_setup import DEFAULT_SPACY_MODELS
 
 REPO = Path(__file__).resolve().parents[2]
@@ -41,7 +42,7 @@ PAGES = {
 
 ANNOTATOR_MODULES = [f"py_lift.annotators.{m.name}" for m in pkgutil.iter_modules(py_lift.annotators.__path__)]
 FEATURE_MODULES = ["py_lift.extractors", "py_lift.extractors_specific", "py_lift.readability", "py_lift.syntax"]
-OTHER_MODULES = ["py_lift.catalog", "py_lift.preprocessing", "py_lift.utils.core", "py_lift.utils.resources"]
+OTHER_MODULES = ["py_lift.catalog", "py_lift.downloads", "py_lift.preprocessing", "py_lift.utils.core", "py_lift.utils.resources"]
 REFERENCE = [*ANNOTATOR_MODULES, *FEATURE_MODULES, *OTHER_MODULES]
 
 
@@ -89,6 +90,7 @@ def generated_pages() -> dict[str, str]:
         for source, page in PAGES.items()
     }
     pages["stages.md"] += stage_tables()
+    pages["resources.md"] += downloads_table()
     entries = [*entries_of(FEATURE_MODULES, "FE_"), *entries_of(ANNOTATOR_MODULES, "SE_")]
     pages["overview.md"] = topics_page(entries)
     pages["languages.md"] = languages_page(entries)
@@ -258,6 +260,11 @@ def summary(cls: type) -> str:
     """Return the first paragraph of the docstring of the class itself."""
     doc = inspect.cleandoc(cls.__dict__.get("__doc__") or "")
     return " ".join(doc.split("\n\n")[0].split()).replace("``", "`")
+
+
+def downloads_table() -> str:
+    rows = [[f"[`{d.name}`]({d.source})", d.licence, d.citation] for d in available_downloads().values()]
+    return f"\n## Lists that are downloaded\n\n{table(['Name', 'Licence', 'Citation'], rows)}"
 
 
 def stage_tables() -> str:

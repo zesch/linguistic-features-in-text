@@ -53,10 +53,17 @@ def values(cls, document, annotators):
     return {feature.name: feature.value for feature in cas.select(T_FEATURE)}
 
 
-@pytest.mark.parametrize("cls", FEATURES, ids=lambda cls: cls.__name__)
+@pytest.mark.parametrize("cls", [cls for cls in FEATURES if cls is not FE_AbstractnessStats], ids=lambda cls: cls.__name__)
 def test_features_work_with_the_annotators_they_need(cls):
-    if cls is FE_AbstractnessStats:
-        pytest.importorskip("lift_resources_lists", reason="requires the lift-resources-lists package (not on PyPI)")
+    check_needs(cls)
+
+
+@pytest.mark.requires_downloads
+def test_abstractness_works_with_the_annotators_it_needs(downloads):
+    check_needs(FE_AbstractnessStats)
+
+
+def check_needs(cls):
     document = "en_noun_phrases" if cls is FE_EasyWordRatio else "de_spelling_errors"
     if cls is FE_AbstractnessStats:
         document = "de_noun_phrases"
@@ -89,7 +96,7 @@ def test_languages_are_limited_by_the_annotators():
 
 
 def test_requirements_include_those_of_the_annotators():
-    assert requirements_of(FE_AbstractnessStats) == ["the package `lift-resources-lists`"]
+    assert requirements_of(FE_AbstractnessStats) == ["a download on first use"]
     assert requirements_of(FE_TokenCount) == []
 
 

@@ -6,15 +6,16 @@ from cassis.typesystem import TypeNotFoundError
 
 from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
+from py_lift.downloads import downloaded_resource
 from py_lift.utils.phrases import PhraseFinder
 from py_lift.utils.resources import resource_path
-from py_lift.utils.core import is_digits_or_punct, load_lift_typesystem, read_tsv_to_dict, require_same_typesystem
+from py_lift.utils.core import is_digits_or_punct, load_lift_typesystem, lookup_values, require_same_typesystem
 from spellchecker import SpellChecker
 from cassis.typesystem import TYPE_NAME_FS_ARRAY
 from py_lift.dkpro import T_TOKEN, T_ANOMALY, T_SUGGESTION, T_LEMMA, T_POS, T_RWSE, T_SENT
 from py_lift.annotators.api import SEL_BaseAnnotator
 from pathlib import Path
-from typing import Union, List
+from typing import ClassVar, Mapping, Union, List
 
 logger = logging.getLogger(__name__)
 
@@ -56,48 +57,38 @@ class SE_SpellErrorAnnotator(SEL_BaseAnnotator):
         return True
 
 @supported_languages('de', 'en')
-@describes("Vocabulary", requires="the package `lift-resources-lists`")
+@describes("Vocabulary", requires="a download on first use")
 class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
     """
     Adds a rating of how abstract or concrete a word is to each lemma that is in the list.
 
-    Requires the optional package ``lift-resources-lists``.
+    The ratings go from 0 (abstract) to 10 (concrete). The lists are downloaded on first use, see `py_lift.downloads`.
+    Their licence does not allow commercial use.
     """
+
+    # Language -> name in downloads.tsv, column of the words, column of the ratings
+    RATINGS: ClassVar[Mapping[str, tuple[str, str, str]]] = {
+        'de': ('abstractness_de', 'Word', 'AbstConc'),
+        'en': ('abstractness_en', 'WORD', 'RATING'),
+    }
 
     def __init__(self, language):
         super().__init__(language)
-
-        # file_path = Path(
-        #     __file__).parent.parent / "shared_resources" / "resources" / "abstractness" / self.language / "ratings_lrec16_koeper_ssiw.txt"
-
-        # self.data_dict = read_tsv_to_dict(file_path, 'Word', 'AbstConc')
-
-        from importlib.resources import files
-        try:
-            import lift_resources_lists
-        except ImportError as exc:
-            raise ImportError(
-                "SE_AbstractnessAnnotator requires the optional package 'lift-resources-lists'. "
-                "Install it from your internal package source before using this annotator."
-            ) from exc
-
         if self.language is None:
             raise ValueError("language must be set for SE_AbstractnessAnnotator")
-        
-        # Access a specific file
-        data_dir = files('lift_resources_lists').joinpath('abstractness').joinpath(self.language)
-        model_path = data_dir / 'ratings_lrec16_koeper_ssiw.txt'
-        logger.debug("Abstractness model path: %s", model_path)
 
-        self.data_dict = read_tsv_to_dict(model_path, 'Word', 'AbstConc')        
-
+        name, self.word_column, self.rating_column = self.RATINGS[self.language]
+        self.rating_file = downloaded_resource(name)
         self.AC = self.get_type("org.lift.type.AbstractnessConcreteness")
 
     def _process(self, cas: Cas) -> bool:
-        for lemma in cas.select(T_LEMMA):
-            l_str = lemma.value
-            if l_str in self.data_dict:
-                anno = self.AC(begin=lemma.get('begin'), end=lemma.get('end'), value=self.data_dict[l_str])
+        lemmas = [lemma for lemma in cas.select(T_LEMMA) if lemma.value]
+        ratings = lookup_values(
+            self.rating_file, (lemma.value for lemma in lemmas), self.word_column, self.rating_column
+        )
+        for lemma in lemmas:
+            if lemma.value in ratings:
+                anno = self.AC(begin=lemma.get('begin'), end=lemma.get('end'), value=ratings[lemma.value])
                 cas.add(anno)
         return True
 
