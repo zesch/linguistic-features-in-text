@@ -1,5 +1,6 @@
 import logging
 from cassis import Cas
+from cassis.typesystem import TypeNotFoundError
 from py_lift.annotators.lists import SE_EasyWordAnnotator
 from py_lift.annotators.misc import SE_AbstractnessAnnotator, SE_SpellErrorAnnotator
 from py_lift.annotators.tree import SE_TreeStructureAnnotator
@@ -100,9 +101,10 @@ class FEL_AnnotationCounter(FEL_BaseExtractor, FEL_BaseCounter):
                     continue
                 seen.add(s)
             return len(seen)
-        except KeyError as e:
-            # type not found in type system
-            if self.strict:
+        except TypeNotFoundError as e:
+            # Also raised if several types have this short name. That is never intended, so it is always an error.
+            ambiguous = any(t.name.split('.')[-1] == self.type for t in cas.typesystem.get_types())
+            if self.strict or ambiguous:
                 raise
             logger.warning("Type '%s' not found in CAS type system: %s", self.type, e)
             return 0
