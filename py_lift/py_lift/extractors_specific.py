@@ -20,8 +20,6 @@ class FE_FreqBandRatios(FEL_BaseExtractor):
         self.verbose = verbose
     
     def extract(self, cas: Cas) -> bool:
-        F = self.ts.get_type("FeatureAnnotationNumeric")
-        
         # Count frequency bands
         band_counts = Counter(
             band
@@ -49,8 +47,7 @@ class FE_FreqBandRatios(FEL_BaseExtractor):
         # Create and add features
         for band, feature_name in feature_mappings.items():
             ratio = band_counts.get(band, 0) / total
-            feature = F(name=feature_name, value=ratio, begin=0, end=0)
-            cas.add(feature)
+            self._add_feature(cas, feature_name, ratio)
 
         if (self.verbose):
             self._print_distribution(band_counts, total)

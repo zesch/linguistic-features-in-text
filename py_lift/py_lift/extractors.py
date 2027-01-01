@@ -8,6 +8,7 @@ from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
 from py_lift.dkpro import T_FEATURE, T_POS, T_STRUCTURE, T_TOKEN
 from py_lift.utils.core import get_lift_typesystem, is_digits_or_punct
+from py_lift.utils.duplicates import add_if_new
 from statistics import fmean, pstdev
 from typing import Callable, Iterable, Any, Optional, List, Dict, Union, Tuple
 from abc import ABC, abstractmethod
@@ -45,8 +46,9 @@ class FEL_BaseExtractor(ABC):
         return cas.typesystem.get_type(T_FEATURE)
 
     def _add_feature(self, cas: Cas, name: str, value: Union[int, float, str]):
+        """Add a feature, unless the document already has it with the same value."""
         F = self._feature_type(cas)
-        cas.add(F(name=name, value=value, begin=0, end=0))
+        add_if_new(cas, F(name=name, value=value, begin=0, end=0))
 
 class FEL_BaseCounter(ABC):
     """Marker base class for all counters."""

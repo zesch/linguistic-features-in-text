@@ -16,6 +16,7 @@ Some points to note:
 
 - Extractors only see what is in the document. `FEL_AnnotationCounter("SpellingAnomaly")` would report 0 without `SE_SpellErrorAnnotator`.
 - `df_features` returns all features of a document as a table.
+- You can run an annotator or extractor again, for example in a notebook. Results that are already in the document are not added a second time. If a feature gets another value, because the document has changed, both values are kept and LiFT logs a warning.
 - `auto_install_models=True` installs a missing spaCy model automatically.
 
 To look at the annotations instead of counting them, select them from the document:

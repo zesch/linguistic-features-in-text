@@ -4,7 +4,6 @@ from cassis import Cas
 from py_lift.annotators.api import SEL_BaseAnnotator
 from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
-from py_lift.dkpro import T_FEATURE
 from py_lift.utils.core import require_same_typesystem
 from textstat import textstat
 from py_lift.extractors import FEL_BaseExtractor
@@ -49,9 +48,7 @@ class FEL_ReadabilityScore(FEL_BaseExtractor):
         readability_score = float(self.score(cas.sofa_string))
         feature_name: str = self.name() + '_' + self.language
 
-        F = cas.typesystem.get_type(T_FEATURE)
-        feature = F(name=feature_name, value=readability_score, begin=0, end=0)
-        cas.add(feature)
+        self._add_feature(cas, feature_name, readability_score)
 
         return True 
 
