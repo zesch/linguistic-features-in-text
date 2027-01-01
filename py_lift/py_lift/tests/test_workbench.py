@@ -107,9 +107,9 @@ def test_only_classes_for_the_language_are_offered(app):
 
 
 def test_missing_parameter_is_reported(app):
-    app.selectbox(key="se").set_value("SE_CoarsePosTagAnnotator").run()
+    app.selectbox(key="se").set_value("SE_RWSE_Annotator").run()
     click(app, "Run SE")
-    assert [error.value for error in app.error] == ["Please enter: mapping"]
+    assert [error.value for error in app.error] == ["Please enter: model_name, confusion_sets"]
 
 
 @pytest.mark.parametrize("highlight", ["Abstractness", "Frequency", "Spelling", "POS", "Token", "Structure"])

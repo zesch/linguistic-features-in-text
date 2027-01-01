@@ -24,25 +24,32 @@ logger = logging.getLogger(__name__)
 class SE_SpellErrorAnnotator(SEL_BaseAnnotator):
     """Marks misspelled tokens as ``SpellingAnomaly`` and adds a suggested correction."""
 
-    def __init__(self, language):
+    def __init__(self, language=None):
         super().__init__(language)
-        if self.language is None:
-            raise ValueError("language must be set for SE_SpellErrorAnnotator")
-        self.spell = SpellChecker(language=self.language, case_sensitive=True)
-                
+        self._spell_checkers = {}
+        if self.language:
+            self._spell_checker_for(self.language)
+
         self.A = self.get_type(T_ANOMALY)
         self.S = self.get_type(T_SUGGESTION)
         self.FSArray = self.get_type(TYPE_NAME_FS_ARRAY)
 
+    def _spell_checker_for(self, language: str) -> SpellChecker:
+        # Kept, because loading the dictionary of a language takes long
+        if language not in self._spell_checkers:
+            self._spell_checkers[language] = SpellChecker(language=language, case_sensitive=True)
+        return self._spell_checkers[language]
+
     def _process(self, cas: Cas) -> bool:
-        
+        spell = self._spell_checker_for(self.language_for(cas))
+
         for token in cas.select(T_TOKEN):
             t_str = token.get_covered_text()
             if is_digits_or_punct(t_str):
                 continue
-            if t_str in self.spell.unknown([t_str]):
+            if t_str in spell.unknown([t_str]):
                 suggested_action = self.S(
-                    replacement=self.spell.correction(t_str),
+                    replacement=spell.correction(t_str),
                     begin=token.get('begin'),
                     end=token.get('end')
                 )
@@ -72,19 +79,18 @@ class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
         'en': ('abstractness_en', 'WORD', 'RATING'),
     }
 
-    def __init__(self, language):
+    def __init__(self, language=None):
         super().__init__(language)
-        if self.language is None:
-            raise ValueError("language must be set for SE_AbstractnessAnnotator")
-
-        name, self.word_column, self.rating_column = self.RATINGS[self.language]
-        self.rating_file = downloaded_resource(name)
+        if self.language:
+            # Downloaded right away, so that a problem is reported before the documents are processed
+            downloaded_resource(self.RATINGS[self.language][0])
         self.AC = self.get_type("org.lift.type.AbstractnessConcreteness")
 
     def _process(self, cas: Cas) -> bool:
+        name, word_column, rating_column = self.RATINGS[self.language_for(cas)]
         lemmas = [lemma for lemma in cas.select(T_LEMMA) if lemma.value]
         ratings = lookup_values(
-            self.rating_file, (lemma.value for lemma in lemmas), self.word_column, self.rating_column
+            downloaded_resource(name), (lemma.value for lemma in lemmas), word_column, rating_column
         )
         for lemma in lemmas:
             if lemma.value in ratings:
@@ -115,7 +121,7 @@ class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
 
     CEFR_LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
 
-    def __init__(self, language, evp_file: Union[str, Path, None] = None, phrases: bool = True):
+    def __init__(self, language=None, evp_file: Union[str, Path, None] = None, phrases: bool = True):
         super().__init__(language)
 
         if not evp_file:
@@ -222,6 +228,7 @@ class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
         raise ValueError(f"'{level}' is not a CEFR level. Use 1 to 6 or A1 to C2.")
 
     def _process(self, cas: Cas) -> bool:
+        self.language_for(cas)  # an error if the document is not in English
         changed = False
 
         in_phrase = set()  # start positions of the words in phrases
@@ -275,7 +282,7 @@ class SE_CoarsePosTagAnnotator(SEL_BaseAnnotator):
     :param remove_old: Remove the old POS tags.
     """
 
-    def __init__(self, language, mapping: str, remove_old: bool = True):
+    def __init__(self, language=None, mapping: str = "de-stts-pos", remove_old: bool = True):
         super().__init__(language)
         self.pmap = self.read_pos_mapping(mapping)
         self.remove_old = remove_old
@@ -294,6 +301,7 @@ class SE_CoarsePosTagAnnotator(SEL_BaseAnnotator):
         return pmap
 
     def _process(self, cas: Cas) -> bool:
+        self.language_for(cas)  # an error if the document is not in German
 
         for pos in cas.select(T_POS):
             fine_tag = pos.get('PosValue')

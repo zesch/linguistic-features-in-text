@@ -1,9 +1,9 @@
 import logging
 
 from cassis import Cas
-from py_lift.annotators.api import SEL_BaseAnnotator
+from py_lift.annotators.api import SEL_BaseAnnotator, UnsupportedLanguageError, language_of_document
 from py_lift.catalog import describes
-from py_lift.decorators import supported_languages
+from py_lift.decorators import normalize_language, supported_languages
 from py_lift.utils.core import require_same_typesystem
 from textstat import textstat
 from py_lift.extractors import FEL_BaseExtractor
@@ -13,18 +13,22 @@ from typing import Callable, Optional
 logger = logging.getLogger(__name__)
 
 class FEL_ReadabilityScore(FEL_BaseExtractor):
-    """Base class for readability scores, which are calculated from the text of the document."""
+    """
+    Base class for readability scores, which are calculated from the text of the document.
+
+    Without a language, the language of each document is used. The name of the feature contains the language.
+    """
 
     supported_languages: set[str] = set()
-    
-    def __init__(self, language, strict: Optional[bool] = None):
+
+    def __init__(self, language: Optional[str] = None, strict: Optional[bool] = None):
         super().__init__(strict=strict)
-        self.language: str = language
-        if hasattr(self, 'supported_languages'):
-            if self.supported_languages and self.language not in self.supported_languages:
-                raise ValueError(
-                    f"{self.language} is not a supported language."
-                )
+        self.language = normalize_language(language)
+        if self.language and self.supported_languages and self.language not in self.supported_languages:
+            raise UnsupportedLanguageError(
+                f"{self.__class__.__name__}: {self.language} is not a supported language. "
+                f"Supported: {sorted(self.supported_languages)}"
+            )
 
     @abstractmethod
     def score(self, text: str) -> float:
@@ -37,31 +41,36 @@ class FEL_ReadabilityScore(FEL_BaseExtractor):
     def extract(self, cas: Cas) -> bool:
         require_same_typesystem(cas)
 
+        if self.language:
+            self._check_language_of_document(cas)
+            language = self.language
+            score = self.score(cas.sofa_string)
+        else:
+            language = language_of_document(cas, self.__class__)
+            score = self.score(cas.sofa_string, language=language)
+
+        self._add_feature(cas, f"{self.name()}_{language}", float(score))
+        return True
+
+    def _check_language_of_document(self, cas: Cas) -> None:
         document_language = SEL_BaseAnnotator.get_cas_language(cas)
-        if document_language and document_language != 'x-unspecified':
-            if document_language.split('-')[0] != self.language.split('-')[0]:
-                logger.warning(
-                    "%s was created for the language '%s', but the document is in '%s'. The score is not meaningful.",
-                    self.__class__.__name__, self.language, document_language,
-                )
-
-        readability_score = float(self.score(cas.sofa_string))
-        feature_name: str = self.name() + '_' + self.language
-
-        self._add_feature(cas, feature_name, readability_score)
-
-        return True 
+        if document_language and document_language.split('-')[0] != self.language.split('-')[0]:
+            message = (
+                f"{self.__class__.__name__} was created for the language '{self.language}', "
+                f"but the document is in '{document_language}'. The score is not meaningful."
+            )
+            if self.strict:
+                raise UnsupportedLanguageError(message)
+            logger.warning(message)
 
 class FEL_TextstatReadabilityScore(FEL_ReadabilityScore):
     """Base class for the readability scores of the package ``textstat``."""
 
     def __init__(self, language, score_func, name, **kwargs):
         super().__init__(language, **kwargs)
-        
-        try:
-            textstat.set_lang(self.language)
-        except Exception:
-            raise ValueError(f"Textstat does not support the language '{self.language}'.")
+
+        if self.language:
+            self._set_textstat_language(self.language)
 
         self._score_func: Callable[..., float] = score_func
         self._name: str = name
@@ -69,20 +78,31 @@ class FEL_TextstatReadabilityScore(FEL_ReadabilityScore):
     def name(self):
         return self._name
 
-    def score(self, text: str) -> float:
-        return self._textstat_score(text)
+    def score(self, text: str, language: Optional[str] = None) -> float:
+        """Return the score of a text. The language is only needed if the class was created without one."""
+        return self._textstat_score(text, language=language)
 
-    def _textstat_score(self, text: str, *args) -> float:
+    def _textstat_score(self, text: str, *args, language: Optional[str] = None) -> float:
+        language = language or self.language
+        if not language:
+            raise ValueError(f"{self.__class__.__name__} was created without a language, so 'score' needs one.")
         # textstat has one language for the whole program, which other features may have changed
-        textstat.set_lang(self.language)
+        self._set_textstat_language(language)
         return self._score_func(text, *args)
+
+    @staticmethod
+    def _set_textstat_language(language: str) -> None:
+        try:
+            textstat.set_lang(language)
+        except Exception as exc:
+            raise ValueError(f"Textstat does not support the language '{language}'.") from exc
 
 @supported_languages('en', 'de', 'es', 'fr', 'it', 'nl', 'ru')
 @describes("Readability")
 class FE_TextstatFleschIndex(FEL_TextstatReadabilityScore):
     """Flesch reading ease. Higher values mean easier texts."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.flesch_reading_ease,
@@ -95,7 +115,7 @@ class FE_TextstatFleschIndex(FEL_TextstatReadabilityScore):
 class FE_TextstatGunningFog(FEL_TextstatReadabilityScore):
     """Gunning fog index: years of schooling needed to understand the text."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.gunning_fog,
@@ -108,7 +128,7 @@ class FE_TextstatGunningFog(FEL_TextstatReadabilityScore):
 class FE_TextstatFleschKincaidGrade(FEL_TextstatReadabilityScore):
     """Flesch-Kincaid grade level: US school grade needed to understand the text."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.flesch_kincaid_grade,
@@ -120,7 +140,7 @@ class FE_TextstatFleschKincaidGrade(FEL_TextstatReadabilityScore):
 class FE_TextstatSmogIndex(FEL_TextstatReadabilityScore):
     """SMOG index: US school grade needed to understand the text. Meant for texts of at least 30 sentences."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.smog_index,
@@ -132,7 +152,7 @@ class FE_TextstatSmogIndex(FEL_TextstatReadabilityScore):
 class FE_TextstatAutomatedReadabilityIndex(FEL_TextstatReadabilityScore):
     """Automated readability index: US school grade needed to understand the text."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.automated_readability_index,
@@ -145,7 +165,7 @@ class FE_TextstatAutomatedReadabilityIndex(FEL_TextstatReadabilityScore):
 class FE_TextstatColemanLiauIndex(FEL_TextstatReadabilityScore):
     """Coleman-Liau index: US school grade needed to understand the text."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.coleman_liau_index,
@@ -157,7 +177,7 @@ class FE_TextstatColemanLiauIndex(FEL_TextstatReadabilityScore):
 class FE_TextstatLinsearWriteFormula(FEL_TextstatReadabilityScore):
     """Linsear Write formula: US school grade needed to understand the text."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.linsear_write_formula,
@@ -170,7 +190,7 @@ class FE_TextstatLinsearWriteFormula(FEL_TextstatReadabilityScore):
 class FE_TextstatDaleChallReadabilityScore(FEL_TextstatReadabilityScore):
     """Dale-Chall readability score, based on a list of familiar words. Higher values mean harder texts."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.dale_chall_readability_score,
@@ -183,7 +203,7 @@ class FE_TextstatDaleChallReadabilityScore(FEL_TextstatReadabilityScore):
 class FE_TextstatSpacheReadability(FEL_TextstatReadabilityScore):
     """Spache readability score: US school grade, for texts for young children."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.spache_readability,
@@ -196,7 +216,7 @@ class FE_TextstatSpacheReadability(FEL_TextstatReadabilityScore):
 class FE_TextstatMcAlpineEFLAW(FEL_TextstatReadabilityScore):
     """McAlpine EFLAW score, for readers who learn English. Lower values mean easier texts."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.mcalpine_eflaw,
@@ -208,7 +228,7 @@ class FE_TextstatMcAlpineEFLAW(FEL_TextstatReadabilityScore):
 class FE_TextstatFernandezHuerta(FEL_TextstatReadabilityScore):
     """Fernández Huerta index for Spanish. Higher values mean easier texts."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.fernandez_huerta,
@@ -221,7 +241,7 @@ class FE_TextstatFernandezHuerta(FEL_TextstatReadabilityScore):
 class FE_TextstatSzigrisztPazos(FEL_TextstatReadabilityScore):
     """Szigriszt-Pazos index for Spanish. Higher values mean easier texts."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.szigriszt_pazos,
@@ -234,7 +254,7 @@ class FE_TextstatSzigrisztPazos(FEL_TextstatReadabilityScore):
 class FE_TextstatGutierrezPolini(FEL_TextstatReadabilityScore):
     """Gutiérrez de Polini index for Spanish. Higher values mean easier texts."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.gutierrez_polini,
@@ -247,7 +267,7 @@ class FE_TextstatGutierrezPolini(FEL_TextstatReadabilityScore):
 class FE_TextstatCrawford(FEL_TextstatReadabilityScore):
     """Crawford formula for Spanish: years of schooling needed to understand the text."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.crawford,
@@ -260,7 +280,7 @@ class FE_TextstatCrawford(FEL_TextstatReadabilityScore):
 class FE_TextstatOsman(FEL_TextstatReadabilityScore):
     """Osman score for Arabic. Higher values mean easier texts."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.osman,
@@ -273,7 +293,7 @@ class FE_TextstatOsman(FEL_TextstatReadabilityScore):
 class FE_TextstatGulpeaseIndex(FEL_TextstatReadabilityScore):
     """Gulpease index for Italian. Higher values mean easier texts."""
 
-    def __init__(self, language, **kwargs):
+    def __init__(self, language=None, **kwargs):
         super().__init__(
             language,
             textstat.gulpease_index,
@@ -286,14 +306,14 @@ class FE_TextstatGulpeaseIndex(FEL_TextstatReadabilityScore):
 class FE_TextstatWienerSachtextformel_1(FEL_TextstatReadabilityScore):
     """First Wiener Sachtextformel for German: school grade for which the text is suitable, from 4 to 15."""
 
-    def __init__(self, **kwargs):
+    def __init__(self, language='de', **kwargs):
         super().__init__(
-            'de',
+            language,
             textstat.wiener_sachtextformel,
             'Readability_Score_WienerSachtextformel-1',
             **kwargs
         )
 
     # override to pass variant parameter
-    def score(self, text: str) -> float:
-        return self._textstat_score(text, 1)
+    def score(self, text: str, language: Optional[str] = None) -> float:
+        return self._textstat_score(text, 1, language=language)

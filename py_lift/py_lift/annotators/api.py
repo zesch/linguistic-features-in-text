@@ -17,11 +17,28 @@ class UnsupportedLanguageError(ValueError):
 class TypeSystemMismatchError(TypeError):
     pass
 
+def language_of_document(cas: Cas, cls: type) -> str:
+    """Return the language of the document. Raises an error if it is missing or not supported by the class."""
+    language = SEL_BaseAnnotator.get_cas_language(cas)
+    if not language:
+        raise ValueError(
+            f"{cls.__name__}: the document has no language. "
+            f"Set 'cas.document_language' or create {cls.__name__} with a language."
+        )
+    supported = getattr(cls, "supported_languages", None)
+    if supported and language not in supported:
+        raise UnsupportedLanguageError(
+            f"{cls.__name__}: the language of the document, '{language}', is not supported. Supported: {sorted(supported)}"
+        )
+    return language
+
+
 class SEL_BaseAnnotator(ABC):
     """Marker base class for all annotators that operate on the LIFT TypeSystem.
 
     Notes:
     - supported_languages: empty frozenset means 'no restriction'.
+    - language is optional. Without it, annotators use the language of each document, see language_for.
     - language is normalized (e.g., 'en_US' -> 'en-US').
     - The CAS MUST use the same TypeSystem instance as self.ts.
     """
@@ -33,7 +50,7 @@ class SEL_BaseAnnotator(ABC):
     supported_languages: ClassVar[FrozenSet[str]] = frozenset()
     requires_types: ClassVar[Sequence[str]] = ()
 
-    def __init__(self, language: Optional[str], strict: bool = True):
+    def __init__(self, language: Optional[str] = None, strict: bool = True):
         self.strict = strict
 
         # Language normalization and check
@@ -87,6 +104,10 @@ class SEL_BaseAnnotator(ABC):
             except Exception:
                 continue
         return None
+
+    def language_for(self, cas: Cas) -> str:
+        """Return the language of this annotator, or that of the document if it was created without one."""
+        return self.language or language_of_document(cas, self.__class__)
 
     def validate_language_against_cas(self, cas: Cas) -> None:
         cas_lang = self.get_cas_language(cas)
