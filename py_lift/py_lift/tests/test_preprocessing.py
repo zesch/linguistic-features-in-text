@@ -19,6 +19,24 @@ def test_model_name_needs_a_language():
     with pytest.raises(ValueError, match="together with 'language'"):
         Spacy_Preprocessor(model_name="de_core_news_sm")
 
+@pytest.mark.parametrize("text, expected", [
+    ("Der Titel\nDas ist gut.", "Der Titel Das ist gut."),
+    ("eine Zeile\r\nnoch eine", "eine Zeile noch eine"),
+    ("Absatz eins.\n\n\tAbsatz  zwei.\n", "Absatz eins. Absatz zwei."),
+    ("ohne\x00 Steuer\x07zeichen", "ohne Steuerzeichen"),
+    (" \n ", ""),
+])
+def test_line_breaks_separate_words(text, expected):
+    assert Spacy_Preprocessor()._clean_string(text) == expected
+
+
+@pytest.mark.requires_models
+def test_words_of_several_lines_are_separate_tokens():
+    cas = Spacy_Preprocessor("de").run("Mein Ferientag\n\nIch war mit meiner Familie\nam Meer.")
+    tokens = [token.get_covered_text() for token in cas.select(T_TOKEN)]
+    assert tokens == ["Mein", "Ferientag", "Ich", "war", "mit", "meiner", "Familie", "am", "Meer", "."]
+
+
 @pytest.mark.requires_models
 def test_language_is_detected_for_each_text():
     preprocessor = Spacy_Preprocessor()
