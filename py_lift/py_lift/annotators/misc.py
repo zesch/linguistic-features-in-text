@@ -1,6 +1,7 @@
 import polars as pl
 import logging
 import re
+from types import MappingProxyType
 from cassis import Cas
 from cassis.typesystem import TypeNotFoundError
 
@@ -14,7 +15,8 @@ from cassis.typesystem import TYPE_NAME_FS_ARRAY
 from py_lift.dkpro import T_TOKEN, T_ANOMALY, T_SUGGESTION, T_LEMMA, T_POS, T_RWSE, T_SENT
 from py_lift.annotators.api import SEL_BaseAnnotator
 from pathlib import Path
-from typing import Union, List
+from typing import ClassVar, Mapping, Union, List
+from functools import lru_cache
 
 logger = logging.getLogger(__name__)
 
@@ -51,22 +53,30 @@ class SE_SpellErrorAnnotator(SEL_BaseAnnotator):
 
         return True
 
+@lru_cache(maxsize=None)
+def _load_ratings(path, word_column: str, rating_column: str) -> Mapping[str, str]:
+    # Kept in memory, as the English list has 3 million words
+    return MappingProxyType(read_tsv_to_dict(path, word_column, rating_column))
+
+
 @supported_languages('de', 'en')
 @describes("Vocabulary", requires="the package `lift-resources-lists`")
 class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
     """
     Adds a rating of how abstract or concrete a word is to each lemma that is in the list.
 
-    Requires the optional package ``lift-resources-lists``.
+    The ratings go from 0 (abstract) to 10 (concrete).
+    Requires the optional package ``lift-resources-lists``. The English list needs about 600 MB of memory.
     """
+
+    # Language -> file in the folder 'abstractness' of the package, column of the words, column of the ratings
+    RATING_FILES: ClassVar[Mapping[str, tuple[str, str, str]]] = {
+        'de': ('de/ratings_lrec16_koeper_ssiw.txt', 'Word', 'AbstConc'),
+        'en': ('de/AC_ratings_google3m_koeper_SiW.csv', 'WORD', 'RATING'),  # in the folder 'de' as well
+    }
 
     def __init__(self, language):
         super().__init__(language)
-
-        # file_path = Path(
-        #     __file__).parent.parent / "shared_resources" / "resources" / "abstractness" / self.language / "ratings_lrec16_koeper_ssiw.txt"
-
-        # self.data_dict = read_tsv_to_dict(file_path, 'Word', 'AbstConc')
 
         from importlib.resources import files
         try:
@@ -81,11 +91,11 @@ class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
             raise ValueError("language must be set for SE_AbstractnessAnnotator")
         
         # Access a specific file
-        data_dir = files('lift_resources_lists').joinpath('abstractness').joinpath(self.language)
-        model_path = data_dir / 'ratings_lrec16_koeper_ssiw.txt'
+        filename, word_column, rating_column = self.RATING_FILES[self.language]
+        model_path = files('lift_resources_lists').joinpath('abstractness', *filename.split('/'))
         logger.debug("Abstractness model path: %s", model_path)
 
-        self.data_dict = read_tsv_to_dict(model_path, 'Word', 'AbstConc')        
+        self.data_dict = _load_ratings(model_path, word_column, rating_column)
 
         self.AC = self.get_type("org.lift.type.AbstractnessConcreteness")
 

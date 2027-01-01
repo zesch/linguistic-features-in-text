@@ -157,9 +157,10 @@ def read_list(file_path: pathlib.Path) -> typing.List[str]:
     return readlist
 
 def read_tsv_to_dict(filename, key_column, value_column):
+    """Read two columns of a tab-separated file. Quotation marks are part of the text and have no special meaning."""
     result = {}
     with open(filename, encoding='utf-8') as f:
-        reader = csv.DictReader(f, delimiter='\t')
+        reader = csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)
         for row in reader:
             key = row[key_column]
             value = row[value_column]
