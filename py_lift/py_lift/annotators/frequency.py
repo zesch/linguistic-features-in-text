@@ -53,7 +53,7 @@ from py_lift.annotators.api import SEL_BaseAnnotator
 'ur',
 'vi')
 @requires_types(T_FREQUENCY)
-@describes("Vocabulary", creates={T_FREQUENCY: ["value", "frequencyBand"]})
+@describes("Vocabulary", label="Word frequency", creates={T_FREQUENCY: ["value", "frequencyBand"]})
 class SE_TokenZipfFrequency(SEL_BaseAnnotator):
     """
     Adds the word frequency to each token, on the Zipf scale from about 0 to 8, and its band from ``f1`` (rare) to ``f7``.

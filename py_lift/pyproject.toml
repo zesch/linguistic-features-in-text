@@ -25,16 +25,17 @@ dependencies = [
 
 [project.optional-dependencies]
 rwse = ["rwse-checker>=0.1.0,<0.2.0"]
+workbench = ["cas-visualizer>=0.3.2,<0.4.0"]
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.3"
 pytest-cov = "^7.0.0"
+cas-visualizer = ">=0.3.2,<0.4.0"  # for the tests of the workbench
 setuptools = ">=84.1.0"
 
 [tool.poetry.group.examples.dependencies]
-streamlit = "^1.50.0"
 jupyter = "^1.1.1"
-cas-visualizer = "^0.1.5"
+cas-visualizer = ">=0.3.2,<0.4.0"
 
 [tool.poetry.group.docs]
 optional = true

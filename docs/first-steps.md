@@ -11,6 +11,13 @@ python -m py_lift.model_setup --languages en de
 
 The second command installs the spaCy models for the languages you need. The available ones are `de`, `en`, `fr`, `sl` and `tr`.
 
+To try out LiFT without programming, start the workbench. It shows what LiFT finds in a text, and what it can count:
+
+```bash
+pip install "lift-linguistic-features-py[workbench]"
+python -m py_lift.workbench
+```
+
 Continue with the [tutorial](tutorial.md), or see [what LiFT can measure](overview.md) and [what works for your language](languages.md).
 
 ### Optional parts

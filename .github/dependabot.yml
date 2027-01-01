@@ -15,10 +15,6 @@ updates:
       python-security:
         applies-to: security-updates
         patterns: ["*"]
-    ignore:
-      # 0.3 breaks the workbench and the Streamlit example, 0.2 is untested. Remove this once they are adapted.
-      - dependency-name: cas-visualizer
-        versions: [">=0.2"]
 
   - package-ecosystem: github-actions
     directory: /

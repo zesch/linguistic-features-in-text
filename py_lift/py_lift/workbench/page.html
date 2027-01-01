@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiFT Workbench</title>
+<style>
+:root { --ink: #1d252d; --muted: #586470; --line: #dfe4e8; --field: #aeb8c1; --page: #f4f6f7; --red: #b3261e; --chosen: #fdf1ef; --mono: ui-monospace, Menlo, Consolas, monospace }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif }
+button, select, input, textarea { font: inherit; color: inherit }
+button { cursor: pointer }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px }
+header { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; padding: 14px 24px; background: #fff; border-bottom: 1px solid var(--line) }
+h1 { font-size: 19px; margin: 0 }
+h1 b { color: var(--red) }
+header p { margin: 0; color: var(--muted) }
+main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; max-width: 1440px; margin: 0 auto; padding: 24px; align-items: start }
+.text { position: sticky; top: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-height: calc(100vh - 48px); overflow: auto }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px }
+h2 { font-size: 16px; margin: 0 }
+.about { color: var(--muted); font-size: 13.5px; margin: 2px 0 10px }
+select, input[type=search], textarea { border: 1px solid var(--field); border-radius: 6px; background: #fff; padding: 6px 9px; max-width: 100% }
+.line { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center }
+.line label { font-size: 13.5px; color: var(--muted) }
+textarea { width: 100%; min-height: 110px; margin-top: 10px; resize: vertical; display: block }
+#state { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; min-height: 20px }
+#state.problem { color: var(--red); font-weight: 600 }
+#shown { font-size: 18px; min-height: 120px; overflow-x: auto }
+#shown .entities { display: inline }
+[role=tablist] { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px }
+[role=tab] { text-align: left; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 10px; background: #fff; padding: 10px 16px }
+[role=tab] b { display: block; font-size: 16px }
+[role=tab] span { color: var(--muted); font-size: 13.5px }
+[role=tab][aria-selected=true] { border-bottom-color: var(--red) }
+.filter { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 12px }
+.filter input[type=search] { flex: 1; min-width: 160px }
+.filter label { font-size: 13.5px; color: var(--muted); display: flex; gap: 6px; align-items: center }
+.topic { padding: 14px 0 0; margin-bottom: 16px; overflow: hidden }
+.topic > h2, .topic > .about { margin-left: 20px; margin-right: 20px }
+.row { border-top: 1px solid var(--line) }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; width: 100%; text-align: left; border: 0; background: none; padding: 10px 20px }
+button.head:hover { background: #f8f9fa }
+.chosen { background: var(--chosen); box-shadow: inset 3px 0 var(--red) }
+.chosen button.head:hover { background: none }
+.name { font-weight: 600 }
+.result { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right }
+.result small { font-weight: 400; color: var(--muted); margin-left: 10px }
+.old { opacity: .45 }
+.description { grid-column: 1 / -1; color: var(--muted); font-size: 13.5px }
+.off .name, .off .result { font-weight: 400; color: var(--muted) }
+.more { padding: 0 20px 12px; font-size: 13.5px; color: var(--muted) }
+.more button { border: 0; background: none; padding: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 2px }
+summary { cursor: pointer }
+pre { margin: 6px 0 0; background: #f1f3f5; color: var(--ink); border-radius: 6px; padding: 10px 12px; font: 12.5px/1.5 var(--mono); overflow-x: auto }
+.chosen pre { background: #fff }
+.sentence { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 16px }
+.sentence select { max-width: 230px }
+#own-value { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; margin: 8px 0 4px }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px } .text { position: static; max-height: none } }
+</style>
+</head>
+<body>
+<header>
+  <h1><b>LiFT</b> Workbench</h1>
+  <p>LiFT first finds structures in a text, and then counts them.</p>
+</header>
+<main>
+  <div class="text">
+    <section class="panel">
+      <div class="line">
+        <h2><label for="text" style="font-size:inherit;color:inherit">Your text</label></h2>
+        <label>Example <select id="example"></select></label>
+        <label>Language <select id="language"></select></label>
+      </div>
+      <textarea id="text" spellcheck="false"></textarea>
+      <p id="state" role="status"></p>
+    </section>
+    <section class="panel">
+      <h2 id="shown-name"></h2>
+      <p class="about" id="shown-about"></p>
+      <div id="shown"></div>
+    </section>
+  </div>
+  <div>
+    <div role="tablist" aria-label="Steps">
+      <button role="tab" id="tab-find" aria-controls="find"><b>1. Find</b><span>Where in the text?</span></button>
+      <button role="tab" id="tab-count" aria-controls="count"><b>2. Count</b><span>How often, how long, how complex?</span></button>
+    </div>
+    <div class="filter">
+      <input type="search" id="search" placeholder="Search, for example: verb" aria-label="Search">
+      <label><input type="checkbox" id="all"> Also show what is not available</label>
+    </div>
+    <div role="tabpanel" id="find" aria-labelledby="tab-find"></div>
+    <div role="tabpanel" id="count" aria-labelledby="tab-count">
+      <section class="panel" id="own" style="margin-bottom:16px">
+        <h2>Build your own feature</h2>
+        <p class="about">Use anything that was found in step 1.</p>
+        <div class="sentence">
+          <select id="how" aria-label="What to calculate">
+            <option value="number">Number of</option><option value="mean">Average</option><option value="min">Lowest</option><option value="max">Highest</option>
+          </select>
+          <select id="what" aria-label="Of what"></select>
+          <span id="per-part">per <select id="per" aria-label="In relation to"></select></span>
+        </div>
+        <div id="own-value"></div>
+        <details class="code"><summary>Python code</summary><pre id="own-code"></pre></details>
+      </section>
+      <div id="features"></div>
+    </div>
+  </div>
+</main>
+<script>
+const SETTINGS = /*SETTINGS*/null;
+const EXAMPLES = {
+  de: "Mein schönster Ferientag\n\nGestern war ich mit meiner Familie am Meer. Wir konnten lange schwimmen, weil das Wasser sehr warm war. Mein Bruder hat im Sand eine große Burg gebaut, aber die Wellen haben sie schnel wieder zerstört. Die Freiheit am Strand ist für mich das Schönste. Wenn ich groß bin, möchte ich dort wohnen.",
+  en: "The old lighthouse\n\nNobody had lived in the lighthouse for years, because the road was destroyed in a storm. On the other hand, the villagers often saw a light at night. One evening, Emma decided to climb the stairs. She was afraid, but her curiosity was stronger. At the top she found an old man who was reading a letter and smilling.",
+  fr: "Hier, ma grand-mère a préparé un grand gâteau au chocolat. Nous avons mangé dans le jardin, parce que le soleil brillait. Mon petit frère voulait encore un morceau, mais il ne restait plus rien.",
+  sl: "Vsi ljudje se rodijo svobodni ter imajo enako dostojanstvo in pravice. Dana sta jim razum in vest, in bi morali drug z drugim ravnati v duhu bratstva.",
+  tr: "Okulda Türkçe öğrendim ama çok kötü konuşuyorum. Yaşlı adam yeni bir kitap aldı.",
+};
+const $ = id => document.getElementById(id);
+const languageNames = new Intl.DisplayNames(["en"], {type: "language"});
+const number = value => value === null ? "not defined" : Number.isInteger(value) ? String(value) : value.toFixed(2);
+const by = (items, key) => items.find(item => item.id === key);
+
+let plan = null;          // everything that LiFT offers for the language
+let results = new Map();  // id -> what was found or calculated
+let countables = [], numbers = [];
+let chosen = null, step = "find", drawnBefore = false, request = null, timer = null, drawing = false;
+
+/* ---- Asking the server ---- */
+
+async function analyse() {
+  request?.abort();
+  const current = request = new AbortController();
+  for (const result of results.values()) result.old = true;
+  const fresh = {countables: [], numbers: []};
+  state("Calculating …");
+  try {
+    const response = await fetch("/analyse", {
+      method: "POST", signal: current.signal, headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text: $("text").value, language: $("language").value}),
+    });
+    if (!response.ok) throw new Error(response.status === 413 ? "The text is too long." : `The server answered with an error (${response.status}).`);
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (let rest = "";;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      const lines = (rest + value).split("\n");
+      rest = lines.pop();
+      for (const line of lines) receive(JSON.parse(line), fresh);
+      draw();
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") state(error instanceof TypeError ? "The workbench does not answer. Is it still running in the terminal?" : error.message, true);
+  }
+}
+
+function receive(item, fresh) {
+  if (item.kind === "plan") {
+    if (plan?.language !== item.language) results = new Map();
+    plan = item;
+    if (!chosen || by(plan.annotators, chosen)?.unavailable) chosen = by(plan.annotators, "SE_FiniteVerbAnnotator")?.unavailable ? "Parts of speech" : "SE_FiniteVerbAnnotator";
+  } else if (item.kind === "note") fresh.detected = item.detected;
+  else if (item.kind === "countable") fresh.countables.push(item);
+  else if (item.kind === "numbers") fresh.numbers.push(item);
+  else if (item.kind === "error") { results = new Map(); countables = numbers = []; plan = null; state(item.message, true) }
+  else if (item.kind === "done") {
+    ({countables, numbers} = fresh);
+    const language = languageNames.of(plan.language);
+    const automatic = $("language").value ? "" : fresh.detected
+      ? `The language looks like ${languageNames.of(fresh.detected)}, which is not supported, so the text is treated as ${language}. `
+      : `${language} text. `;
+    state(`${automatic}Calculated in ${item.seconds < .1 ? "less than 0.1" : item.seconds.toFixed(1)} seconds.`);
+    drawChoices();
+  } else results.set(item.id, item);
+}
+
+function state(text, problem = false) { $("state").textContent = text; $("state").classList.toggle("problem", problem) }
+
+/* ---- Drawing ---- */
+
+function element(tag, properties = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), properties);
+  node.append(...children);
+  return node;
+}
+
+function draw() {
+  if (drawing) return;
+  drawing = true;
+  requestAnimationFrame(() => { drawing = false; drawText(); drawLists() });
+}
+
+function drawText() {
+  const entry = plan && by(plan.annotators, chosen), result = results.get(chosen);
+  $("shown-name").textContent = entry ? entry.label : "";
+  $("shown-about").textContent = !entry ? "" : result?.message ? `This did not work: ${result.message}` : entry.description;
+  // The HTML comes from the CAS visualizer, which escapes the text
+  $("shown").innerHTML = result?.html ?? "";
+  $("shown").classList.toggle("old", !!result?.old);
+}
+
+function drawLists() {
+  for (const tab of ["find", "count"]) {
+    $(`tab-${tab}`).setAttribute("aria-selected", tab === step);
+    $(`tab-${tab}`).tabIndex = tab === step ? 0 : -1;
+    $(tab).hidden = tab !== step;
+  }
+  $("own").hidden = !countables.length;
+  const open = new Set([...document.querySelectorAll("details[open][data-id]")].map(node => node.dataset.id));
+  const focus = document.activeElement?.dataset?.key;
+  $("find").replaceChildren(...sections(plan?.annotators ?? [], open));
+  $("features").replaceChildren(...sections(plan?.features ?? [], open));
+  if (focus) document.querySelector(`[data-key="${CSS.escape(focus)}"]`)?.focus({preventScroll: true});
+}
+
+function sections(entries, open) {
+  const words = $("search").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const visible = entries.filter(entry => {
+    const text = `${entry.label} ${entry.id} ${entry.topic} ${entry.description}`.toLowerCase();
+    return ($("all").checked || !entry.unavailable) && words.every(word => text.includes(word));
+  });
+  if (plan && !visible.length) return [element("p", {className: "panel", textContent: "Nothing found. Try another word, or also show what is not available."})];
+  return ["", ...Object.keys(SETTINGS.topics)].flatMap(topic => {
+    const group = visible.filter(entry => entry.topic === topic);
+    if (!group.length) return [];
+    return [element("section", {className: "panel topic"},
+      element("h2", {textContent: topic || "Basics"}),
+      element("p", {className: "about", textContent: topic ? SETTINGS.topics[topic] : "What the preprocessing finds. Everything else builds on it."}),
+      ...group.map(entry => row(entry, open)))];
+  });
+}
+
+function row(entry, open) {
+  const isAnnotator = !entry.needs, result = results.get(entry.id);
+  const head = element(isAnnotator && !entry.unavailable ? "button" : "div", {className: "head"},
+    element("span", {className: "name", textContent: entry.label}), outcome(entry, result),
+    element("span", {className: "description", textContent: description(entry)}));
+  const node = element("div", {className: "row"}, head);
+  if (entry.unavailable) {
+    node.classList.add("off");
+    return node;
+  }
+  if (isAnnotator) {
+    head.dataset.key = entry.id;
+    head.setAttribute("aria-pressed", entry.id === chosen);
+    head.onclick = () => show(entry.id);
+    if (entry.id !== chosen) return node;
+    node.classList.add("chosen");
+  }
+  const more = element("div", {className: "more"});
+  if (entry.needs?.length) {
+    more.append("Counts what was found by: ");
+    entry.needs.forEach((id, i) => {
+      const button = element("button", {textContent: by(plan.annotators, id).label, onclick: () => show(id)});
+      button.dataset.key = `${entry.id} ${id}`;
+      more.append(i ? ", " : "", button);
+    });
+  }
+  if (entry.code) {
+    const code = element("details", {open: open.has(entry.id)}, element("summary", {textContent: "Python code"}), element("pre", {textContent: withDocument(entry.code)}));
+    code.dataset.id = entry.id;
+    code.firstChild.dataset.key = `code ${entry.id}`;
+    more.append(code);
+  }
+  if (more.childNodes.length) node.append(more);
+  return node;
+}
+
+function description(entry) {
+  if (entry.unavailable && entry.unavailable !== "language") return `${entry.description} ${entry.unavailable}.`;
+  return entry.description === `${entry.label}.` ? "" : entry.description;
+}
+
+function outcome(entry, result) {
+  const node = element("span", {className: "result"});
+  if (entry.unavailable) node.textContent = entry.unavailable === "language" ? `Only for ${entry.languages.length > 3 ? "other languages" : entry.languages.map(code => languageNames.of(code)).join(", ")}` : "Needs more";
+  else if (!result) node.textContent = "…";
+  else if (result.message) node.textContent = "Did not work";
+  else if (result.kind === "found") node.textContent = result.number === null ? "" : `${result.number} found`;
+  else if (!result.values.length) node.textContent = "No result";
+  else for (const [name, value] of inOrder(result.values)) node.append(...name ? [element("small", {textContent: name}), " "] : [], number(value));
+  node.classList.toggle("old", !!result?.old);
+  return node;
+}
+
+function inOrder(values) {
+  const order = ["min", "mean", "max"];
+  return values.every(([name]) => order.includes(name)) ? [...values].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])) : values;
+}
+
+function show(id) { chosen = id; draw() }
+
+function withDocument(code) {
+  return `from py_lift.preprocessing import Spacy_Preprocessor\n\ncas = Spacy_Preprocessor("${plan.language}").run(text)\n\n${code}`;
+}
+
+/* ---- Features of one's own ---- */
+
+function drawChoices() {
+  const how = $("how").value, before = [$("what").value, drawnBefore ? $("per").value : null];
+  drawnBefore = true;
+  const fill = (select, entries, first) => {
+    const tags = entries.filter(entry => entry.source === "Parts of speech"), others = entries.filter(entry => !tags.includes(entry));
+    const option = entry => {
+      if (tags.includes(entry)) return new Option(entry.label, entry.code);
+      const label = entry.label[0].toLowerCase() + entry.label.slice(1);
+      return new Option(first ? label.replace(/s$/, "") : label, entry.code);  // "per sentence"
+    };
+    select.replaceChildren(...first ? [first] : [], ...others.map(option));
+    if (tags.length) select.append(element("optgroup", {label: "Parts of speech"}, ...tags.map(option)));
+  };
+  const keep = (select, value, otherwise) => { select.value = value ?? otherwise; if (select.selectedIndex < 0) select.value = otherwise; if (select.selectedIndex < 0) select.selectedIndex = 0 };
+  fill($("what"), how === "number" ? countables : numbers);
+  keep($("what"), before[0], 'FEL_FeatureValueCounter("Structure", "name", "FiniteVerb")');
+  fill($("per"), countables, new Option("text", ""));
+  keep($("per"), before[1], 'FEL_AnnotationCounter("Sentence")');
+  $("per-part").hidden = how !== "number";
+  drawOwn();
+}
+
+function drawOwn() {
+  const how = $("how").value, what = (how === "number" ? countables : numbers).find(entry => entry.code === $("what").value);
+  if (!what) { $("own-value").textContent = ""; return }
+  const per = how === "number" && countables.find(entry => entry.code === $("per").value);
+  $("own-value").textContent = number(how !== "number" ? what.values[how] : per ? what.number / per.number : what.number);
+
+  const extractor = per ? `FEL_AnnotationRatio(\n    ${what.code},\n    ${per.code},\n)` : what.code;
+  const classes = [...new Set(extractor.match(/FEL_\w+/g))].sort();
+  const annotators = [...new Set([what, per].filter(Boolean).map(entry => by(plan.annotators, entry.source)?.code).filter(Boolean))].map(code => code.split("\n\n"));
+  $("own-code").textContent = withDocument([
+    [...annotators.map(([line]) => line), `from py_lift.extractors import ${classes.join(", ")}`].join("\n"),
+    [...annotators.map(([, line]) => line), `${extractor}.extract(cas)`].join("\n"),
+  ].join("\n\n"));
+}
+
+/* ---- Events ---- */
+
+for (const code of Object.keys(EXAMPLES)) $("example").add(new Option(languageNames.of(code), code));
+$("example").add(new Option("own text", ""));
+$("language").add(new Option("detect", ""));
+for (const code of SETTINGS.languages) $("language").add(new Option(languageNames.of(code), code));
+
+$("example").onchange = () => {
+  $("language").value = "";
+  $("text").value = EXAMPLES[$("example").value] ?? "";
+  if ($("text").value) analyse(); else $("text").focus();
+};
+$("text").oninput = () => {
+  $("example").value = "";
+  clearTimeout(timer);
+  timer = setTimeout(analyse, 400);
+};
+$("language").onchange = analyse;
+$("search").oninput = $("all").onchange = draw;
+$("how").onchange = drawChoices;
+$("what").onchange = $("per").onchange = () => {
+  drawOwn();
+  const source = [...countables, ...numbers].find(entry => entry.code === $("what").value)?.source;
+  if (source) show(source);
+};
+for (const tab of ["find", "count"]) $(`tab-${tab}`).onclick = () => { step = tab; draw() };
+document.querySelector("[role=tablist]").onkeydown = event => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  step = step === "find" ? "count" : "find";
+  $(`tab-${step}`).focus();
+  draw();
+};
+
+$("example").value = navigator.language.startsWith("de") ? "de" : "en";
+$("text").value = EXAMPLES[$("example").value];
+analyse();
+</script>
+</body>
+</html>

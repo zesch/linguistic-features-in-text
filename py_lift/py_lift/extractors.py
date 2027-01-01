@@ -349,7 +349,7 @@ class FEL_Min_Max_Mean(FEL_BaseExtractor):
 
 
 
-@describes("Spelling", needs=[SE_SpellErrorAnnotator])
+@describes("Spelling", label="Number of spelling errors", needs=[SE_SpellErrorAnnotator])
 class FE_NumberOfSpellingAnomalies(FEL_AnnotationCounter):
     """
     Number of spelling errors.
@@ -362,7 +362,7 @@ class FE_NumberOfSpellingAnomalies(FEL_AnnotationCounter):
 
 # Languages for which Spacy_Preprocessor annotates noun phrases
 @supported_languages('de', 'en', 'fr', 'tr')
-@describes("Sentence structure")
+@describes("Sentence structure", label="Noun phrases per sentence")
 class FE_NounPhrasesPerSentence(FEL_AnnotationRatio):
     """
     Noun phrases per sentence.
@@ -389,7 +389,7 @@ class FE_NounPhrasesPerSentence(FEL_AnnotationRatio):
             return False
         return super().extract(cas)
 
-@describes("Text length")
+@describes("Text length", label="Tokens per sentence")
 class FE_TokensPerSentence(FEL_AnnotationRatio):
     """Number of tokens per sentence."""
 
@@ -400,7 +400,7 @@ class FE_TokensPerSentence(FEL_AnnotationRatio):
             strict=strict
         )
 
-@describes("Vocabulary", needs=[SE_EasyWordAnnotator])
+@describes("Vocabulary", label="Easy words per token", needs=[SE_EasyWordAnnotator])
 class FE_EasyWordRatio(FEL_AnnotationRatio):
     """
     Number of easy words per token.
@@ -415,7 +415,7 @@ class FE_EasyWordRatio(FEL_AnnotationRatio):
             strict=strict
         )
 
-@describes("Vocabulary", needs=[SE_AbstractnessAnnotator])
+@describes("Vocabulary", label="Abstractness of the words", needs=[SE_AbstractnessAnnotator])
 class FE_AbstractnessStats(FEL_Min_Max_Mean):
     """
     Minimum, maximum and mean of the abstractness ratings of the words.
@@ -427,7 +427,7 @@ class FE_AbstractnessStats(FEL_Min_Max_Mean):
         super().__init__('org.lift.type.AbstractnessConcreteness', 'value', strict=strict)
 
 
-@describes("Text length")
+@describes("Text length", label="Length of the tokens")
 class FE_AverageTokenLength(FEL_Length):
     """Minimum, maximum and mean token length, in characters."""
 
@@ -435,7 +435,7 @@ class FE_AverageTokenLength(FEL_Length):
         super().__init__('Token', strict=strict)
     # Das Feature heißt: 'Token_length_mean'
 
-@describes("Text length")
+@describes("Text length", label="Number of sentences")
 class FE_SentenceCount(FEL_AnnotationCounter):
     """Number of sentences."""
 
@@ -443,7 +443,7 @@ class FE_SentenceCount(FEL_AnnotationCounter):
         super().__init__('Sentence', strict=strict)
     # Das Feature heißt: 'Sentence_COUNT'
 
-@describes("Text length")
+@describes("Text length", label="Number of tokens")
 class FE_TokenCount(FEL_AnnotationCounter):
     """Number of tokens."""
 
@@ -451,7 +451,7 @@ class FE_TokenCount(FEL_AnnotationCounter):
         super().__init__('Token', strict=strict)
     # Das Feature heißt: 'Sentence_COUNT'
 
-@describes("Sentence structure", needs=[SE_TreeStructureAnnotator])
+@describes("Sentence structure", label="Depth of the sentences", needs=[SE_TreeStructureAnnotator])
 class FE_TreeMaxDepthStats(FEL_Min_Max_Mean):
     """
     Minimum, maximum and mean depth of the dependency trees.
@@ -463,7 +463,7 @@ class FE_TreeMaxDepthStats(FEL_Min_Max_Mean):
         super().__init__('org.lift.type.TreeStructure', 'maxDepth', strict=strict)
 
 
-@describes("Vocabulary")
+@describes("Vocabulary", label="Variety of the words (MATTR)")
 class FE_MATTR(FEL_BaseExtractor):
     """
     Moving-average type-token ratio: mean and standard deviation of the ratio over all windows of a fixed size.

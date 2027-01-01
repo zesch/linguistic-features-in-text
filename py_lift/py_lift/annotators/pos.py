@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 @supported_languages('de')
-@describes("Word classes", creates={T_POS: ["PosValue"]})
+@describes("Word classes", label="Coarse parts of speech", creates={T_POS: ["PosValue"]})
 class SE_CoarsePosTagAnnotator(SEL_BaseAnnotator):
     """
     Replaces the fine-grained POS tags by coarse-grained ones, based on a mapping file.
