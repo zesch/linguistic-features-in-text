@@ -15,8 +15,8 @@ class FE_FreqBandRatios(FEL_BaseExtractor):
     Needs `SE_TokenZipfFrequency`. Digits and punctuation are left out.
     """
     
-    def __init__(self, verbose=False):
-        super().__init__()
+    def __init__(self, verbose=False, strict: Optional[bool] = None):
+        super().__init__(strict=strict)
         self.verbose = verbose
     
     def extract(self, cas: Cas) -> bool:

@@ -6,14 +6,15 @@ from py_lift.utils.core import require_same_typesystem
 from textstat import textstat
 from py_lift.extractors import FEL_BaseExtractor
 from abc import abstractmethod
-from typing import Callable
+from typing import Callable, Optional
 
 class FEL_ReadabilityScore(FEL_BaseExtractor):
     """Base class for readability scores, which are calculated from the text of the document."""
 
     supported_languages: set[str] = set()
     
-    def __init__(self, language):
+    def __init__(self, language, strict: Optional[bool] = None):
+        super().__init__(strict=strict)
         self.language: str = language
         if hasattr(self, 'supported_languages'):
             if self.supported_languages and self.language not in self.supported_languages:
@@ -71,11 +72,12 @@ class FEL_TextstatReadabilityScore(FEL_ReadabilityScore):
 class FE_TextstatFleschIndex(FEL_TextstatReadabilityScore):
     """Flesch reading ease. Higher values mean easier texts."""
 
-    def __init__(self, language):
+    def __init__(self, language, **kwargs):
         super().__init__(
             language,
             textstat.flesch_reading_ease,
             'Readability_Score_FleschReadingEase',
+            **kwargs
         )
 
 @supported_languages('en', 'pl')
