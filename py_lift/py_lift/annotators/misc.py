@@ -25,6 +25,8 @@ class SE_SpellErrorAnnotator(SEL_BaseAnnotator):
 
     def __init__(self, language):
         super().__init__(language)
+        if self.language is None:
+            raise ValueError("language must be set for SE_SpellErrorAnnotator")
         self.spell = SpellChecker(language=self.language, case_sensitive=True)
                 
         self.A = self.get_type(T_ANOMALY)
