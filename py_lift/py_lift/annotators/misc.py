@@ -359,10 +359,11 @@ class SE_RWSE_Annotator(SEL_BaseAnnotator):
             for i, token in enumerate(tokens):
                 token_str = token.get_covered_text()
                 if (self.checker.in_confusion_sets(token_str)):
-                    text_str = cas.sofa_string
+                    # Only the sentence, as the language model cannot process long texts
+                    text_str = sentence.get_covered_text()
 
-                    begin = tokens[i].get('begin')
-                    end = tokens[i].get('end')
+                    begin = tokens[i].get('begin') - sentence.begin
+                    end = tokens[i].get('end') - sentence.begin
 
                     prefix = text_str[:begin]
                     suffix = text_str[end:]

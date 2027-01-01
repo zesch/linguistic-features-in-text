@@ -1,4 +1,5 @@
 import sys
+from types import SimpleNamespace
 
 import pytest
 from cassis.typesystem import TypeNotFoundError
@@ -68,3 +69,31 @@ def test_rwse_without_optional_package(monkeypatch):
     monkeypatch.setitem(sys.modules, "rwse_checker", None)
     with pytest.raises(ImportError, match=r"lift-linguistic-features-py\[rwse\]"):
         SE_RWSE_Annotator(language="de", model_name="unused", confusion_sets=[["gut", "glut"]])
+
+
+def test_rwse_uses_only_the_sentence_as_context(monkeypatch):
+    contexts = []
+
+    class Checker:
+        def __init__(self, **kwargs):
+            pass
+
+        def in_confusion_sets(self, token):
+            return token == "glut"
+
+        def correct(self, token, masked_sentence, magnitude):
+            contexts.append(masked_sentence)
+            return "gut", 1.0, True
+
+    monkeypatch.setitem(sys.modules, "rwse_checker", SimpleNamespace(MASK="[MASK]", RWSE_Checker=Checker))
+    tokens = "Erster Satz . Ich sehe glut aus . Letzter Satz .".split()
+    ts = load_lift_typesystem()
+    cas = construct_cas(ts, tokens, tokens, ["X"] * len(tokens))
+    for sentence in ("Erster Satz .", "Ich sehe glut aus .", "Letzter Satz ."):
+        begin = cas.sofa_string.index(sentence)
+        cas.add(ts.get_type(T_SENT)(begin=begin, end=begin + len(sentence)))
+
+    SE_RWSE_Annotator(language="de", model_name="unused", confusion_sets=[["gut", "glut"]]).process(cas)
+
+    assert contexts == ["Ich sehe [MASK] aus ."]
+    assert [(error.get_covered_text(), error.suggestion) for error in cas.select(T_RWSE)] == [("glut", "gut")]
