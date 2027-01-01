@@ -98,7 +98,7 @@ The script is located at `examples/pure_python_pipeline.py` and demonstrates:
 - readability + count feature extraction
 - plain stdout output (no visualization)
 
-Other examples (now also in top-level `examples/`):
+Other examples:
 
 - `examples/visualization_streamlit.py`
 - `examples/visualization_notebook.ipynb`
@@ -118,7 +118,8 @@ resources. A new annotator or feature needs three things to appear there:
 
 - a docstring, whose first paragraph is the description
 - `@supported_languages(...)`, if it does not work for every language
-- `@describes(...)` from `py_lift/catalog.py` with its topic, the annotators it needs and other requirements
+- `@describes(...)` from `py_lift/catalog.py` with its topic, the annotators it needs and other requirements,
+  and for annotators the annotations that it creates
 
 The features of `FE_CasToTree` are described in the list `SYNTAX_FEATURES` in `py_lift/syntax.py`. Tests
 fail if a label or a description is missing.
