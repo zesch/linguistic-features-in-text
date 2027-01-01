@@ -1,3 +1,5 @@
+import logging
+
 from py_lift.dkpro import T_TREE
 from py_lift.annotators.tree import SE_TreeStructureAnnotator
 from py_lift.tests.saved_input import load_saved
@@ -20,6 +22,14 @@ def test_tree_structure_annotator_german():
     assert trees[1].maxDepth == 4
 
 
-def test_nothing_is_printed(capsys):
-    SE_TreeStructureAnnotator().process(load_saved("de_two_sentences"))
+def test_trees_are_only_logged_in_debug_mode(capsys, caplog):
+    with caplog.at_level(logging.INFO):
+        SE_TreeStructureAnnotator().process(load_saved("de_two_sentences"))
+    assert "Katze" not in caplog.text
+
+    with caplog.at_level(logging.DEBUG, logger="py_lift.annotators.tree"):
+        SE_TreeStructureAnnotator().process(load_saved("de_two_sentences"))
+    assert len([r for r in caplog.records if "Dependency tree" in r.getMessage()]) == 2
+    assert "Katze NN sb" in caplog.text
+
     assert capsys.readouterr().out == ""
