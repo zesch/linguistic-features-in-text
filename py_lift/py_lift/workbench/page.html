@@ -127,7 +127,7 @@ const by = (items, key) => items.find(item => item.id === key);
 let plan = null;          // everything that LiFT offers for the language
 let results = new Map();  // id -> what was found or calculated
 let countables = [], numbers = [];
-let chosen = null, step = "find", drawnBefore = false, request = null, timer = null, drawing = false;
+let chosen = null, step = "find", picked = {}, request = null, timer = null, drawing = false;
 
 /* ---- Asking the server ---- */
 
@@ -300,8 +300,7 @@ function withDocument(code) {
 /* ---- Features of one's own ---- */
 
 function drawChoices() {
-  const how = $("how").value, before = [$("what").value, drawnBefore ? $("per").value : null];
-  drawnBefore = true;
+  const how = $("how").value;
   const fill = (select, entries, first) => {
     const tags = entries.filter(entry => entry.source === "Parts of speech"), others = entries.filter(entry => !tags.includes(entry));
     const option = entry => {
@@ -312,11 +311,14 @@ function drawChoices() {
     select.replaceChildren(...first ? [first] : [], ...others.map(option));
     if (tags.length) select.append(element("optgroup", {label: "Parts of speech"}, ...tags.map(option)));
   };
-  const keep = (select, value, otherwise) => { select.value = value ?? otherwise; if (select.selectedIndex < 0) select.value = otherwise; if (select.selectedIndex < 0) select.selectedIndex = 0 };
+  // What was chosen by hand stays, if the new text and language still have it
+  const choose = (select, ...codes) => {
+    select.value = codes.find(code => [...select.options].some(option => option.value === code)) ?? select.options[0]?.value;
+  };
   fill($("what"), how === "number" ? countables : numbers);
-  keep($("what"), before[0], 'FEL_FeatureValueCounter("Structure", "name", "FiniteVerb")');
+  choose($("what"), picked.what, 'FEL_FeatureValueCounter("Structure", "name", "FiniteVerb")', 'FEL_AnnotationCounter("Token")');
   fill($("per"), countables, new Option("text", ""));
-  keep($("per"), before[1], 'FEL_AnnotationCounter("Sentence")');
+  choose($("per"), picked.per, 'FEL_AnnotationCounter("Sentence")');
   $("per-part").hidden = how !== "number";
   drawOwn();
 }
@@ -356,7 +358,8 @@ $("text").oninput = () => {
 $("language").onchange = analyse;
 $("search").oninput = $("all").onchange = draw;
 $("how").onchange = drawChoices;
-$("what").onchange = $("per").onchange = () => {
+$("what").onchange = $("per").onchange = event => {
+  picked[event.target.id] = event.target.value;
   drawOwn();
   const source = [...countables, ...numbers].find(entry => entry.code === $("what").value)?.source;
   if (source) show(source);
