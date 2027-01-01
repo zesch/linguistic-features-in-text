@@ -81,7 +81,7 @@ class SEL_BaseAnnotator(ABC):
             try:
                 for fs in cas.select(tname):
                     lang = getattr(fs, "language", None)
-                    if lang:
+                    if lang and lang != "x-unspecified":  # UIMA's value for an unknown language
                         return normalize_language(lang)
             except Exception:
                 continue
