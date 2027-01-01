@@ -8,7 +8,7 @@ from cassis import Cas
 from py_lift.annotators.api import SEL_BaseAnnotator
 from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
-from py_lift.dkpro import T_LEMMA, T_POS, T_TOKEN
+from py_lift.dkpro import T_ABSTRACTNESS, T_EVP_CEFR, T_LEMMA, T_POS, T_TOKEN
 from py_lift.downloads import downloaded_resource
 from py_lift.utils.core import lookup_values
 from py_lift.utils.phrases import PhraseFinder
@@ -16,7 +16,7 @@ from py_lift.utils.resources import resource_path
 
 
 @supported_languages('de', 'en')
-@describes("Vocabulary", requires="a download on first use")
+@describes("Vocabulary", requires="a download on first use", creates={T_ABSTRACTNESS: ["value"]})
 class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
     """
     Adds a rating of how abstract or concrete a word is to each lemma that is in the list.
@@ -36,7 +36,7 @@ class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
         if self.language:
             # Downloaded right away, so that a problem is reported before the documents are processed
             downloaded_resource(self.RATINGS[self.language][0])
-        self.AC = self.get_type("org.lift.type.AbstractnessConcreteness")
+        self.AC = self.get_type(T_ABSTRACTNESS)
 
     def _process(self, cas: Cas) -> bool:
         name, word_column, rating_column = self.RATINGS[self.language_for(cas)]
@@ -52,7 +52,7 @@ class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
 
 
 @supported_languages('en')
-@describes("Vocabulary", requires="your own copy of the EVP list")
+@describes("Vocabulary", requires="your own copy of the EVP list", creates={T_EVP_CEFR: ["level", "pos"]})
 class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
     """
     Annotates words and phrases with their CEFR level from the English Vocabulary Profile (EVP).
@@ -138,7 +138,7 @@ class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
         self.evp_cefr_words: dict[str, dict[str, int]] = cefr_words
         self.evp_phrases = self._collect_phrases(cefr_words) if phrases else {}
         self.phrase_finder = PhraseFinder(self.evp_phrases)
-        self.T_evp_cefr = self.ts.get_type("org.lift.type.EvpCefr")
+        self.T_evp_cefr = self.ts.get_type(T_EVP_CEFR)
 
     @staticmethod
     def _collect_phrases(cefr_words: dict[str, dict[str, int]]) -> dict[str, tuple[str, int]]:

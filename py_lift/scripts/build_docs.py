@@ -24,7 +24,8 @@ from pathlib import Path
 from babel import Locale
 
 import py_lift.annotators
-from py_lift.catalog import TOPICS, languages_of, requirements_of
+from py_lift.catalog import TOPICS, languages_of, name_for_counting, requirements_of
+from py_lift.dkpro import T_STRUCTURE
 from py_lift.downloads import available_downloads
 from py_lift.model_setup import DEFAULT_SPACY_MODELS
 
@@ -78,9 +79,9 @@ def main() -> int:
 
 
 def allow_line_breaks(page: Path) -> None:
-    """Let the browser break long names after an underscore. Added to the finished page, so that the search still finds them."""
+    """Let the browser break long names after an underscore or a dot. Added to the finished page, so that the search still finds them."""
     html = page.read_text(encoding="utf-8")
-    html = re.sub(r'<span class="pre">[^<]*</span>', lambda match: re.sub(r"(?<!\b[SF]E)_", "_<wbr>", match.group()), html)
+    html = re.sub(r'<span class="pre">[^<]*</span>', lambda match: re.sub(r"(?<!\b[SF]E)_|(?<=\w)\.(?=\w)", r"\g<0><wbr>", match.group()), html)
     page.write_text(html, encoding="utf-8")
 
 
@@ -132,6 +133,7 @@ class Entry:
     description: str
     languages: frozenset[str]  # empty: any language
     needs: str
+    creates: str  # only for annotators
     is_feature: bool
 
 
@@ -145,12 +147,24 @@ def entries_of(modules: list[str], prefix: str) -> list[Entry]:
             is_feature, languages = prefix == "FE_", languages_of(cls)
             if hasattr(cls, "features"):  # one class that calculates many features
                 for info in cls.features:
-                    entry = Entry(f"`{info.name}`", info.topic, info.description, languages, class_link(cls), is_feature)
+                    entry = Entry(f"`{info.name}`", info.topic, info.description, languages, class_link(cls), "", is_feature)
                     entries.append(entry)
             else:
                 needs = ", ".join([*map(class_link, cls.needs), *requirements_of(cls)])
-                entries.append(Entry(class_link(cls), cls.topic, summary(cls), languages, needs, is_feature))
+                entries.append(Entry(class_link(cls), cls.topic, summary(cls), languages, needs, creates(cls), is_feature))
     return entries
+
+
+def creates(cls: type) -> str:
+    """Return the types of the annotations that an annotator adds, e.g. 'Structure (name = FiniteVerb)'."""
+    texts = []
+    for type_name, attributes in cls.creates.items():
+        if type_name == T_STRUCTURE:
+            details = f"`name` = `{cls.STRUCTURE_NAME}`"
+        else:
+            details = ", ".join(f"`{attribute}`" for attribute in attributes)
+        texts.append(f"`{name_for_counting(type_name)}`" + (f" ({details})" if details else ""))
+    return ", ".join(texts)
 
 
 def class_link(cls: type) -> str:
@@ -169,6 +183,11 @@ def language_names(codes: frozenset[str]) -> str:
     return ", ".join(sorted(map(language_name, codes)))
 
 
+def description(entry: Entry) -> str:
+    # In the same cell, as another column would leave too little space for the description
+    return entry.description + (f"<br>**Creates:** {entry.creates}" if entry.creates else "")
+
+
 def entry_tables(entries: list[Entry], languages: bool = True) -> str:
     """Return a table of the features and one of the annotators, without those that would be empty."""
     text = ""
@@ -177,7 +196,7 @@ def entry_tables(entries: list[Entry], languages: bool = True) -> str:
         ("Annotators", [e for e in entries if not e.is_feature]),
     ):
         if group:
-            columns = {"Name": [e.name for e in group], "Description": [e.description for e in group]}
+            columns = {"Name": [e.name for e in group], "Description": [description(e) for e in group]}
             if languages:
                 columns["Languages"] = [language_names(e.languages) for e in group]
             if any(e.needs for e in group):
@@ -191,7 +210,10 @@ HOW_TO_READ = """**Features** are numbers that describe a document as a whole. *
 sentences in the document, such as spelling errors, which you can look at or count.
 
 The column "Needs" shows what has to run or be installed first. Features that need `FE_CasToTree` are all
-calculated by this class at once. The [tutorial](tutorial.md) shows how to use annotators and features.
+calculated by this class at once.
+
+"Creates" shows the type of the annotations that an annotator adds, with its attributes in brackets.
+You need it to [count them](tutorial.md#count-what-you-need). The [tutorial](tutorial.md) shows how to use annotators and features.
 """
 
 
@@ -205,6 +227,7 @@ def topics_page(entries: list[Entry]) -> str:
 
 You can count any annotation with the general classes in [extractors](reference/py_lift.extractors.md).
 For example, `FEL_AnnotationCounter` counts annotations, and `FEL_AnnotationRatio` divides two counts.
+The [tutorial](tutorial.md#count-what-you-need) has an example.
 """
 
 

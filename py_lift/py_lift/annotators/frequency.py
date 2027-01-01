@@ -3,7 +3,7 @@ from py_lift.catalog import describes
 from py_lift.decorators import supported_languages, requires_types
 from py_lift.utils.core import is_digits_or_punct
 from wordfreq import zipf_frequency
-from py_lift.dkpro import T_TOKEN
+from py_lift.dkpro import T_FREQUENCY, T_TOKEN
 from py_lift.annotators.api import SEL_BaseAnnotator
 
 
@@ -52,8 +52,8 @@ from py_lift.annotators.api import SEL_BaseAnnotator
 'uk',
 'ur',
 'vi')
-@requires_types("org.lift.type.Frequency")
-@describes("Vocabulary")
+@requires_types(T_FREQUENCY)
+@describes("Vocabulary", creates={T_FREQUENCY: ["value", "frequencyBand"]})
 class SE_TokenZipfFrequency(SEL_BaseAnnotator):
     """
     Adds the word frequency to each token, on the Zipf scale from about 0 to 8, and its band from ``f1`` (rare) to ``f7``.
@@ -66,7 +66,7 @@ class SE_TokenZipfFrequency(SEL_BaseAnnotator):
 
     def _process(self, cas: Cas) -> bool:
         language = self.language_for(cas)
-        F = self.get_type("org.lift.type.Frequency")
+        F = self.get_type(T_FREQUENCY)
 
         for token in cas.select(T_TOKEN):
             t_str = token.get_covered_text()

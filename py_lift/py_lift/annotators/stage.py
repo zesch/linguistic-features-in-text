@@ -59,7 +59,17 @@ SPACY_VIEW_PREFIX = "spacy"
 @requires_types(
     T_SENT, T_TOKEN, T_LEMMA, T_POS, T_UPOS, T_TOPOFIELD, T_UDEP, T_STAGE, T_STAGED_VERB
 )
-@describes("Verb position", requires="a parser that adds topological fields")
+@describes(
+    "Verb position",
+    requires="a parser that adds topological fields",
+    creates={
+        T_STAGE: ["name", "fine", "origin"],
+        T_STAGED_VERB: [
+            "clauseType", "finiteVerbIsSemroot", "separatedVerbPrefix", "topology",
+            "semrootOrd", "clausalGovernorOrd", "origin",
+        ],
+    },
+)
 class SE_StageAnnotator(SEL_BaseAnnotator):
     """Annotate German finite-verb placement stages on one or more CAS views."""
 

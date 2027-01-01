@@ -12,10 +12,12 @@ logger = logging.getLogger(__name__)
 
 
 @supported_languages('de')
-@describes("Word classes")
+@describes("Word classes", creates={T_POS: ["PosValue"]})
 class SE_CoarsePosTagAnnotator(SEL_BaseAnnotator):
     """
     Replaces the fine-grained POS tags by coarse-grained ones, based on a mapping file.
+
+    The new tags have types of their own, which can be counted, such as ``POS_NOUN`` and ``POS_VERB``.
 
     :param mapping: Name of the mapping file in ``data/pos_maps``, without ``.map``.
     :param remove_old: Remove the old POS tags.
