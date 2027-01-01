@@ -30,6 +30,12 @@ textarea { width: 100%; min-height: 110px; margin-top: 10px; resize: vertical; d
 #shown { font-size: 18px; min-height: 120px; overflow-x: auto; margin-right: -20px; padding-right: 44px }  /* labels can be longer than the last word */
 #shown .entities { display: inline }
 #shown mark { margin: 0 1px }
+#styles { margin-left: auto; display: flex }
+#styles[hidden] { display: none }
+#styles button { border: 1px solid var(--field); background: #fff; padding: 3px 11px; font-size: 13.5px }
+#styles button:first-child { border-radius: 6px 0 0 6px }
+#styles button:last-child { border-radius: 0 6px 6px 0; border-left: 0 }
+#styles button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff }
 .legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 12px; padding: 0; font-size: 13.5px }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px }
 .sentences { margin: 0; padding-left: 1.8em }
@@ -104,7 +110,9 @@ div.head { padding-bottom: 4px }
       <p id="state" role="status"></p>
     </section>
     <section class="panel">
-      <h2 id="shown-name"></h2>
+      <div class="line"><h2 id="shown-name"></h2>
+        <div id="styles" role="group" aria-label="How to show it" hidden><button data-style="highlight">Colored</button><button data-style="underline">Underlined</button></div>
+      </div>
       <p class="about" id="shown-about"></p>
       <div id="shown"></div>
     </section>
@@ -139,7 +147,7 @@ const by = (items, key) => items.find(item => item.id === key);
 let plan = null;          // everything that LiFT offers for the language
 let results = new Map();  // id -> what was found or calculated
 let types = [];           // the types of annotations in the document, for features of one's own
-let chosen = null, step = "find", request = null, timer = null, drawing = false;
+let chosen = null, step = "find", styleOf = {}, request = null, timer = null, drawing = false;
 
 /* ---- Asking the server ---- */
 
@@ -209,7 +217,10 @@ function drawText() {
   $("shown-name").textContent = entry ? entry.label : "";
   $("shown-about").textContent = !entry ? "" : result?.message ? `This did not work: ${result.message}` : entry.description;
   // The HTML comes from the CAS visualizer, which escapes the text
-  $("shown").innerHTML = result?.html ?? "";
+  const views = result?.views ?? {}, styles = Object.keys(views), style = styles.includes(styleOf[chosen]) ? styleOf[chosen] : styles[0];
+  $("shown").innerHTML = views[style] ?? "";
+  $("styles").hidden = styles.length < 2;
+  for (const button of $("styles").children) button.setAttribute("aria-pressed", button.dataset.style === style);
   $("shown").classList.toggle("old", !!result?.old);
 }
 
@@ -465,6 +476,7 @@ $("text").oninput = () => {
 };
 $("language").onchange = analyse;
 $("search").oninput = $("all").onchange = draw;
+for (const button of $("styles").children) button.onclick = () => { styleOf[chosen] = button.dataset.style; draw() };
 for (const tab of ["find", "count"]) $(`tab-${tab}`).onclick = () => { step = tab; draw() };
 document.querySelector("[role=tablist]").onkeydown = event => {
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;

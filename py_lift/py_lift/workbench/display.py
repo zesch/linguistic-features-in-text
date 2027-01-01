@@ -1,12 +1,12 @@
 """Shows annotations in the text, with the CAS visualizer."""
 from html import escape
-from typing import Iterable, List, Optional, Tuple
+from typing import Dict, Iterable, List, Optional, Tuple
 
 from cas_visualizer.span import Span, SpanView
 from cassis import Cas
 from cassis.typesystem import FeatureStructure
 
-from py_lift.dkpro import T_ABSTRACTNESS, T_ANOMALY, T_FREQUENCY, T_POS, T_SENT, T_STRUCTURE, T_TREE
+from py_lift.dkpro import T_ABSTRACTNESS, T_ANOMALY, T_FREQUENCY, T_LEMMA, T_POS, T_SENT, T_STRUCTURE, T_TREE
 
 # Groups of word classes with their coarse tags. The colors can be told apart with color blindness as well.
 WORD_CLASSES = {
@@ -20,6 +20,8 @@ WORD_CLASSES = {
 OTHER_WORDS = ("Other", "#eef1f3")
 
 WHOLE_SENTENCES = (T_SENT, T_TREE)
+# Their labels are whole words, which are hard to tell from the text if they are in the same line
+UNDERLINED = (T_LEMMA,)
 
 # In characters
 PART_LENGTH = 500
@@ -65,21 +67,37 @@ def _label_and_color(annotation: FeatureStructure, attribute: Optional[str]) -> 
     return str(annotation.get(attribute)), COLOR
 
 
-def spans_as_html(cas: Cas, annotations: Iterable[FeatureStructure], attribute: Optional[str] = None) -> str:
+def views(cas: Cas, annotations: Iterable[FeatureStructure], attribute: Optional[str] = None) -> Dict[str, str]:
     """
-    Return the text with the annotations colored, or underlined if they overlap, and the values of an attribute as labels.
+    Return the text with the annotations as HTML, in the styles that are possible. The default comes first.
+
+    The styles are 'highlight' and 'underline', or only 'list' for whole sentences.
+    """
+    annotations = list(annotations)
+    if annotations and all(a.type.name in WHOLE_SENTENCES for a in annotations):
+        return {"list": _as_list(cas.sofa_string or "", annotations, attribute)}
+    places = sorted((a.begin, a.end) for a in annotations)
+    if any(after[0] < before[1] for before, after in zip(places, places[1:])):
+        styles = ["underline"]  # a word cannot have two colors
+    elif annotations and annotations[0].type.name in UNDERLINED:
+        styles = ["underline", "highlight"]
+    else:
+        styles = ["highlight", "underline"]
+    return {style: spans_as_html(cas, annotations, attribute, style) for style in styles}
+
+
+def spans_as_html(
+    cas: Cas, annotations: Iterable[FeatureStructure], attribute: Optional[str] = None, style: str = "highlight"
+) -> str:
+    """
+    Return the text with the annotations colored or underlined, and the values of an attribute as labels.
 
     Every few sentences are a <div> of their own, because the time for one grows with the square of its length.
     The page shows them as running text.
     """
     text = cas.sofa_string or ""
     annotations = list(annotations)
-    if annotations and all(a.type.name in WHOLE_SENTENCES for a in annotations):
-        return _as_list(text, annotations, attribute)
     spans = sorted((Span(a.begin, a.end, *_label_and_color(a, attribute)) for a in annotations), key=lambda s: (s.begin, s.end))
-    # Overlapping annotations cannot be shown by the color of the words
-    overlap = any(span.begin < before.end for before, span in zip(spans, spans[1:]))
-    style = "underline" if overlap else "highlight"
     parts, position = [_legend(annotations)] if annotations and _is_pos(annotations[0]) else [], 0
     for end in [*_places_to_split(cas, spans), len(text)]:
         part = []

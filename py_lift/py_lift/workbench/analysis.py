@@ -35,7 +35,7 @@ from py_lift.preprocessing import Spacy_Preprocessor
 from py_lift.readability import FEL_ReadabilityScore
 from py_lift.syntax import FE_CasToTree
 from py_lift.utils.tree import fast_udapi
-from py_lift.workbench.display import spans_as_html
+from py_lift.workbench.display import views
 
 logger = logging.getLogger(__name__)
 
@@ -238,7 +238,7 @@ def _basics(cas: Cas) -> Iterator[dict]:
     for label, _, type_name, attribute in PREPROCESSING:
         yield _found(label, cas, cas.select(type_name), attribute)
     html = DependencyVisualizer(strict=False).build(cas).to_html()
-    yield {"kind": "found", "id": "Dependencies", "number": None, "html": html}
+    yield {"kind": "found", "id": "Dependencies", "number": None, "views": {"tree": html}}
 
 
 def _find(cls: type, cas: Cas, text: str, language: str, origins: dict) -> Iterator[dict]:
@@ -266,7 +266,7 @@ def _find(cls: type, cas: Cas, text: str, language: str, origins: dict) -> Itera
 
 
 def _found(key: str, cas: Cas, annotations: list, attribute) -> dict:
-    return {"kind": "found", "id": key, "number": len(annotations), "html": spans_as_html(cas, annotations, attribute)}
+    return {"kind": "found", "id": key, "number": len(annotations), "views": views(cas, annotations, attribute)}
 
 
 def _countable_types(cas: Cas, origins: dict) -> Iterator[dict]:

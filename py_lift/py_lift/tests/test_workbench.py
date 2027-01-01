@@ -78,7 +78,7 @@ def test_reasons_why_something_is_not_available():
 def test_result_of_an_annotator():
     found = {result["id"]: result for result in of_kind(run(DE), "found")}
     assert found["SE_SpellErrorAnnotator"]["number"] == 4
-    assert "→" in found["SE_SpellErrorAnnotator"]["html"]
+    assert "→" in found["SE_SpellErrorAnnotator"]["views"]["highlight"]
 
 
 def test_replaced_tags_do_not_change_other_results():
@@ -149,24 +149,30 @@ def test_numbers_for_own_features_are_those_of_the_generic_extractors(name):
 
 @pytest.mark.parametrize("name", TEXTS)
 def test_parts_of_speech_have_the_color_of_their_word_class(name):
-    html = next(r["html"] for r in of_kind(run(name), "found") if r["id"] == "Parts of speech")
+    html = next(r["views"]["highlight"] for r in of_kind(run(name), "found") if r["id"] == "Parts of speech")
     assert display.WORD_CLASSES["Nouns"][0] in html
     assert ">Nouns</li>" in html
 
 
 def test_sentences_are_shown_as_a_list():
-    found = {result["id"]: result["html"] for result in of_kind(run("de_two_sentences"), "found")}
-    assert found["Sentences"].count("<li>") == 2
-    assert "<b>maxDepth " in found["SE_TreeStructureAnnotator"]
-    assert "<li>" not in found["Tokens"]
+    found = {result["id"]: result["views"] for result in of_kind(run("de_two_sentences"), "found")}
+    assert found["Sentences"]["list"].count("<li>") == 2
+    assert "<b>maxDepth " in found["SE_TreeStructureAnnotator"]["list"]
 
 
-def test_words_are_colored_unless_annotations_overlap():
+def test_default_style():
+    found = {result["id"]: list(result["views"]) for result in of_kind(run("de_example"), "found")}
+    assert found["Tokens"] == ["highlight", "underline"]
+    assert found["Lemmas"] == ["underline", "highlight"]
+    assert found["Dependencies"] == ["tree"]
+
+
+def test_overlapping_annotations_are_only_underlined():
     cas = load_saved("de_example")
-    assert display.spans_as_html(cas, cas.select(T_TOKEN)).count("<mark") == len(cas.select(T_TOKEN))
+    assert display.views(cas, cas.select(T_TOKEN))["highlight"].count("<mark") == len(cas.select(T_TOKEN))
     cas.add(cas.typesystem.get_type(T_STRUCTURE)(begin=0, end=7, name="A"))
     cas.add(cas.typesystem.get_type(T_STRUCTURE)(begin=4, end=11, name="B"))
-    assert "<mark" not in display.spans_as_html(cas, cas.select(T_STRUCTURE))
+    assert list(display.views(cas, cas.select(T_STRUCTURE))) == ["underline"]
 
 
 def test_long_texts_are_shown_completely(monkeypatch):
