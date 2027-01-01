@@ -118,7 +118,11 @@ def _sanitize(values: List[str]) -> List[str]:
     return [v.strip().lower() for v in values]
 
 class FEL_FeatureValueCounter(FEL_BaseExtractor, FEL_BaseCounter):
-    """Counts the annotations of a type that have certain values in one of their attributes."""
+    """
+    Counts the annotations of a type that have certain values in one of their attributes.
+
+    The name of the feature contains the type, the attribute and the values, such as ``POS_PosValue_nn_FEATURECOUNT``.
+    """
 
     allowed_feature_values: List[str]
 
@@ -143,7 +147,7 @@ class FEL_FeatureValueCounter(FEL_BaseExtractor, FEL_BaseCounter):
             self.allowed_feature_values = _sanitize(list(feature_values))
 
     def feature_name(self) -> str:
-        name = f"{self.type}"
+        name = f"{self.type}_{self.feature_path}"
         if self.allowed_feature_values:
             name += "_" + "_".join(self.allowed_feature_values)
         name += "_FEATURECOUNT"

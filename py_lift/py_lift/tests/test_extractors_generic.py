@@ -114,9 +114,16 @@ def test_count_extractor_feature_path():
     counter_NN.extract(cas)
     counter_NN_ADV.extract(cas)
 
-    for feature in cas.select(T_FEATURE):
-        if feature.get('name') == T_POS + '_FEATURECOUNT_PosValue_NN_ADV':
-            assert feature.value == 37
-        elif feature.get('name') == T_POS + '_FEATURECOUNT_PosValue_NN':
-            assert feature.value == 35
+    values = {feature.name: feature.value for feature in cas.select(T_FEATURE)}
+    assert values[T_POS + '_PosValue_nn_FEATURECOUNT'] == 35
+    assert values[T_POS + '_PosValue_nn_adv_FEATURECOUNT'] == 37
+
+
+def test_feature_name_contains_the_attribute():
+    """Otherwise, counts of different attributes cannot be told apart."""
+    names = {FEL_FeatureValueCounter('Token', path, values).feature_name()
+             for path in ('lemma', 'pos') for values in (None, 'x')}
+    assert names == {
+        'Token_lemma_FEATURECOUNT', 'Token_pos_FEATURECOUNT', 'Token_lemma_x_FEATURECOUNT', 'Token_pos_x_FEATURECOUNT',
+    }
 
