@@ -16,7 +16,6 @@ Continue with the [tutorial](tutorial.md), or see [what LiFT can measure](overvi
 ### Optional parts
 
 - Real-word spelling errors (`SE_RWSE_Annotator`) need the extra `rwse`: `pip install "lift-linguistic-features-py[rwse]"`. It also installs torch and transformers.
-- The Turkish model is not on PyPI, see the [README of the Python package](../py_lift/README.md).
 - The abstractness ratings (`SE_AbstractnessAnnotator`) are downloaded on first use. To do that beforehand, run `python -m py_lift.downloads`. Their [licence](../shared_resources/resources/NOTICE.md) does not allow commercial use.
 - The English Vocabulary Profile (`SE_EvpCefrAnnotator`) is not included for licence reasons. Pass your own copy as `evp_file`.
 

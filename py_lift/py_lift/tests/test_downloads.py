@@ -10,6 +10,7 @@ import requests
 
 from py_lift import downloads
 from py_lift.downloads import DownloadError, available_downloads, downloaded_resource
+from py_lift.model_setup import DEFAULT_MODEL_URLS
 from py_lift.utils.core import lookup_values
 
 CONTENT = b"Word\tRating\nhouse\t8.1\n"
@@ -20,6 +21,15 @@ CONTENT = b"Word\tRating\nhouse\t8.1\n"
 def test_links(name, downloads):
     """Fails if a link is broken or the file behind it has changed."""
     assert downloaded_resource(name).stat().st_size > 1_000_000
+
+
+@pytest.mark.requires_downloads
+@pytest.mark.parametrize("language", DEFAULT_MODEL_URLS)
+def test_model_links(language):
+    """On GitHub, the installed models are cached, so that a broken link would not be noticed otherwise."""
+    response = requests.head(DEFAULT_MODEL_URLS[language], allow_redirects=True, timeout=60)
+    assert response.status_code == 200
+    assert int(response.headers["Content-Length"]) > 1_000_000
 
 
 def test_table_is_complete():

@@ -7144,4 +7144,4 @@ rwse = ["rwse-checker"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11.5,<3.14"
-content-hash = "cefbda20af4fc4431b3e8321b70efc7d1bcbe88f03f10b5ae6d5fdf780a3742c"
+content-hash = "398774f15a63a884ff76224013facbdb483d45dee7c8b65694a2f89c06d5725d"

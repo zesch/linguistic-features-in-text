@@ -30,12 +30,10 @@ spaCy language models are optional and must be installed separately when using
 python -m py_lift.model_setup --languages en de fr sl tr
 ```
 
-`py_lift.model_setup` supports language-specific wheel URLs via built-in defaults
-and overrides. Turkish currently uses this built-in URL by default:
+The Turkish model is not one of the official spaCy models. It is installed from
+[Hugging Face](https://huggingface.co/turkish-nlp-suite/tr_core_news_md) (licence CC BY-SA 4.0).
 
-`https://pypi.cats.fernuni-hagen.de/packages/tr_core_news_md-1.0-py3-none-any.whl`
-
-You can override sources for any language via environment variables:
+You can set another source for any language via environment variables:
 
 ```bash
 export PY_LIFT_MODEL_URL_TR="https://your-internal-source/tr_core_news_md-1.0-py3-none-any.whl"

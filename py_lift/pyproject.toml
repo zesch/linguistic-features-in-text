@@ -45,11 +45,6 @@ sphinx = { version = "^9.2.0", python = ">=3.13" }
 myst-parser = { version = "^5.0.0", python = ">=3.13" }
 furo = { version = ">=2025.12.19", python = ">=3.13" }
 
-[[tool.poetry.source]]
-name = "catalpa-pypi"
-url = "https://pypi.cats.fernuni-hagen.de/"
-priority = "explicit"
-
 [build-system]
 requires = ["poetry-core>=2.2.0"]
 build-backend = "poetry.core.masonry.api"
