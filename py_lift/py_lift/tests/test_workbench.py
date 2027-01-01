@@ -161,10 +161,12 @@ def test_sentences_are_shown_as_a_list():
     assert "<li>" not in found["Tokens"]
 
 
-def test_annotations_without_space_between_them_have_different_colors():
+def test_words_are_colored_unless_annotations_overlap():
     cas = load_saved("de_example")
-    html = display.spans_as_html(cas, cas.select(T_TOKEN))
-    assert display.COLOR in html and display.NEXT_COLOR in html
+    assert display.spans_as_html(cas, cas.select(T_TOKEN)).count("<mark") == len(cas.select(T_TOKEN))
+    cas.add(cas.typesystem.get_type(T_STRUCTURE)(begin=0, end=7, name="A"))
+    cas.add(cas.typesystem.get_type(T_STRUCTURE)(begin=4, end=11, name="B"))
+    assert "<mark" not in display.spans_as_html(cas, cas.select(T_STRUCTURE))
 
 
 def test_long_texts_are_shown_completely(monkeypatch):

@@ -1,5 +1,4 @@
 """Shows annotations in the text, with the CAS visualizer."""
-from dataclasses import replace
 from html import escape
 from typing import Iterable, List, Optional, Tuple
 
@@ -11,25 +10,24 @@ from py_lift.dkpro import T_ABSTRACTNESS, T_ANOMALY, T_FREQUENCY, T_POS, T_SENT,
 
 # Groups of word classes with their coarse tags. The colors can be told apart with color blindness as well.
 WORD_CLASSES = {
-    "Nouns": ("#1a4fa0", ("NOUN", "PROPN")),
-    "Verbs": ("#b3261e", ("VERB", "AUX")),
-    "Adjectives": ("#f2a600", ("ADJ",)),
-    "Adverbs": ("#00a888", ("ADV",)),
-    "Pronouns and articles": ("#9b6fe0", ("PRON", "DET")),
-    "Prepositions, conjunctions and particles": ("#5a6570", ("ADP", "CCONJ", "SCONJ", "CONJ", "PART")),
+    "Nouns": ("#3f93dd", ("NOUN", "PROPN")),
+    "Verbs": ("#de606a", ("VERB", "AUX")),
+    "Adjectives": ("#f9ad26", ("ADJ",)),
+    "Adverbs": ("#6ff0b6", ("ADV",)),
+    "Pronouns and articles": ("#dfb9fc", ("PRON", "DET")),
+    "Prepositions, conjunctions and particles": ("#b3b9bf", ("ADP", "CCONJ", "SCONJ", "CONJ", "PART")),
 }
-OTHER_WORDS = ("Other", "#b4bdc5")
+OTHER_WORDS = ("Other", "#eef1f3")
 
 WHOLE_SENTENCES = (T_SENT, T_TREE)
 
 # In characters
 PART_LENGTH = 500
 
-COLOR = "#1f7a4d"
-NEXT_COLOR = "#66b88f"  # where one annotation directly follows another
-WARNING = "#b3261e"
+COLOR = "#9fdcb9"
+WARNING = "#f7a8a1"
 # From rare to frequent, or from abstract to concrete
-SCALE = ["#08306b", "#08519c", "#2171b5", "#3787c0", "#5ba3d0", "#7ab6d9", "#9ac8e0"]
+SCALE = ["#08306b", "#08519c", "#2171b5", "#4f9bd1", "#86bce0", "#b5d5ee", "#deebf7"]
 
 
 def _word_class(annotation: FeatureStructure) -> Tuple[str, str]:
@@ -69,7 +67,7 @@ def _label_and_color(annotation: FeatureStructure, attribute: Optional[str]) -> 
 
 def spans_as_html(cas: Cas, annotations: Iterable[FeatureStructure], attribute: Optional[str] = None) -> str:
     """
-    Return the text with the annotations underlined, and the values of an attribute as labels.
+    Return the text with the annotations colored, or underlined if they overlap, and the values of an attribute as labels.
 
     Every few sentences are a <div> of their own, because the time for one grows with the square of its length.
     The page shows them as running text.
@@ -79,17 +77,16 @@ def spans_as_html(cas: Cas, annotations: Iterable[FeatureStructure], attribute: 
     if annotations and all(a.type.name in WHOLE_SENTENCES for a in annotations):
         return _as_list(text, annotations, attribute)
     spans = sorted((Span(a.begin, a.end, *_label_and_color(a, attribute)) for a in annotations), key=lambda s: (s.begin, s.end))
-    for i in range(1, len(spans)):
-        before, span = spans[i - 1], spans[i]
-        if span.color == COLOR == before.color and not span.label and span.begin == before.end:
-            spans[i] = replace(span, color=NEXT_COLOR)
+    # Overlapping annotations cannot be shown by the color of the words
+    overlap = any(span.begin < before.end for before, span in zip(spans, spans[1:]))
+    style = "underline" if overlap else "highlight"
     parts, position = [_legend(annotations)] if annotations and _is_pos(annotations[0]) else [], 0
     for end in [*_places_to_split(cas, spans), len(text)]:
         part = []
         while spans and spans[0].begin < end:
             span = spans.pop(0)
             part.append(Span(span.begin - position, span.end - position, span.label, span.color))
-        parts.append(SpanView(text[position:end], tuple(part)).to_html())
+        parts.append(SpanView(text[position:end], tuple(part)).to_html(style=style))
         position = end
     return "".join(parts)
 
