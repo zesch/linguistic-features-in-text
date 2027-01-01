@@ -14,8 +14,13 @@ DEFAULT_SPACY_MODELS = {
     "tr": "tr_core_news_md",
 }
 
+# Models that 'spacy download' does not know. The address names a fixed version, and pip compares the checksum.
 DEFAULT_MODEL_URLS = {
-    "tr": "https://pypi.cats.fernuni-hagen.de/packages/tr_core_news_md-1.0-py3-none-any.whl",
+    "tr": (
+        "https://huggingface.co/turkish-nlp-suite/tr_core_news_md/resolve/"
+        "1782f4b0fee71a3c4ef2a7a368f4f29efba1ea8e/tr_core_news_md-1.0-py3-none-any.whl"
+        "#sha256=be81b4e7d5b9750db29bddf6d429a070d35acdcac32dfd02983aee7a2da4d1da"
+    ),
 }
 
 
