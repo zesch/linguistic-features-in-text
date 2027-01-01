@@ -30,10 +30,6 @@ spaCy language models are optional and must be installed separately when using
 python -m py_lift.model_setup --languages en de fr sl tr
 ```
 
-For Turkish (`tr_core_news_md`) and for `SE_AbstractnessAnnotator`
-(`lift-resources-lists`), install the required internal packages from your
-organization's package source.
-
 `py_lift.model_setup` supports language-specific wheel URLs via built-in defaults
 and overrides. Turkish currently uses this built-in URL by default:
 
@@ -68,6 +64,18 @@ prep = Spacy_Preprocessor()
 cas = prep.run("Das ist ein kurzer Text.")
 cas.document_language  # 'de'
 ```
+
+Some lists are not part of the package, because they are large or have a licence of their own, such as the
+ratings for `SE_AbstractnessAnnotator`. They are downloaded on first use and kept in `~/.cache/py_lift`.
+For computers without internet access, download them beforehand:
+
+```bash
+python -m py_lift.downloads
+```
+
+The environment variable `PY_LIFT_DOWNLOADS` sets another folder. The sources and licences are in the table
+`shared_resources/resources/downloads.tsv`. To add a list, add a line there, and get its path in the
+code with `downloaded_resource(name)`.
 
 `SE_EvpCefrAnnotator` needs the English Vocabulary Profile, which is not included
 in the package for licence reasons. Pass your own copy with `evp_file`.
@@ -129,8 +137,8 @@ Short release checklist:
     poetry run pytest
     ```
 
-Model-dependent tests (for example `py_lift/tests/test_preprocessing.py`) are
-marked as `requires_models` and skipped by default. Run them explicitly with:
+Tests that need spaCy models are marked as `requires_models`, and tests that download
+lists as `requires_downloads`. Both are skipped by default. Run them explicitly with:
 
 ```bash
 poetry install --extras rwse
@@ -138,8 +146,9 @@ poetry run python -m py_lift.model_setup --languages de en fr sl tr
 poetry run pytest --run-model-tests
 ```
 
-On GitHub, they run every week and for changes that can affect the preprocessing
-(workflow `model tests`, without the test for `rwse`).
+On GitHub, they run every week and for changes that can affect the preprocessing or
+the downloads (workflow `model tests`, without the test for `rwse`). The weekly run also
+shows if a download link is broken.
 
 Tests of annotators and extractors should not run a model. They can use the saved
 output of `Spacy_Preprocessor` in `py_lift/tests/data/preprocessed`:

@@ -5,8 +5,8 @@ from py_lift.tests.util import construct_cas, assert_annotations
 from cassis import Cas
 from py_lift.annotators.misc import SE_AbstractnessAnnotator
 
-def test_abstractness_annotator():
-    pytest.importorskip("lift_resources_lists", reason="requires the lift-resources-lists package (not on PyPI)")
+@pytest.mark.requires_downloads
+def test_abstractness_annotator(downloads):
     ts = load_lift_typesystem()
 
     tokens = ["Demokratie", "ist", "eher", "abstrakt", ".", "Leben", "ist", "konkret", "."]
@@ -35,4 +35,8 @@ def test_abstractness_annotator():
     )
 
 
-    
+@pytest.mark.requires_downloads
+def test_english_ratings(downloads):
+    cas = construct_cas(load_lift_typesystem(), ["Houses", "love"], ["house", "love"], ["NNS", "NN"])
+    SE_AbstractnessAnnotator("en").process(cas)
+    assert_annotations([("Houses", "8.179"), ("love", "0.39")], cas.select("org.lift.type.AbstractnessConcreteness"), "get_covered_text", "value")

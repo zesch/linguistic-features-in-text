@@ -19,4 +19,6 @@ Full word forms generated from the German Hunspell dictionary de_DE_frami.
 
 All other lists in the Python package were created by LiFT contributors and are available under the licence of LiFT, the GNU General Public License, version 3 or later.
 
+Lists in the table `downloads.tsv` are not part of the Python package. LiFT downloads them from their original source on first use. They have their own licences, which are given in the table.
+
 The English Vocabulary Profile lists in `evp/` and `english_vocabulary_profile/` are not covered by this and are not part of the Python package.
