@@ -29,7 +29,9 @@ class SE_TreeStructureAnnotator(SEL_BaseAnnotator):
 
         for sentence in cas.select(T_SENT):
             tree = tb.build_tree(cas, sentence)
-            logger.debug(tree.draw())
+            # Drawing takes much longer than everything else, so it is only done if it is logged
+            if logger.isEnabledFor(logging.DEBUG):
+                logger.debug("Dependency tree:\n%s", tb.draw(tree))
             
             anno = Tree(
                 begin=sentence.begin,

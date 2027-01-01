@@ -1,3 +1,5 @@
+import contextlib
+import io
 import logging
 
 from cassis import *
@@ -13,6 +15,13 @@ from py_lift.dkpro import *
 logger = logging.getLogger(__name__)
 
 class TreeBuilder:
+
+    def draw(self, tree: Node) -> str:
+        """Return the tree as text. udapi can only print it, so the output is caught."""
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            tree.draw(color=False, attributes="form,xpos,deprel")
+        return output.getvalue().rstrip()
 
     def build_tree(self, cas: Cas, sent: FeatureStructure) -> Node:
         udapi_doc = Document()
