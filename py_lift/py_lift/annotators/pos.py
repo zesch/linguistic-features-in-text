@@ -1,5 +1,4 @@
 import logging
-from pathlib import Path
 
 from cassis import Cas
 
@@ -7,6 +6,7 @@ from py_lift.annotators.api import SEL_BaseAnnotator
 from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
 from py_lift.dkpro import T_POS
+from py_lift.utils.pos_tags import name_of_type, read_pos_mapping
 
 logger = logging.getLogger(__name__)
 
@@ -29,17 +29,7 @@ class SE_CoarsePosTagAnnotator(SEL_BaseAnnotator):
         self.remove_old = remove_old
 
     def read_pos_mapping(self, mapping) -> dict:
-        pmap = {}
-        filename = Path(__file__).parent.parent / "data" / "pos_maps" / f"{mapping}.map"
-        with open(filename, 'r', encoding='utf-8') as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith('#'):
-                    continue
-                if '=' in line:
-                    key, value = line.split('=', 1)
-                    pmap[key.strip()] = value.strip()
-        return pmap
+        return read_pos_mapping(mapping)
 
     def _process(self, cas: Cas) -> bool:
         self.language_for(cas)  # an error if the document is not in German
@@ -57,8 +47,7 @@ class SE_CoarsePosTagAnnotator(SEL_BaseAnnotator):
 
             coarse_tag = self.pmap.get(mapped_tag)
             T = cas.typesystem.get_type(self.pmap['__META_TYPE_BASE__'] + coarse_tag)
-            coarse_value = coarse_tag.removeprefix("POS_") if coarse_tag != "POS" else None
-            anno = T(begin=pos.get('begin'), end=pos.get('end'), PosValue=fine_tag, coarseValue=coarse_value)
+            anno = T(begin=pos.get('begin'), end=pos.get('end'), PosValue=fine_tag, coarseValue=name_of_type(coarse_tag))
             cas.add(anno)
             if self.remove_old:
                 cas.remove(pos)

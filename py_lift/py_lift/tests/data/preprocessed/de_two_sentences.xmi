@@ -7,7 +7,7 @@
   <pos:POS xmi:id="5" sofa="1" begin="0" end="3" PosValue="PDS" coarseValue="PRON"/>
   <type:Lemma xmi:id="6" sofa="1" begin="0" end="3" value="der"/>
   <type:Token xmi:id="7" sofa="1" begin="0" end="3" lemma="6" pos="5" id="0"/>
-  <pos:POS xmi:id="8" sofa="1" begin="4" end="7" PosValue="VAFIN" coarseValue="AUX"/>
+  <pos:POS xmi:id="8" sofa="1" begin="4" end="7" PosValue="VAFIN" coarseValue="VERB"/>
   <type:Lemma xmi:id="9" sofa="1" begin="4" end="7" value="sein"/>
   <type:Token xmi:id="10" sofa="1" begin="4" end="7" lemma="9" pos="8" id="1"/>
   <pos:POS xmi:id="11" sofa="1" begin="8" end="11" PosValue="ART" coarseValue="DET"/>

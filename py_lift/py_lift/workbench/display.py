@@ -11,11 +11,11 @@ from py_lift.dkpro import T_ABSTRACTNESS, T_ANOMALY, T_FREQUENCY, T_POS, T_SENT,
 # Groups of word classes with their coarse tags. The colors can be told apart with color blindness as well.
 WORD_CLASSES = {
     "Nouns": ("#3f93dd", ("NOUN", "PROPN")),
-    "Verbs": ("#de606a", ("VERB", "AUX")),
+    "Verbs": ("#de606a", ("VERB",)),
     "Adjectives": ("#f9ad26", ("ADJ",)),
     "Adverbs": ("#6ff0b6", ("ADV",)),
     "Pronouns and articles": ("#dfb9fc", ("PRON", "DET")),
-    "Prepositions, conjunctions and particles": ("#b3b9bf", ("ADP", "CCONJ", "SCONJ", "CONJ", "PART")),
+    "Prepositions, conjunctions and particles": ("#b3b9bf", ("ADP", "CONJ", "PART")),
 }
 OTHER_WORDS = ("Other", "#eef1f3")
 
