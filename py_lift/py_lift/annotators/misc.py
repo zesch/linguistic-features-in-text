@@ -304,14 +304,14 @@ class SE_CoarsePosTagAnnotator(SEL_BaseAnnotator):
             fine_tag = pos.get('PosValue')
 
             # if fine_tag not in self.pos_mapping, default to '*'
-            if fine_tag not in self.pmap:
+            mapped_tag = fine_tag if fine_tag in self.pmap else "*"
+            if mapped_tag != fine_tag:
                 logger.warning(
                     "fine grained POS tag '%s' not found in mapping. Using '*' as coarse tag.",
                     fine_tag,
                 )
-                fine_tag = "*"
 
-            coarse_tag = self.pmap.get(fine_tag)
+            coarse_tag = self.pmap.get(mapped_tag)
             T = cas.typesystem.get_type(self.pmap['__META_TYPE_BASE__'] + coarse_tag)
             anno = T(begin=pos.get('begin'), end=pos.get('end'), PosValue=fine_tag)
             cas.add(anno)
