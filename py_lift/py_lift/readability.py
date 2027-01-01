@@ -1,4 +1,7 @@
+import logging
+
 from cassis import Cas
+from py_lift.annotators.api import SEL_BaseAnnotator
 from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
 from py_lift.dkpro import T_FEATURE
@@ -7,6 +10,8 @@ from textstat import textstat
 from py_lift.extractors import FEL_BaseExtractor
 from abc import abstractmethod
 from typing import Callable
+
+logger = logging.getLogger(__name__)
 
 class FEL_ReadabilityScore(FEL_BaseExtractor):
     """Base class for readability scores, which are calculated from the text of the document."""
@@ -31,6 +36,14 @@ class FEL_ReadabilityScore(FEL_BaseExtractor):
 
     def extract(self, cas: Cas) -> bool:
         require_same_typesystem(cas)
+
+        document_language = SEL_BaseAnnotator.get_cas_language(cas)
+        if document_language and document_language != 'x-unspecified':
+            if document_language.split('-')[0] != self.language.split('-')[0]:
+                logger.warning(
+                    "%s was created for the language '%s', but the document is in '%s'. The score is not meaningful.",
+                    self.__class__.__name__, self.language, document_language,
+                )
 
         readability_score = float(self.score(cas.sofa_string))
         feature_name: str = self.name() + '_' + self.language
