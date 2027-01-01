@@ -3,7 +3,7 @@ import re
 import ast
 import sys
 from py_lift.dkpro import T_FEATURE
-from py_lift.utils.core import load_lift_typesystem
+from py_lift.utils.core import load_lift_typesystem, new_lift_cas
 from cassis import load_cas_from_xmi
 from py_lift.syntax import SYNTAX_FEATURES, FE_CasToTree
 from py_lift.tests.saved_input import load_saved
@@ -172,4 +172,11 @@ def test_undescribed_features_are_rejected():
     cas = load_saved("de_two_sentences")
     with pytest.raises(ValueError, match="'New_Feature' is missing in SYNTAX_FEATURES"):
         fe2cas._add_feat_to_cas(cas, "New_Feature", T_FEATURE, 1.0)
+    assert not cas.select(T_FEATURE)
+
+
+def test_document_without_sentences():
+    cas = new_lift_cas()
+    cas.sofa_string = ""
+    assert not FE_CasToTree("_InitialView", cas.typesystem, "de", False).extract(cas)
     assert not cas.select(T_FEATURE)

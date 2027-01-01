@@ -495,6 +495,9 @@ class FE_CasToTree:
             if meta_feat.get("key") == "_author_id":
                 outfile = meta_feat.get("value") + "_modded.xmi"
         view = cas.get_view(self.layer)
+        if not view.select(T_SENT):
+            logger.warning("No sentences found in view '%s', so no syntax features are added.", self.layer)
+            return False
         registry = StuffRegistry()
 
         # TODO: get rid of the magic number below; only used for debugging
