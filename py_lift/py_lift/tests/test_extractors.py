@@ -6,7 +6,7 @@ from py_lift.extractors import FE_EasyWordRatio, FE_AbstractnessStats
 from py_lift.tests.lift_fixtures import *
 from py_lift.dkpro import T_FEATURE
 from py_lift.annotators.lists import SE_EasyWordAnnotator
-from py_lift.annotators.misc import SE_AbstractnessAnnotator
+from py_lift.annotators.vocabulary import SE_AbstractnessAnnotator
 
 @pytest.mark.requires_downloads
 def test_abstractness_extractor(downloads):

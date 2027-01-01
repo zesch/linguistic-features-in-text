@@ -2,7 +2,8 @@ import logging
 from cassis import Cas
 from cassis.typesystem import TypeNotFoundError
 from py_lift.annotators.lists import SE_EasyWordAnnotator
-from py_lift.annotators.misc import SE_AbstractnessAnnotator, SE_SpellErrorAnnotator
+from py_lift.annotators.spelling import SE_SpellErrorAnnotator
+from py_lift.annotators.vocabulary import SE_AbstractnessAnnotator
 from py_lift.annotators.tree import SE_TreeStructureAnnotator
 from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
@@ -10,7 +11,7 @@ from py_lift.dkpro import T_FEATURE, T_POS, T_STRUCTURE, T_TOKEN
 from py_lift.utils.core import get_lift_typesystem, is_digits_or_punct
 from py_lift.utils.duplicates import remove_features, set_feature
 from statistics import fmean, pstdev
-from typing import Callable, Iterable, Any, Optional, List, Dict, Union, Tuple
+from typing import Callable, Iterable, Any, Optional, List, Union
 from abc import ABC, abstractmethod
 
 logger = logging.getLogger(__name__)

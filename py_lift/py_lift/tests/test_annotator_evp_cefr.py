@@ -1,7 +1,7 @@
 import pytest
 from py_lift.utils.core import load_lift_typesystem
 from py_lift.tests.util import construct_cas
-from py_lift.annotators.misc import SE_EvpCefrAnnotator
+from py_lift.annotators.vocabulary import SE_EvpCefrAnnotator
 from py_lift.utils import resources
 
 def test_evp_cefr_annotator():

@@ -1,17 +1,15 @@
 import typing
 import cassis
 import pathlib
-import csv
 import polars as pl
 import inspect
 import re
 import string
 import unicodedata
 import os
-import pathlib
 from functools import lru_cache
 from cassis import Cas
-from py_lift.dkpro import T_FEATURE, T_TOKEN, T_LEMMA, T_POS
+from py_lift.dkpro import T_FEATURE
 from types import ModuleType
 from typing import Dict, Iterable, Type, List, Union, Optional
 from lingua import IsoCode639_1, LanguageDetector, LanguageDetectorBuilder
@@ -156,16 +154,6 @@ def read_list(file_path: pathlib.Path) -> typing.List[str]:
     with file_path.open("r", encoding="utf-8") as f:
         readlist = [line.strip() for line in f]
     return readlist
-
-def read_tsv_to_dict(filename, key_column, value_column):
-    result = {}
-    with open(filename, encoding='utf-8') as f:
-        reader = csv.DictReader(f, delimiter='\t')
-        for row in reader:
-            key = row[key_column]
-            value = row[value_column]
-            result[key] = value
-    return result
 
 
 def lookup_values(path: Union[str, os.PathLike], words: Iterable[str], word_column: str, value_column: str) -> Dict[str, str]:

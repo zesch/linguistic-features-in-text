@@ -1,11 +1,10 @@
-from collections import Counter, defaultdict
-from typing import List, Dict, Set, Tuple, Optional
+from collections import Counter
+from typing import Optional
 
 from cassis import Cas
 from py_lift.annotators.frequency import SE_TokenZipfFrequency
 from py_lift.catalog import describes
-from py_lift.dkpro import T_SENT, T_TOKEN, T_DEP
-from py_lift.extractors import FEL_BaseExtractor, get_default_extractor_strict
+from py_lift.extractors import FEL_BaseExtractor
 from py_lift.utils.duplicates import remove_features
 
 @describes("Vocabulary", needs=[SE_TokenZipfFrequency])

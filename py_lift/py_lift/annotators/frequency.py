@@ -1,7 +1,7 @@
 from cassis import Cas
 from py_lift.catalog import describes
 from py_lift.decorators import supported_languages, requires_types
-from py_lift.utils.core import load_lift_typesystem, is_digits_or_punct
+from py_lift.utils.core import is_digits_or_punct
 from wordfreq import zipf_frequency
 from py_lift.dkpro import T_TOKEN
 from py_lift.annotators.api import SEL_BaseAnnotator

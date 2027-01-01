@@ -28,7 +28,7 @@ def main(wheel: str) -> None:
             SE_AuxiliaryVerbAnnotator, SE_EasyWordAnnotator, SE_FiniteVerbAnnotator, SE_ModalVerbAnnotator, SE_OOV_Annotator,
             SE_NominalizationAnnotator,
         )
-        from py_lift.annotators.misc import SE_EvpCefrAnnotator
+        from py_lift.annotators.vocabulary import SE_EvpCefrAnnotator
         from py_lift.stage.vend import vend_table
         from py_lift.syntax import FE_CasToTree
         from py_lift.utils.core import load_lift_typesystem

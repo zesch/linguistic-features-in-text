@@ -6,7 +6,7 @@ from py_lift.utils.core import load_lift_typesystem, detect_language
 import polars as pl
 from cas_visualizer.visualizer import SpanVisualizer
 from py_lift.annotators.frequency import SE_TokenZipfFrequency
-from py_lift.annotators.misc import SE_SpellErrorAnnotator
+from py_lift.annotators.spelling import SE_SpellErrorAnnotator
 from py_lift.annotators.lists import SE_FiniteVerbAnnotator
 
 

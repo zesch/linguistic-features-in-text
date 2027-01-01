@@ -1,5 +1,5 @@
 import pytest
-from py_lift.annotators.misc import SE_SpellErrorAnnotator
+from py_lift.annotators.spelling import SE_SpellErrorAnnotator
 from py_lift.extractors import FEL_AnnotationCounter, FEL_AnnotationRatio
 from py_lift.readability import FE_TextstatFleschIndex
 from py_lift.tests.lift_fixtures import *
