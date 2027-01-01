@@ -8,7 +8,7 @@ from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
 from py_lift.dkpro import T_FEATURE, T_POS, T_STRUCTURE, T_TOKEN
 from py_lift.utils.core import get_lift_typesystem, is_digits_or_punct
-from py_lift.utils.duplicates import add_if_new
+from py_lift.utils.duplicates import remove_features, set_feature
 from statistics import fmean, pstdev
 from typing import Callable, Iterable, Any, Optional, List, Dict, Union, Tuple
 from abc import ABC, abstractmethod
@@ -46,9 +46,9 @@ class FEL_BaseExtractor(ABC):
         return cas.typesystem.get_type(T_FEATURE)
 
     def _add_feature(self, cas: Cas, name: str, value: Union[int, float, str]):
-        """Add a feature, unless the document already has it with the same value."""
+        """Add a feature. If the document already has one with this name, it is replaced."""
         F = self._feature_type(cas)
-        add_if_new(cas, F(name=name, value=value, begin=0, end=0))
+        set_feature(cas, F(name=name, value=value, begin=0, end=0))
 
 class FEL_BaseCounter(ABC):
     """Marker base class for all counters."""
@@ -231,6 +231,7 @@ class FEL_AnnotationRatio(FEL_BaseExtractor):
                 value = float('nan')
             elif self.zero_division_policy == "skip":
                 logger.info("Skipping ratio %s due to zero divisor", self.feature_name())
+                remove_features(cas, self.feature_name())
                 return False
             else:
                 value = 0.0
@@ -262,6 +263,7 @@ class FEL_Length(FEL_BaseExtractor):
         if not lengths:
             logger.info("No values found for annotation: %s", self.annotation_type)
             # Optional: bei leerer Menge keine Features hinzufügen oder definierte Defaults
+            remove_features(cas, *(f"{self.annotation_type}_length_{name}" for name in ("mean", "min", "max")))
             return False
 
         min_val = min(lengths)
@@ -305,6 +307,7 @@ class FEL_Min_Max_Mean(FEL_BaseExtractor):
         vals = self.collect_values(cas)
         if not vals:
             logger.info("No numeric values found for %s.%s", self.annotation_type, self.feature_path)
+            remove_features(cas, *(f"{self.annotation_type}_{self.feature_path}_{name}" for name in ("mean", "min", "max")))
             return False
 
         min_val = min(vals)
@@ -508,6 +511,7 @@ class FE_MATTR(FEL_BaseExtractor):
                 ratios.append(len(set(found)) / len(found))
         if not ratios:
             logger.info("No words found for %s", self.feature_name())
+            remove_features(cas, f"{self.feature_name()}_mean", f"{self.feature_name()}_stddev")
             return False
 
         self._add_feature(cas, f"{self.feature_name()}_mean", fmean(ratios))

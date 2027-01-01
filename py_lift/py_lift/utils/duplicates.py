@@ -1,5 +1,4 @@
-"""Running an annotator or extractor again must not add the same results a second time."""
-import logging
+"""Running an annotator or extractor again must not add the same results a second time, and must update features."""
 from contextlib import contextmanager
 from functools import wraps
 from typing import Iterator
@@ -8,8 +7,6 @@ from cassis import Cas
 from cassis.typesystem import FeatureStructure
 
 from py_lift.dkpro import T_FEATURE
-
-logger = logging.getLogger(__name__)
 
 _NUMERIC = {f"uima.cas.{name}" for name in ("Byte", "Short", "Integer", "Long", "Float", "Double")}
 
@@ -37,25 +34,17 @@ def _content(value, numeric: bool = False, parents: tuple = ()):
     return value
 
 
-def _warn_if_value_differs(new: FeatureStructure, existing: list) -> None:
-    others = [fs.value for fs in existing if fs.name == new.name]
-    if others:
-        logger.warning(
-            "The document already has the feature '%s' with the value %s. It now also has the value %s.",
-            new.name, ", ".join(map(str, others)), new.value,
-        )
-
-
-def add_if_new(cas: Cas, fs: FeatureStructure) -> bool:
-    """Add an annotation, unless exactly the same one is already in the document."""
-    existing = [other for other in cas.select(fs.type) if other.type.name == fs.type.name]
-    content = _content(fs)
-    if any(_content(other) == content for other in existing):
-        return False
-    if fs.type.name == T_FEATURE:
-        _warn_if_value_differs(fs, existing)
+def set_feature(cas: Cas, fs: FeatureStructure) -> None:
+    """Add a feature, so that it is the only one with this name. An old value is replaced."""
+    remove_features(cas, fs.name)
     cas.add(fs)
-    return True
+
+
+def remove_features(cas: Cas, *names: str) -> None:
+    """Remove features by name, for example because they cannot be calculated any more."""
+    for feature in list(cas.select(T_FEATURE)):
+        if feature.name in names:
+            cas.remove(feature)
 
 
 @contextmanager
@@ -64,7 +53,8 @@ def skip_existing(cas: Cas) -> Iterator[None]:
     Within this block, annotations that were already in the document before are not added again.
 
     Only exactly equal annotations count. Annotations with other values or names are kept, and
-    nothing that was in the document before is removed.
+    nothing that was in the document before is removed. The exception are features: a document has
+    only one value for each name, so a new value replaces the old one.
     """
     # The annotations themselves are kept, so that Python cannot use the id of one for another
     before = {id(fs): fs for view in cas.views for fs in view.get_all_fs()}
@@ -78,12 +68,14 @@ def skip_existing(cas: Cas) -> Iterator[None]:
                     continue
                 # Not 'before', as the block may have removed some of them to replace them
                 existing = [fs for fs in fs_of_type if id(fs) in before]
-                contents = {_content(fs) for fs in existing}
-                for fs in new:
-                    if _content(fs) in contents:
-                        view.remove_fs_from_indexes(fs)
-                    elif fs.type.name == T_FEATURE:
-                        _warn_if_value_differs(fs, existing)
+                if new[0].type.name == T_FEATURE:
+                    names = {fs.name for fs in new}
+                    outdated = [fs for fs in existing if fs.name in names]
+                else:
+                    contents = {_content(fs) for fs in existing}
+                    outdated = [fs for fs in new if _content(fs) in contents]
+                for fs in outdated:
+                    view.remove_fs_from_indexes(fs)
 
 
 def no_duplicates(method):

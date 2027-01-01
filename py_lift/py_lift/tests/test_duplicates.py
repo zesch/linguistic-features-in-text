@@ -11,7 +11,7 @@ from py_lift.annotators.tree import SE_TreeStructureAnnotator
 from py_lift.dkpro import T_FEATURE, T_POS, T_STRUCTURE, T_TOKEN
 from py_lift.extractors import (
     FE_AverageTokenLength, FE_MATTR, FE_TokensPerSentence, FEL_AnnotationCounter, FEL_AnnotationRatio,
-    FEL_FeatureValueCounter,
+    FEL_FeatureValueCounter, FEL_Length, FEL_Min_Max_Mean,
 )
 from py_lift.extractors_specific import FE_FreqBandRatios
 from py_lift.readability import FE_TextstatFleschIndex
@@ -62,7 +62,7 @@ TEXTS = {"finite verbs": "de_two_sentences", "syntax structures": "de_two_senten
 
 @pytest.mark.parametrize("save", [False, True], ids=["in memory", "saved"])
 @pytest.mark.parametrize("name", RUNS)
-def test_second_run_changes_nothing(name, save, caplog):
+def test_second_run_changes_nothing(name, save):
     cas = load_saved(TEXTS.get(name, "de_spelling_errors"))
     before = content(cas)
     RUNS[name](cas)
@@ -70,11 +70,11 @@ def test_second_run_changes_nothing(name, save, caplog):
         cas = reloaded(cas)
     first = content(cas)
     assert first != before
-    caplog.clear()
     RUNS[name](cas)
+    if save:  # Saving turns 8 into 8.0
+        cas = reloaded(cas)
     assert len(content(cas)) == len(first)
     assert content(cas) == first
-    assert "already has the feature" not in caplog.text
 
 
 def test_generic_extractors_add_several_features():
@@ -90,15 +90,53 @@ def test_generic_extractors_add_several_features():
     assert len(names) == len(set(names)) == 5
 
 
-def test_changed_value_is_added_with_a_warning(caplog):
+def features(cas):
+    return [(feature.name, feature.value) for feature in cas.select(T_FEATURE)]
+
+
+def test_new_value_replaces_the_old_one():
+    """For example in an interactive tool, where annotations are added and deleted."""
     cas = load_saved("de_two_sentences")
-    verbs = FEL_AnnotationCounter(T_STRUCTURE)
-    verbs.extract(cas)
-    SE_FiniteVerbAnnotator().process(cas)
-    assert not caplog.text
-    verbs.extract(cas)
-    assert [feature.value for feature in cas.select(T_FEATURE)] == [0, 2]
-    assert "already has the feature" in caplog.text
+    FEL_AnnotationCounter("Token").extract(cas)
+    other = features(cas)
+    counter = FEL_AnnotationCounter(T_STRUCTURE)
+    Structure = cas.typesystem.get_type(T_STRUCTURE)
+    counter.extract(cas)
+    for count in range(1, 4):
+        cas.add(Structure(begin=count, end=count + 1, name="X"))
+        counter.extract(cas)
+        assert features(cas) == other + [(T_STRUCTURE + "_COUNT", count)]
+    cas.remove(cas.select(T_STRUCTURE)[0])
+    counter.extract(cas)
+    assert features(cas) == other + [(T_STRUCTURE + "_COUNT", 2)]
+
+
+def test_new_value_of_syntax_features_replaces_the_old_one():
+    cas = load_saved("de_two_sentences")
+    syntax(cas, "extract")
+    expected = features(cas)
+    for feature in cas.select(T_FEATURE):
+        feature.value = 99
+    syntax(cas, "extract")
+    assert features(cas) == expected
+
+
+@pytest.mark.parametrize("extractor, type_name", [
+    (FEL_Length("Lemma"), "Lemma"),
+    (FEL_Min_Max_Mean("Lemma", "begin"), "Lemma"),
+    (FE_MATTR(), "Token"),
+    (FE_FreqBandRatios(), "Frequency"),
+    (FEL_AnnotationRatio(FEL_AnnotationCounter("Token"), FEL_AnnotationCounter("Lemma"), zero_division_policy="skip"), "Lemma"),
+], ids=lambda value: value if isinstance(value, str) else type(value).__name__)
+def test_old_value_is_removed_if_there_is_no_new_one(extractor, type_name):
+    cas = load_saved("de_two_sentences")
+    SE_TokenZipfFrequency("de").process(cas)
+    extractor.extract(cas)
+    assert features(cas)
+    for annotation in list(cas.select(type_name)):
+        cas.remove(annotation)
+    extractor.extract(cas)
+    assert not features(cas)
 
 
 def test_other_annotations_are_kept():
