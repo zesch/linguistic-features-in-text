@@ -61,10 +61,10 @@ class Spacy_Preprocessor:
         return language
 
     def _clean_string(self, text: str) -> str:
-        ''' Remove control characters and extra whitespace '''
-        cleaned = ''.join(ch for ch in text if unicodedata.category(ch) != "Cc")
-        unstretched = ' '.join(cleaned.split())
-        return unstretched
+        ''' Replace line breaks, tabs and repeated spaces by one space, and remove other control characters '''
+        # Line breaks and tabs are control characters as well, but they separate words
+        text = ''.join(ch for ch in text if ch.isspace() or unicodedata.category(ch) != "Cc")
+        return ' '.join(text.split())
 
     def run(self, text) -> Cas:
         self.cas = Cas(self.ts)
