@@ -6,6 +6,7 @@ import polars as pl
 import inspect
 import re
 import string
+import unicodedata
 import os
 import pathlib
 from functools import lru_cache
@@ -284,12 +285,9 @@ def format_value(value, decimals=4):
     return str(value)
 
 
-# Match only digits and common punctuation
-_PATTERN_DIGITS_AND_PUNCT = re.compile(r'^[\d!-/:-@\[-`{-~]+$')
-
 def is_digits_or_punct(s: str) -> bool:
-    """Check if string contains only digits and punctuation."""
-    return bool(_PATTERN_DIGITS_AND_PUNCT.match(s))
+    """Check if string contains only digits, punctuation and symbols, including Unicode characters such as „ – … €."""
+    return bool(s) and all(c.isdecimal() or unicodedata.category(c)[0] in "PS" for c in s)
 
 punct = string.punctuation.replace("'", "")
 # Escape all special characters for use in a regex character class
