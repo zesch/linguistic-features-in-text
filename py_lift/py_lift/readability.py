@@ -1,6 +1,6 @@
 from cassis import Cas
 from py_lift.catalog import describes
-from py_lift.decorators import supported_languages
+from py_lift.decorators import match_language, supported_languages
 from py_lift.dkpro import T_FEATURE
 from py_lift.utils.core import require_same_typesystem
 from textstat import textstat
@@ -16,10 +16,13 @@ class FEL_ReadabilityScore(FEL_BaseExtractor):
     def __init__(self, language):
         self.language: str = language
         if hasattr(self, 'supported_languages'):
-            if self.supported_languages and self.language not in self.supported_languages:
-                raise ValueError(
-                    f"{self.language} is not a supported language."
-                )
+            if self.supported_languages:
+                matching = match_language(language, self.supported_languages)
+                if matching is None:
+                    raise ValueError(
+                        f"{self.language} is not a supported language."
+                    )
+                self.language = matching  # e.g. 'en' for 'en-US'
 
     @abstractmethod
     def score(self, text: str) -> float:

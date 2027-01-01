@@ -3,7 +3,7 @@ import logging
 from cassis import Cas
 from collections import Counter
 from py_lift.catalog import describes
-from py_lift.decorators import supported_languages
+from py_lift.decorators import match_language, supported_languages
 from py_lift.dkpro import T_TOKEN, T_POS, T_STRUCTURE, T_LEMMA, T_SENT
 from py_lift.annotators.api import SEL_BaseAnnotator, UnsupportedLanguageError
 from pathlib import Path
@@ -76,12 +76,13 @@ class SEL_ListAnnotator(SEL_BaseAnnotator, SEL_ListReader):
             SEL_ListReader.__init__(self, self._get_list_file(self.language))
 
     def _get_list_file(self, language: str) -> Path:
-        if language not in self.LIST_FILES:
+        matching = match_language(language, self.LIST_FILES)
+        if matching is None:
             raise UnsupportedLanguageError(
                 f"{self.__class__.__name__}: no list for language '{language}'. "
                 f"Supported: {sorted(self.LIST_FILES)}"
             )
-        return resource_path(self.LIST_FILES[language])
+        return resource_path(self.LIST_FILES[matching])
 
     def read_list(self, lowercase: bool = False) -> FrozenSet[str]:
         if self.filename is None:
@@ -256,7 +257,7 @@ class SE_NominalizationAnnotator(SEL_ListAnnotator):
 
     def _process(self, cas: Cas) -> bool:
         suffixes = tuple(self.read_list_for(cas))
-        noun_tag = self.NOUN_TAGS[self.language or self.get_cas_language(cas)]
+        noun_tag = self.NOUN_TAGS[match_language(self.language or self.get_cas_language(cas), self.NOUN_TAGS)]
         nouns = {(pos.begin, pos.end) for pos in cas.select(T_POS) if pos.PosValue == noun_tag}
         for lemma in cas.select(T_LEMMA):
             # [1:] because a suffix alone is not a nominalization

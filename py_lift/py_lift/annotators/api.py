@@ -6,7 +6,7 @@ from typing import ClassVar, FrozenSet, Optional, Sequence
 from cassis import Cas
 from abc import ABC, abstractmethod
 from py_lift.utils.core import get_lift_typesystem
-from py_lift.decorators import normalize_language
+from py_lift.decorators import match_language, normalize_language
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +21,7 @@ class SEL_BaseAnnotator(ABC):
 
     Notes:
     - supported_languages: empty frozenset means 'no restriction'.
-    - language is normalized (e.g., 'en_US' -> 'en-US').
+    - language is normalized (e.g., 'en_US' -> 'en-US'). If only 'en' is supported, 'en-US' becomes 'en'.
     - The CAS MUST use the same TypeSystem instance as self.ts.
     """
 
@@ -38,7 +38,10 @@ class SEL_BaseAnnotator(ABC):
         # Language normalization and check
         self.language = normalize_language(language) if language else None
         if self.supported_languages and self.language:
-            if self.language not in self.supported_languages:
+            matching = match_language(self.language, self.supported_languages)
+            if matching:
+                self.language = matching  # e.g. 'de' for 'de-DE'
+            else:
                 msg = (
                     f"{self.__class__.__name__}: language '{self.language}' is not supported. "
                     f"Supported: {sorted(self.supported_languages)}"
@@ -89,7 +92,8 @@ class SEL_BaseAnnotator(ABC):
 
     def validate_language_against_cas(self, cas: Cas) -> None:
         cas_lang = self.get_cas_language(cas)
-        if self.language and cas_lang and self.language != cas_lang:
+        # Regional variants are compatible, e.g. 'de' and 'de-DE'
+        if self.language and cas_lang and self.language.split('-')[0] != cas_lang.split('-')[0]:
             msg = (
                 f"{self.__class__.__name__}: language mismatch: annotator={self.language}, CAS={cas_lang}"
             )

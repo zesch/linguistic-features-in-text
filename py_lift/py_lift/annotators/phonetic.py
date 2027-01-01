@@ -5,7 +5,7 @@ from cassis import Cas
 
 from py_lift.annotators.api import SEL_BaseAnnotator, UnsupportedLanguageError
 from py_lift.catalog import describes
-from py_lift.decorators import requires_types, supported_languages
+from py_lift.decorators import match_language, requires_types, supported_languages
 from py_lift.dkpro import T_PHONETIC, T_TOKEN
 
 _SOUNDEX_DIGITS = {
@@ -67,12 +67,13 @@ class SE_PhoneticAnnotator(SEL_BaseAnnotator):
 
     def _process(self, cas: Cas) -> bool:
         language = self.language or self.get_cas_language(cas)
-        if language not in self.ENCODERS:
+        matching = match_language(language, self.ENCODERS)
+        if matching is None:
             raise UnsupportedLanguageError(
                 f"{self.__class__.__name__}: no phonetic code for language '{language}'. "
                 f"Supported: {sorted(self.ENCODERS)}"
             )
-        name, encode = self.ENCODERS[language]
+        name, encode = self.ENCODERS[matching]
         for token in cas.select(T_TOKEN):
             code = encode(token.get_covered_text())
             if code:

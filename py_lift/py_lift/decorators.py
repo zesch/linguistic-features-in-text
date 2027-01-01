@@ -1,4 +1,4 @@
-from typing import FrozenSet, Optional, Callable, Tuple, TypeVar, cast
+from typing import Collection, FrozenSet, Optional, Callable, Tuple, TypeVar, cast
 
 def normalize_language(lang: Optional[str]) -> Optional[str]:
     if not lang:
@@ -9,6 +9,14 @@ def normalize_language(lang: Optional[str]) -> Optional[str]:
     if len(parts) > 1 and len(parts[1]) == 2:
         parts[1] = parts[1].upper()         # region uppercase
     return '-'.join(parts)
+
+def match_language(lang: Optional[str], available: Collection[str]) -> Optional[str]:
+    """Return the available code that fits the language: the same one, or 'de' for 'de-DE'. None if there is none."""
+    lang = normalize_language(lang)
+    if lang is None or lang in available:
+        return lang
+    general = lang.split('-')[0]
+    return general if general in available else None
 
 def supported_languages(*langs: str, normalize_codes: bool = True):
     """Class decorator to declare supported languages.
