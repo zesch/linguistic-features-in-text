@@ -4,7 +4,9 @@ Labels that say what the annotators and features measure, and for which language
 The pages "What can LiFT measure?" and "What works for my language?" of the documentation are made from them.
 """
 from dataclasses import dataclass
-from typing import FrozenSet, List, Sequence
+from typing import FrozenSet, List, Mapping, Optional, Sequence
+
+from py_lift.utils.core import get_lift_typesystem
 
 # Topic -> what it is about. The documentation shows the topics in this order.
 TOPICS = {
@@ -36,13 +38,21 @@ class FeatureInfo:
         _check_topic(self.topic)
 
 
-def describes(topic: str, *, needs: Sequence[type] = (), requires: str = ""):
+def describes(
+    topic: str,
+    *,
+    needs: Sequence[type] = (),
+    requires: str = "",
+    creates: Optional[Mapping[str, Sequence[str]]] = None,
+):
     """
     Class decorator that says what an annotator or a feature is about.
 
     :param topic: One of ``TOPICS``.
     :param needs: Annotators that have to run first.
     :param requires: Anything else that is needed, such as an optional package.
+    :param creates: For annotators: the types of the annotations that are added, with the attributes that are filled.
+        The name of a ``Structure`` is in the class attribute ``STRUCTURE_NAME``.
     """
     _check_topic(topic)
 
@@ -50,6 +60,7 @@ def describes(topic: str, *, needs: Sequence[type] = (), requires: str = ""):
         cls.topic = topic
         cls.needs = tuple(needs)
         cls.requires = requires
+        cls.creates = {name: tuple(attributes) for name, attributes in (creates or {}).items()}
         return cls
 
     return decorator
@@ -78,3 +89,10 @@ def requirements_of(cls: type) -> List[str]:
     for annotator in getattr(cls, "needs", ()):
         found += requirements_of(annotator)
     return list(dict.fromkeys(text for text in found if text))
+
+
+def name_for_counting(type_name: str) -> str:
+    """Return the short name of a type, or the full one if several types have the same short name, as for ``POS``."""
+    short = type_name.split(".")[-1]
+    same = [t.name for t in get_lift_typesystem().get_types() if t.name.split(".")[-1] == short]
+    return short if same == [type_name] else type_name

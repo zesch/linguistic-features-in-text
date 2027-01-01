@@ -13,6 +13,10 @@ T_TOKEN        = "de.tudarmstadt.ukp.dkpro.core.api.segmentation.type.Token"
 T_STRUCTURE    = 'org.lift.type.Structure'
 T_FEATURE      = 'org.lift.type.FeatureAnnotationNumeric'
 T_TREE         = 'org.lift.type.TreeStructure'
+T_FREQUENCY    = 'org.lift.type.Frequency'
+T_EASY_WORD    = 'org.lift.type.EasyWord'
+T_ABSTRACTNESS = 'org.lift.type.AbstractnessConcreteness'
+T_EVP_CEFR     = 'org.lift.type.EvpCefr'
 
 # Custom / dakoda layers used by the stage-annotation integration.
 # T_POS above is the STTS (fine) POS layer; T_UPOS is the Universal POS layer.
