@@ -12,7 +12,7 @@ from functools import lru_cache
 from cassis import Cas
 from py_lift.dkpro import T_FEATURE, T_TOKEN, T_LEMMA, T_POS
 from types import ModuleType
-from typing import Iterable, Type, List, Union, Optional
+from typing import Dict, Iterable, Type, List, Union, Optional
 from lingua import IsoCode639_1, LanguageDetector, LanguageDetectorBuilder
 from importlib.resources import files
 
@@ -157,15 +157,28 @@ def read_list(file_path: pathlib.Path) -> typing.List[str]:
     return readlist
 
 def read_tsv_to_dict(filename, key_column, value_column):
-    """Read two columns of a tab-separated file. Quotation marks are part of the text and have no special meaning."""
     result = {}
     with open(filename, encoding='utf-8') as f:
-        reader = csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)
+        reader = csv.DictReader(f, delimiter='\t')
         for row in reader:
             key = row[key_column]
             value = row[value_column]
             result[key] = value
     return result
+
+
+def lookup_values(path: Union[str, os.PathLike], words: Iterable[str], word_column: str, value_column: str) -> Dict[str, str]:
+    """
+    Return the values of the given words from a tab-separated file, such as a list of ratings. Unknown words are left out.
+
+    Only the matching lines are kept, so this also works for lists with millions of words.
+    It reads the whole file, so call it once per document and not once per word.
+    For lists without values, use ``SEL_ListReader``, which keeps them in memory.
+    """
+    # Quotation marks are part of the words, and all values stay text
+    table = pl.scan_csv(path, separator='\t', quote_char=None, infer_schema=False)
+    found = table.filter(pl.col(word_column).is_in(list(set(words)))).select(word_column, value_column)
+    return dict(found.collect().rows())
 
 
 def get_all_subclasses(mymodule: ModuleType, MyBase: Type) -> List[Type]:

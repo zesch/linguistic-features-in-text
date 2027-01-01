@@ -1,7 +1,6 @@
 import polars as pl
 import logging
 import re
-from types import MappingProxyType
 from cassis import Cas
 from cassis.typesystem import TypeNotFoundError
 
@@ -14,9 +13,9 @@ from spellchecker import SpellChecker
 from cassis.typesystem import TYPE_NAME_FS_ARRAY
 from py_lift.dkpro import T_TOKEN, T_ANOMALY, T_SUGGESTION, T_LEMMA, T_POS, T_RWSE, T_SENT
 from py_lift.annotators.api import SEL_BaseAnnotator
+from py_lift.utils.core import lookup_values
 from pathlib import Path
 from typing import ClassVar, Mapping, Union, List
-from functools import lru_cache
 
 logger = logging.getLogger(__name__)
 
@@ -53,12 +52,6 @@ class SE_SpellErrorAnnotator(SEL_BaseAnnotator):
 
         return True
 
-@lru_cache(maxsize=None)
-def _load_ratings(path, word_column: str, rating_column: str) -> Mapping[str, str]:
-    # Kept in memory, as the English list has 3 million words
-    return MappingProxyType(read_tsv_to_dict(path, word_column, rating_column))
-
-
 @supported_languages('de', 'en')
 @describes("Vocabulary", requires="the package `lift-resources-lists`")
 class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
@@ -66,7 +59,7 @@ class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
     Adds a rating of how abstract or concrete a word is to each lemma that is in the list.
 
     The ratings go from 0 (abstract) to 10 (concrete).
-    Requires the optional package ``lift-resources-lists``. The English list needs about 600 MB of memory.
+    Requires the optional package ``lift-resources-lists``.
     """
 
     # Language -> file in the folder 'abstractness' of the package, column of the words, column of the ratings
@@ -91,19 +84,22 @@ class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
             raise ValueError("language must be set for SE_AbstractnessAnnotator")
         
         # Access a specific file
-        filename, word_column, rating_column = self.RATING_FILES[self.language]
-        model_path = files('lift_resources_lists').joinpath('abstractness', *filename.split('/'))
-        logger.debug("Abstractness model path: %s", model_path)
-
-        self.data_dict = _load_ratings(model_path, word_column, rating_column)
+        filename, self.word_column, self.rating_column = self.RATING_FILES[self.language]
+        self.rating_file = Path(str(files('lift_resources_lists'))) / 'abstractness' / filename
+        if not self.rating_file.exists():
+            raise FileNotFoundError(f"Abstractness ratings not found: {self.rating_file}")
+        logger.debug("Abstractness ratings: %s", self.rating_file)
 
         self.AC = self.get_type("org.lift.type.AbstractnessConcreteness")
 
     def _process(self, cas: Cas) -> bool:
-        for lemma in cas.select(T_LEMMA):
-            l_str = lemma.value
-            if l_str in self.data_dict:
-                anno = self.AC(begin=lemma.get('begin'), end=lemma.get('end'), value=self.data_dict[l_str])
+        lemmas = [lemma for lemma in cas.select(T_LEMMA) if lemma.value]
+        ratings = lookup_values(
+            self.rating_file, (lemma.value for lemma in lemmas), self.word_column, self.rating_column
+        )
+        for lemma in lemmas:
+            if lemma.value in ratings:
+                anno = self.AC(begin=lemma.get('begin'), end=lemma.get('end'), value=ratings[lemma.value])
                 cas.add(anno)
         return True
 

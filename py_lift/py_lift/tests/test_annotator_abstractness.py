@@ -2,7 +2,7 @@ import sys
 
 
 import pytest
-from py_lift.utils.core import load_lift_typesystem
+from py_lift.utils.core import load_lift_typesystem, lookup_values
 from py_lift.tests.util import construct_cas, assert_annotations
 from cassis import Cas
 from py_lift.annotators.misc import SE_AbstractnessAnnotator
@@ -53,3 +53,21 @@ def test_each_language_uses_its_own_list(tmp_path, monkeypatch):
         SE_AbstractnessAnnotator(language).process(cas)
         assert [a.value for a in cas.select("org.lift.type.AbstractnessConcreteness")] == [rating]
     del sys.modules["lift_resources_lists"]  # other tests must not find the copy
+
+
+def test_lookup_values(tmp_path):
+    path = tmp_path / "ratings.tsv"
+    path.write_text('WORD\tOTHER\tRATING\n"\tx\t2.0\nhouse\tx\t8.10\nHouse\tx\t4\nnull\tx\t1\n12\tx\t5\n', encoding="utf-8")
+    words = ["house", "house", '"', "null", "12", "unknown"]
+    assert lookup_values(path, words, "WORD", "RATING") == {"house": "8.10", '"': "2.0", "null": "1", "12": "5"}
+    assert lookup_values(path, [], "WORD", "RATING") == {}
+
+
+def test_missing_list(tmp_path, monkeypatch):
+    (tmp_path / "lift_resources_lists").mkdir()
+    (tmp_path / "lift_resources_lists" / "__init__.py").touch()
+    monkeypatch.syspath_prepend(tmp_path)
+    monkeypatch.delitem(sys.modules, "lift_resources_lists", raising=False)
+    with pytest.raises(FileNotFoundError, match="Abstractness ratings not found"):
+        SE_AbstractnessAnnotator("en")
+    del sys.modules["lift_resources_lists"]
