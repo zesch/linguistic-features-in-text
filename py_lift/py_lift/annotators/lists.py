@@ -93,13 +93,7 @@ class SEL_ListAnnotator(SEL_BaseAnnotator, SEL_ListReader):
         if self.filename is not None:
             return self.read_list(lowercase)
 
-        language = self.get_cas_language(cas)
-        if not language or language == 'x-unspecified':
-            raise ValueError(
-                f"{self.__class__.__name__}: the document has no language. "
-                "Set 'cas.document_language' or create the annotator with a language."
-            )
-        return SEL_ListReader(self._get_list_file(language)).read_list(lowercase)
+        return SEL_ListReader(self._get_list_file(self.language_for(cas))).read_list(lowercase)
 
 
 class SEL_PosListAnnotator(SEL_ListAnnotator):
@@ -256,7 +250,7 @@ class SE_NominalizationAnnotator(SEL_ListAnnotator):
 
     def _process(self, cas: Cas) -> bool:
         suffixes = tuple(self.read_list_for(cas))
-        noun_tag = self.NOUN_TAGS[self.language or self.get_cas_language(cas)]
+        noun_tag = self.NOUN_TAGS[self.language_for(cas)]
         nouns = {(pos.begin, pos.end) for pos in cas.select(T_POS) if pos.PosValue == noun_tag}
         for lemma in cas.select(T_LEMMA):
             # [1:] because a suffix alone is not a nominalization

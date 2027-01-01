@@ -61,13 +61,11 @@ class SE_TokenZipfFrequency(SEL_BaseAnnotator):
     Words unknown to ``wordfreq`` get the band ``oov``. Digits and punctuation are left out.
     """
 
-    def __init__(self, language):
+    def __init__(self, language=None):
         super().__init__(language)
-        if self.language is None:
-            raise ValueError("language must be set for SE_TokenZipfFrequency")
 
     def _process(self, cas: Cas) -> bool:
-        
+        language = self.language_for(cas)
         F = self.get_type("org.lift.type.Frequency")
 
         for token in cas.select(T_TOKEN):
@@ -75,7 +73,7 @@ class SE_TokenZipfFrequency(SEL_BaseAnnotator):
             if is_digits_or_punct(t_str):
                 continue
 
-            freq = zipf_frequency(t_str, self.language)
+            freq = zipf_frequency(t_str, language)
             if 2 > freq > 0:
                 fb = 'f1'
             elif 3 > freq >= 2:

@@ -18,6 +18,7 @@ Some points to note:
 - `df_features` returns all features of a document as a table.
 - You can run an annotator or extractor again, for example in a notebook. Annotations that are already in the document are not added a second time, and a new value of a feature replaces the old one.
 - If the text itself changes, create a new document with the preprocessor. Annotations refer to positions in the text, which would not fit any more.
+- The language is optional: `SE_SpellErrorAnnotator()` uses the language of each document, so the same annotator works for texts in several languages.
 - `auto_install_models=True` installs a missing spaCy model automatically.
 
 To look at the annotations instead of counting them, select them from the document:
