@@ -18,8 +18,8 @@ The columns "with checked tags" use the tags of the treebank instead of those of
 
 | Annotator | Language | Words to find | Found | Right | Found with checked tags | Right with checked tags |
 |---|---|---|---|---|---|---|
-| Auxiliary verbs | German | 1,026 | 65.1% | 99.4% | 65.1% | 99.4% |
-| Auxiliary verbs | English | 1,351 | 77.1% | 99.0% | 77.1% | 99.0% |
+| Auxiliary verbs | German | 1,026 | 99.9% | 98.2% | 99.9% | 98.2% |
+| Auxiliary verbs | English | 1,351 | 94.1% | 99.0% | 94.2% | 99.0% |
 | Finite verbs | German | 2,830 | 95.1% | 97.5% | – | – |
 | Finite verbs | English | 2,315 | 89.1% | 96.6% | – | – |
 | Finite verbs | French | 662 | 96.2% | 98.5% | – | – |
@@ -32,7 +32,7 @@ The columns "with checked tags" use the tags of the treebank instead of those of
 | Modal verbs | German | 553 | 100.0% | 99.8% | 100.0% | 100.0% |
 
 - **Finite verbs:** spaCy often misses English imperatives and the short forms *'ll*, *ca* (in *can't*) and *wo* (in *won't*). The lists of tags contain no imperatives, and not the Slovenian conditional *bi*. The lists of words only contain forms of auxiliary and modal verbs. Turkish is not supported, because the spaCy model does not say which verbs are finite.
-- **Auxiliary verbs:** compared with all forms of the verbs that can be auxiliaries, in German *sein*, *haben* and *werden*, in English *be*, *have* and *do*. Our lists do not contain *werden*, *do*, the infinitive *sein*, and short forms such as *'s*.
+- **Auxiliary verbs:** compared with all forms of the verbs that can be auxiliaries, in German *sein*, *haben* and *werden*, in English *be*, *have* and *do*. The possessive *sein* is marked by mistake. The English short forms *'s* and *'d* are not in our list, because they are mostly something else, as in *Anna's book* or *I'd like*.
 
 ## Coarse parts of speech
 
