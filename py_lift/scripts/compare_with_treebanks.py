@@ -12,6 +12,7 @@ import logging
 import random
 import urllib.request
 from collections import Counter
+from functools import partial
 from typing import Callable, NamedTuple
 
 from cassis import Cas
@@ -47,17 +48,23 @@ class Word(NamedTuple):
 
 class Comparison(NamedTuple):
     label: str
-    annotator: type
+    annotator: Callable
     expected: dict[str, Callable[[Word], bool]]  # language -> whether a linguist would mark the word
+    uses_tags: bool = True  # otherwise, there is no result with the tags of the treebank
 
 
 def is_verb(word: Word) -> bool:
     return word.upos in ("VERB", "AUX")
 
 
+def is_finite(word: Word) -> bool:
+    return word.features.get("VerbForm") == "Fin"
+
+
 COMPARISONS = [
-    Comparison("Finite verbs", SE_FiniteVerbAnnotator,
-               dict.fromkeys(("de", "en", "sl"), lambda word: word.features.get("VerbForm") == "Fin")),
+    Comparison("Finite verbs", SE_FiniteVerbAnnotator, dict.fromkeys(("de", "en", "fr", "sl"), is_finite), uses_tags=False),
+    Comparison('Finite verbs, `method="list"`', partial(SE_FiniteVerbAnnotator, method="list"),
+               dict.fromkeys(("de", "en", "sl"), is_finite)),
     # All forms of the verbs that can be auxiliaries, as the annotator does not consider the context
     Comparison("Auxiliary verbs", SE_AuxiliaryVerbAnnotator, {
         "de": lambda word: word.tag.startswith("VA"),
@@ -136,7 +143,10 @@ def with_tags_of_treebank(text: str, words, language: str) -> Cas:
 def marked(comparison: Comparison, cas: Cas) -> set[tuple[int, int]]:
     before = {structure.xmiID for structure in cas.select(T_STRUCTURE)}
     comparison.annotator().process(cas)
-    return {(s.begin, s.end) for s in cas.select(T_STRUCTURE) if s.xmiID not in before}
+    found = [s for s in cas.select(T_STRUCTURE) if s.xmiID not in before]
+    for structure in found:  # another method would not add them again
+        cas.remove(structure)
+    return {(s.begin, s.end) for s in found}
 
 
 def share(part: int, whole: int) -> str:
@@ -162,10 +172,11 @@ def compare(language: str, details: bool) -> tuple[list[str], str]:
                             best=coarse_tag(language, word.tag, word.upos) == expected)
                 if place.coarseValue != expected:
                     tag_differences[f"{word.tag} {expected} -> {place.PosValue} {place.coarseValue}"] += 1
-        for label, annotator, expected in comparisons:
-            right = {place for place, word in words.items() if expected[language](word)}
-            found = marked(Comparison(label, annotator, expected), cas)
-            best = marked(Comparison(label, annotator, expected), checked)
+        for comparison in comparisons:
+            label = comparison.label
+            right = {place for place, word in words.items() if comparison.expected[language](word)}
+            found = marked(comparison, cas)
+            best = marked(comparison, checked) if comparison.uses_tags else set()
             counts[label].update(right=len(right), found=len(found), both=len(found & right),
                                  best=len(best), best_both=len(best & right))
             differences[label].update(f"missed {words[place].form.lower()} {words[place].tag}" for place in right - found)
@@ -174,7 +185,7 @@ def compare(language: str, details: bool) -> tuple[list[str], str]:
     lines = []
     for label, count in counts.items():
         lines.append(f"| {label} | {language} | {count['right']:,} | {share(count['both'], count['right'])} "
-                     f"| {share(count['both'], count['found'])} | {share(count['best_both'], count['right'])} "
+                     f"| {share(count['both'], count['found'])} | {share(count['best_both'], count['right'] if count['best'] else 0)} "
                      f"| {share(count['best_both'], count['best'])} |")
         if details:
             print(f"\n{label}, {language}:", *(f"  {n:5} {what}" for what, n in differences[label].most_common(25)), sep="\n")

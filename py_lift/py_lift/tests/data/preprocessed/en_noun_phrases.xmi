@@ -1,42 +1,50 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<xmi:XMI xmlns:xmi="http://www.omg.org/XMI" xmlns:cas="http:///uima/cas.ecore" xmlns:tcas="http:///uima/tcas.ecore" xmlns:type="http:///de/tudarmstadt/ukp/dkpro/core/api/segmentation/type.ecore" xmlns:pos="http:///de/tudarmstadt/ukp/dkpro/core/api/lexmorph/type/pos.ecore" xmlns:dependency="http:///de/tudarmstadt/ukp/dkpro/core/api/syntax/type/dependency.ecore" xmlns:chunk="http:///de/tudarmstadt/ukp/dkpro/core/api/syntax/type/chunk.ecore" xmi:version="2.0">
+<xmi:XMI xmlns:xmi="http://www.omg.org/XMI" xmlns:cas="http:///uima/cas.ecore" xmlns:tcas="http:///uima/tcas.ecore" xmlns:type="http:///de/tudarmstadt/ukp/dkpro/core/api/segmentation/type.ecore" xmlns:pos="http:///de/tudarmstadt/ukp/dkpro/core/api/lexmorph/type/pos.ecore" xmlns:morph="http:///de/tudarmstadt/ukp/dkpro/core/api/lexmorph/type/morph.ecore" xmlns:dependency="http:///de/tudarmstadt/ukp/dkpro/core/api/syntax/type/dependency.ecore" xmlns:chunk="http:///de/tudarmstadt/ukp/dkpro/core/api/syntax/type/chunk.ecore" xmi:version="2.0">
   <cas:NULL xmi:id="0"/>
   <tcas:DocumentAnnotation xmi:id="2" sofa="1" begin="0" end="0" language="en"/>
   <type:Sentence xmi:id="3" sofa="1" begin="0" end="28"/>
   <pos:POS xmi:id="4" sofa="1" begin="0" end="3" PosValue="DT" coarseValue="DET"/>
   <type:Lemma xmi:id="5" sofa="1" begin="0" end="3" value="the"/>
-  <type:Token xmi:id="6" sofa="1" begin="0" end="3" lemma="5" pos="4" id="0"/>
-  <pos:POS xmi:id="7" sofa="1" begin="4" end="7" PosValue="JJ" coarseValue="ADJ"/>
-  <type:Lemma xmi:id="8" sofa="1" begin="4" end="7" value="old"/>
-  <type:Token xmi:id="9" sofa="1" begin="4" end="7" lemma="8" pos="7" id="1"/>
-  <pos:POS xmi:id="10" sofa="1" begin="8" end="11" PosValue="NN" coarseValue="NOUN"/>
-  <type:Lemma xmi:id="11" sofa="1" begin="8" end="11" value="man"/>
-  <type:Token xmi:id="12" sofa="1" begin="8" end="11" lemma="11" pos="10" id="2"/>
-  <pos:POS xmi:id="13" sofa="1" begin="12" end="16" PosValue="VBZ" coarseValue="VERB"/>
-  <type:Lemma xmi:id="14" sofa="1" begin="12" end="16" value="buy"/>
-  <type:Token xmi:id="15" sofa="1" begin="12" end="16" lemma="14" pos="13" id="3"/>
-  <pos:POS xmi:id="16" sofa="1" begin="17" end="18" PosValue="DT" coarseValue="DET"/>
-  <type:Lemma xmi:id="17" sofa="1" begin="17" end="18" value="a"/>
-  <type:Token xmi:id="18" sofa="1" begin="17" end="18" lemma="17" pos="16" id="4"/>
-  <pos:POS xmi:id="19" sofa="1" begin="19" end="22" PosValue="JJ" coarseValue="ADJ"/>
-  <type:Lemma xmi:id="20" sofa="1" begin="19" end="22" value="new"/>
-  <type:Token xmi:id="21" sofa="1" begin="19" end="22" lemma="20" pos="19" id="5"/>
-  <pos:POS xmi:id="22" sofa="1" begin="23" end="27" PosValue="NN" coarseValue="NOUN"/>
-  <type:Lemma xmi:id="23" sofa="1" begin="23" end="27" value="book"/>
-  <type:Token xmi:id="24" sofa="1" begin="23" end="27" lemma="23" pos="22" id="6"/>
-  <pos:POS xmi:id="25" sofa="1" begin="27" end="28" PosValue="." coarseValue="PUNCT"/>
-  <type:Lemma xmi:id="26" sofa="1" begin="27" end="28" value="."/>
-  <type:Token xmi:id="27" sofa="1" begin="27" end="28" lemma="26" pos="25" id="7"/>
-  <dependency:Dependency xmi:id="28" sofa="1" begin="0" end="3" Governor="12" Dependent="6" DependencyType="det" flavor="basic"/>
-  <dependency:Dependency xmi:id="29" sofa="1" begin="4" end="7" Governor="12" Dependent="9" DependencyType="amod" flavor="basic"/>
-  <dependency:Dependency xmi:id="30" sofa="1" begin="8" end="11" Governor="15" Dependent="12" DependencyType="nsubj" flavor="basic"/>
-  <dependency:Dependency xmi:id="31" sofa="1" begin="12" end="16" Governor="15" Dependent="15" DependencyType="ROOT" flavor="basic"/>
-  <dependency:Dependency xmi:id="32" sofa="1" begin="17" end="18" Governor="24" Dependent="18" DependencyType="det" flavor="basic"/>
-  <dependency:Dependency xmi:id="33" sofa="1" begin="19" end="22" Governor="24" Dependent="21" DependencyType="amod" flavor="basic"/>
-  <dependency:Dependency xmi:id="34" sofa="1" begin="23" end="27" Governor="15" Dependent="24" DependencyType="dobj" flavor="basic"/>
-  <dependency:Dependency xmi:id="35" sofa="1" begin="27" end="28" Governor="15" Dependent="27" DependencyType="punct" flavor="basic"/>
-  <chunk:NC xmi:id="36" sofa="1" begin="0" end="11" chunkValue="NP"/>
-  <chunk:NC xmi:id="37" sofa="1" begin="17" end="27" chunkValue="NP"/>
+  <morph:MorphologicalFeatures xmi:id="6" sofa="1" begin="0" end="3" definiteness="Def" value="Definite=Def|PronType=Art" pronType="Art"/>
+  <type:Token xmi:id="7" sofa="1" begin="0" end="3" lemma="5" pos="4" morph="6" id="0"/>
+  <pos:POS xmi:id="8" sofa="1" begin="4" end="7" PosValue="JJ" coarseValue="ADJ"/>
+  <type:Lemma xmi:id="9" sofa="1" begin="4" end="7" value="old"/>
+  <morph:MorphologicalFeatures xmi:id="10" sofa="1" begin="4" end="7" degree="Pos" value="Degree=Pos"/>
+  <type:Token xmi:id="11" sofa="1" begin="4" end="7" lemma="9" pos="8" morph="10" id="1"/>
+  <pos:POS xmi:id="12" sofa="1" begin="8" end="11" PosValue="NN" coarseValue="NOUN"/>
+  <type:Lemma xmi:id="13" sofa="1" begin="8" end="11" value="man"/>
+  <morph:MorphologicalFeatures xmi:id="14" sofa="1" begin="8" end="11" number="Sing" value="Number=Sing"/>
+  <type:Token xmi:id="15" sofa="1" begin="8" end="11" lemma="13" pos="12" morph="14" id="2"/>
+  <pos:POS xmi:id="16" sofa="1" begin="12" end="16" PosValue="VBZ" coarseValue="VERB"/>
+  <type:Lemma xmi:id="17" sofa="1" begin="12" end="16" value="buy"/>
+  <morph:MorphologicalFeatures xmi:id="18" sofa="1" begin="12" end="16" number="Sing" verbForm="Fin" tense="Pres" value="Number=Sing|Person=3|Tense=Pres|VerbForm=Fin" person="3"/>
+  <type:Token xmi:id="19" sofa="1" begin="12" end="16" lemma="17" pos="16" morph="18" id="3"/>
+  <pos:POS xmi:id="20" sofa="1" begin="17" end="18" PosValue="DT" coarseValue="DET"/>
+  <type:Lemma xmi:id="21" sofa="1" begin="17" end="18" value="a"/>
+  <morph:MorphologicalFeatures xmi:id="22" sofa="1" begin="17" end="18" definiteness="Ind" value="Definite=Ind|PronType=Art" pronType="Art"/>
+  <type:Token xmi:id="23" sofa="1" begin="17" end="18" lemma="21" pos="20" morph="22" id="4"/>
+  <pos:POS xmi:id="24" sofa="1" begin="19" end="22" PosValue="JJ" coarseValue="ADJ"/>
+  <type:Lemma xmi:id="25" sofa="1" begin="19" end="22" value="new"/>
+  <morph:MorphologicalFeatures xmi:id="26" sofa="1" begin="19" end="22" degree="Pos" value="Degree=Pos"/>
+  <type:Token xmi:id="27" sofa="1" begin="19" end="22" lemma="25" pos="24" morph="26" id="5"/>
+  <pos:POS xmi:id="28" sofa="1" begin="23" end="27" PosValue="NN" coarseValue="NOUN"/>
+  <type:Lemma xmi:id="29" sofa="1" begin="23" end="27" value="book"/>
+  <morph:MorphologicalFeatures xmi:id="30" sofa="1" begin="23" end="27" number="Sing" value="Number=Sing"/>
+  <type:Token xmi:id="31" sofa="1" begin="23" end="27" lemma="29" pos="28" morph="30" id="6"/>
+  <pos:POS xmi:id="32" sofa="1" begin="27" end="28" PosValue="." coarseValue="PUNCT"/>
+  <type:Lemma xmi:id="33" sofa="1" begin="27" end="28" value="."/>
+  <morph:MorphologicalFeatures xmi:id="34" sofa="1" begin="27" end="28" value="PunctType=Peri"/>
+  <type:Token xmi:id="35" sofa="1" begin="27" end="28" lemma="33" pos="32" morph="34" id="7"/>
+  <dependency:Dependency xmi:id="36" sofa="1" begin="0" end="3" Governor="15" Dependent="7" DependencyType="det" flavor="basic"/>
+  <dependency:Dependency xmi:id="37" sofa="1" begin="4" end="7" Governor="15" Dependent="11" DependencyType="amod" flavor="basic"/>
+  <dependency:Dependency xmi:id="38" sofa="1" begin="8" end="11" Governor="19" Dependent="15" DependencyType="nsubj" flavor="basic"/>
+  <dependency:Dependency xmi:id="39" sofa="1" begin="12" end="16" Governor="19" Dependent="19" DependencyType="ROOT" flavor="basic"/>
+  <dependency:Dependency xmi:id="40" sofa="1" begin="17" end="18" Governor="31" Dependent="23" DependencyType="det" flavor="basic"/>
+  <dependency:Dependency xmi:id="41" sofa="1" begin="19" end="22" Governor="31" Dependent="27" DependencyType="amod" flavor="basic"/>
+  <dependency:Dependency xmi:id="42" sofa="1" begin="23" end="27" Governor="19" Dependent="31" DependencyType="dobj" flavor="basic"/>
+  <dependency:Dependency xmi:id="43" sofa="1" begin="27" end="28" Governor="19" Dependent="35" DependencyType="punct" flavor="basic"/>
+  <chunk:NC xmi:id="44" sofa="1" begin="0" end="11" chunkValue="NP"/>
+  <chunk:NC xmi:id="45" sofa="1" begin="17" end="27" chunkValue="NP"/>
   <cas:Sofa xmi:id="1" sofaNum="1" sofaID="_InitialView" sofaString="The old man buys a new book."/>
-  <cas:View sofa="1" members="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37"/>
+  <cas:View sofa="1" members="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45"/>
 </xmi:XMI>

@@ -3,11 +3,11 @@ import logging
 from cassis import Cas
 from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
-from py_lift.dkpro import T_EASY_WORD, T_TOKEN, T_POS, T_STRUCTURE, T_LEMMA, T_SENT
+from py_lift.dkpro import T_EASY_WORD, T_TOKEN, T_POS, T_STRUCTURE, T_LEMMA, T_MORPH_FEATURES, T_SENT
 from py_lift.annotators.api import SEL_BaseAnnotator, UnsupportedLanguageError
 from pathlib import Path
 from functools import lru_cache
-from typing import ClassVar, FrozenSet, Mapping, TextIO, Union
+from typing import ClassVar, FrozenSet, Literal, Mapping, TextIO, Union
 import gzip
 import zipfile
 import io
@@ -119,13 +119,18 @@ class SEL_PosListAnnotator(SEL_ListAnnotator):
         return True
 
 
-@supported_languages('de', 'en', 'sl')
+@supported_languages('de', 'en', 'fr', 'sl')
 @describes("Word classes", label="Finite verbs", creates={T_STRUCTURE: ["name"]})
 class SE_FiniteVerbAnnotator(SEL_PosListAnnotator):
     """
-    Marks finite verbs as ``FiniteVerb``, based on their POS tag.
+    Marks finite verbs as ``FiniteVerb``, including modal and auxiliary verbs.
 
-    This includes modal and auxiliary verbs, but not imperatives.
+    By default, these are the verbs that are finite according to the morphological features of the preprocessing.
+    This includes imperatives, if the spaCy model recognizes them.
+
+    :param language: Language of the texts. Without it, the language of each document is used.
+    :param method: ``"morphology"``, or ``"list"`` for a simpler method: all words whose POS tag is in a list.
+        There are lists for German, English and Slovenian. They do not include imperatives.
     """
 
     STRUCTURE_NAME = "FiniteVerb"
@@ -134,6 +139,31 @@ class SE_FiniteVerbAnnotator(SEL_PosListAnnotator):
         'de': 'finite_verb_postags/finite_verb_postags_de_stts.txt',
         'sl': 'finite_verb_postags/sl_MULText-East_finite_verb_postags.txt',
     }
+
+    def __init__(self, language=None, method: Literal["morphology", "list"] = "morphology"):
+        if method not in ("morphology", "list"):
+            raise ValueError(f"Unknown method '{method}'. Methods: 'morphology', 'list'")
+        self.method = method
+        super().__init__()
+        SEL_BaseAnnotator.__init__(self, language)
+        if self.language and (method == "list" or self.language in self.LIST_FILES):  # French has no list
+            self.filename = self._get_list_file(self.language)
+
+    def _process(self, cas: Cas) -> bool:
+        if self.method == "list":
+            return super()._process(cas)
+
+        self.language_for(cas)  # raises an error if the language is not supported
+        words = cas.select(T_MORPH_FEATURES)
+        if not words and cas.select(T_TOKEN):
+            raise ValueError(
+                f"{self.__class__.__name__}: the document has no morphological features. Create it with "
+                f"Spacy_Preprocessor and a model that provides them, or use method='list'."
+            )
+        for word in words:
+            if word.verbForm == "Fin":
+                cas.add(self.S(begin=word.begin, end=word.end, name=self.STRUCTURE_NAME))
+        return True
 
 
 @supported_languages('de')

@@ -5,7 +5,7 @@ from spacy.tokens import Doc
 from py_lift.utils.core import load_lift_typesystem
 from cassis import Cas, load_cas_from_xmi
 from py_lift.preprocessing import BLANK_LINES, Spacy_Preprocessor
-from py_lift.dkpro import T_TOKEN, T_POS, T_DEP, T_SENT, T_NOUN_CHUNK, T_FEATURE
+from py_lift.dkpro import T_TOKEN, T_POS, T_DEP, T_SENT, T_MORPH_FEATURES, T_NOUN_CHUNK, T_FEATURE
 from py_lift.extractors import FE_NounPhrasesPerSentence, FEL_AnnotationCounter, FEL_Length
 from py_lift.utils.conllu import cas_to_str
 from py_lift.tests.saved_input import FOLDER, TEXTS, load_saved, preprocess
@@ -285,6 +285,32 @@ def test_saved_input_matches_texts():
     for name, (language, text) in TEXTS.items():
         cas = load_saved(name)
         assert (cas.document_language, cas.sofa_string) == (language, text)
+
+@pytest.mark.parametrize("name", TEXTS)
+def test_every_token_has_morphological_features(name):
+    cas = load_saved(name)
+    tokens = cas.select(T_TOKEN)
+    assert [token.morph for token in tokens] == cas.select(T_MORPH_FEATURES)
+    assert tokens[-1].morph.verbForm is None
+    assert any(token.morph.number == "Sing" and "Number=Sing" in token.morph.value for token in tokens)
+
+
+@pytest.mark.parametrize("has_morphology", [True, False])
+def test_morphological_features_of_a_model(has_morphology):
+    nlp = spacy.blank("sl")  # needs no dependencies, because it has no noun phrases
+    if has_morphology:
+        ruler = nlp.add_pipe("attribute_ruler")
+        ruler.add([[{"LOWER": "gre"}]], {"MORPH": "Foreign=Yes|Polarity=Neg|VerbForm=Fin"})
+    nlp.add_pipe("sentencizer")
+    preprocessor = Spacy_Preprocessor()
+    preprocessor.language, preprocessor._models["sl"] = "sl", nlp
+    words = preprocessor.run("Ona gre").select(T_MORPH_FEATURES)
+    if has_morphology:
+        assert [(w.get_covered_text(), w.value, w.verbForm, w.negative) for w in words] == [
+            ("Ona", None, None, None), ("gre", "Foreign=Yes|Polarity=Neg|VerbForm=Fin", "Fin", "Neg"),
+        ]
+    else:
+        assert not words
 
 @pytest.mark.requires_models
 def test_no_noun_phrases_for_slovenian():

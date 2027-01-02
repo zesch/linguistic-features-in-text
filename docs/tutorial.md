@@ -38,6 +38,7 @@ Most ratios, such as "connectives per sentence", have no class of their own. You
 | --- | --- |
 | a type of its own, such as `SpellingAnomaly` | `FEL_AnnotationCounter("SpellingAnomaly")` |
 | a `Structure` with a name, such as `FiniteVerb` | `FEL_FeatureValueCounter("Structure", "name", "FiniteVerb")` |
+| nothing, for the grammar of single words: the preprocessing already adds `MorphologicalFeatures` | `FEL_FeatureValueCounter("MorphologicalFeatures", "tense", "Past")` |
 | a type with a number, such as `Frequency` with `value` | `FEL_Min_Max_Mean("Frequency", "value")` for the minimum, maximum and mean |
 
 This continues the example from above, with `cas` as the document. It calculates finite verbs per sentence and spelling errors per token:

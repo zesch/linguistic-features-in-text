@@ -5,7 +5,7 @@ from typing import Iterator
 
 from cassis import Cas
 from spacy.tokens import Doc, Span
-from py_lift.dkpro import T_TOKEN, T_SENT, T_POS, T_DEP, T_LEMMA, T_NOUN_CHUNK
+from py_lift.dkpro import T_TOKEN, T_SENT, T_POS, T_DEP, T_LEMMA, T_MORPH_FEATURES, T_NOUN_CHUNK
 from py_lift.model_setup import DEFAULT_SPACY_MODELS, ensure_spacy_model
 from py_lift.utils.core import detect_language, get_lift_typesystem
 from py_lift.utils.pos_tags import coarse_tag
@@ -15,9 +15,31 @@ logger = logging.getLogger(__name__)
 # A line break, and at least one more with nothing but spaces in between
 BLANK_LINES = re.compile(r"(?:\r\n|\n|\r(?!\n))(?:[^\S\r\n]*(?:\r\n|\n|\r(?!\n)))+")
 
+# Morphological feature of Universal Dependencies -> attribute of MorphologicalFeatures.
+# Others, such as Foreign, are only in the attribute 'value', which has all features of the token.
+MORPHOLOGY = {
+    "Animacy": "animacy",
+    "Aspect": "aspect",
+    "Case": "case",
+    "Definite": "definiteness",
+    "Degree": "degree",
+    "Gender": "gender",
+    "Mood": "mood",
+    "Number": "number",
+    "NumType": "numType",
+    "Person": "person",
+    "Polarity": "negative",
+    "Poss": "possessive",
+    "PronType": "pronType",
+    "Reflex": "reflex",
+    "Tense": "tense",
+    "VerbForm": "verbForm",
+    "Voice": "voice",
+}
+
 class Spacy_Preprocessor:
     """
-    Creates a CAS with tokens, sentences, lemmas, parts of speech and dependencies.
+    Creates a CAS with tokens, sentences, lemmas, parts of speech, morphological features and dependencies.
 
     The document contains the text with its line breaks and spaces, and all positions refer to it.
     A blank line always ends a sentence, for example after a heading. A single line break does not.
@@ -142,6 +164,10 @@ class Spacy_Preprocessor:
         P = self.ts.get_type(T_POS)
         D = self.ts.get_type(T_DEP)
         L = self.ts.get_type(T_LEMMA)
+        M = self.ts.get_type(T_MORPH_FEATURES)
+        # Every token gets morphological features, even if they are empty, as for most prepositions. Without any,
+        # annotators know that the model does not provide them.
+        has_morphology = doc.has_annotation("MORPH")
 
         for sent in doc.sents:
             cas_sentence = S(**place(sent.start_char, sent.end_char))
@@ -162,11 +188,20 @@ class Spacy_Preprocessor:
             cas_lemma = L(**token_place, value=token.lemma_)
             self.cas.add(cas_lemma)
 
+            cas_morph = None
+            if has_morphology:
+                features = {
+                    MORPHOLOGY[name]: value for name, value in token.morph.to_dict().items() if name in MORPHOLOGY
+                }
+                cas_morph = M(**token_place, value=str(token.morph) or None, **features)
+                self.cas.add(cas_morph)
+
             cas_token = T(
                 **token_place,
                 id=token.i,
                 pos=cas_pos,
-                lemma=cas_lemma
+                lemma=cas_lemma,
+                morph=cas_morph,
                 )
             self.cas.add(cas_token)
             token_annos.append(cas_token)
