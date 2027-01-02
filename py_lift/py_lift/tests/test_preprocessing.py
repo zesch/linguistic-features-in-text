@@ -2,7 +2,7 @@
 import pytest
 from py_lift.utils.core import load_lift_typesystem
 from cassis import Cas, load_cas_from_xmi
-from py_lift.preprocessing import Spacy_Preprocessor
+from py_lift.preprocessing import BLANK_LINES, Spacy_Preprocessor
 from py_lift.dkpro import T_TOKEN, T_POS, T_DEP, T_SENT, T_NOUN_CHUNK, T_FEATURE
 from py_lift.extractors import FE_NounPhrasesPerSentence, FEL_AnnotationCounter, FEL_Length
 from py_lift.utils.conllu import cas_to_str
@@ -60,10 +60,11 @@ def test_positions_refer_to_the_original_text():
 
 
 @pytest.mark.requires_models
-def test_line_breaks_do_not_change_the_analysis():
+def test_single_line_breaks_do_not_change_the_analysis():
     preprocessor = Spacy_Preprocessor("de")
     results = []
-    for text in (TEXT_WITH_LINES, " ".join(TEXT_WITH_LINES.split())):
+    text_with_lines = TEXT_WITH_LINES.replace("\n\n", "\n")
+    for text in (text_with_lines, " ".join(text_with_lines.split())):
         cas = preprocessor.run(text)
         for extractor in (FEL_Length(T_SENT), FEL_Length(T_NOUN_CHUNK), FEL_AnnotationCounter(T_NOUN_CHUNK, unique=True)):
             extractor.extract(cas)
@@ -74,6 +75,33 @@ def test_line_breaks_do_not_change_the_analysis():
             [cas_to_str(cas, sentence).splitlines()[1] for sentence in cas.select(T_SENT)],
         ))
     assert results[0] == results[1]
+
+
+@pytest.mark.parametrize("between, expected", [
+    ("\n\n", True), ("\r\n\r\n", True), ("\n \t\n", True), ("\n\n\n", True), ("\r\r", True),
+    ("\n", False), ("\r\n", False), (" \n\t", False), ("  ", False),
+])
+def test_blank_line(between, expected):
+    assert bool(BLANK_LINES.search(between)) == expected
+
+
+@pytest.mark.requires_models
+@pytest.mark.parametrize("language, sentences", [
+    ("de", ["Mein schönster Ferientag", "Gestern war ich am Meer.", "Das Wasser war sehr warm."]),
+    ("en", ["My best holiday", "Yesterday I was at the sea.", "The water was very warm."]),
+    ("fr", ["Mes plus belles vacances", "Hier, j'étais à la mer.", "L'eau était très chaude."]),
+    ("sl", ["Moj najlepši dan", "Včeraj sem bil na morju.", "Voda je bila zelo topla."]),
+    ("tr", ["En güzel tatilim", "Dün denize gittim.", "Su çok sıcaktı."]),
+])
+def test_blank_line_ends_a_sentence(language, sentences):
+    heading, first, second = sentences
+    first_lines = first.replace(" ", "\n", 1)
+    cas = Spacy_Preprocessor(language).run(f"{heading}\n\n{first_lines} {second}")
+    assert [s.get_covered_text() for s in cas.select(T_SENT)] == [heading, first_lines, second]
+    # No word depends on a word of another sentence
+    for sentence in cas.select(T_SENT):
+        for dep in cas.select_covered(T_DEP, sentence):
+            assert sentence.begin <= dep.Governor.begin < sentence.end
 
 
 @pytest.mark.requires_models
