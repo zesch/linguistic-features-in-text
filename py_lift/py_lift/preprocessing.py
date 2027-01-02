@@ -2,17 +2,22 @@ import logging
 import re
 import unicodedata
 from cassis import Cas
+from spacy.tokens import Doc
 from py_lift.dkpro import T_TOKEN, T_SENT, T_POS, T_DEP, T_LEMMA, T_NOUN_CHUNK
 from py_lift.model_setup import DEFAULT_SPACY_MODELS, ensure_spacy_model
 from py_lift.utils.core import detect_language, get_lift_typesystem
 
 logger = logging.getLogger(__name__)
 
+# A line break, and at least one more with nothing but spaces in between
+BLANK_LINES = re.compile(r"(?:\r\n|\n|\r(?!\n))(?:[^\S\r\n]*(?:\r\n|\n|\r(?!\n)))+")
+
 class Spacy_Preprocessor:
     """
     Creates a CAS with tokens, sentences, lemmas, parts of speech and dependencies.
 
     The document contains the text with its line breaks and spaces, and all positions refer to it.
+    A blank line always ends a sentence, for example after a heading. A single line break does not.
 
     :param language: Language of the texts, e.g. 'de'. Without it, the language of each text is detected.
     :param model_name: spaCy model to use instead of the default one. Needs a language.
@@ -86,6 +91,19 @@ class Spacy_Preprocessor:
             positions.extend(range(word.start(), word.end()))
         return " ".join(words), positions
 
+    def _analyse(self, text: str, language: str) -> Doc:
+        """
+        Return the single-spaced text with the annotations of spaCy.
+
+        Each paragraph is analysed on its own. A heading has no full stop, so spaCy would otherwise take it
+        as part of the next sentence.
+        """
+        nlp = self._get_model(language)
+        paragraphs = [" ".join(paragraph.split()) for paragraph in BLANK_LINES.split(text) if paragraph.strip()]
+        if len(paragraphs) < 2:
+            return nlp("".join(paragraphs))
+        return Doc.from_docs(list(nlp.pipe(paragraphs)), ensure_whitespace=True)
+
     def run(self, text) -> Cas:
         self.cas = Cas(self.ts)
 
@@ -94,7 +112,7 @@ class Spacy_Preprocessor:
         cleaned, positions = self._single_spaced(self.cas.sofa_string)
         language = self.language or self._detect_language(cleaned)
         self.cas.document_language = language
-        doc = self._get_model(language)(cleaned)
+        doc = self._analyse(self.cas.sofa_string, language)
 
         def place(begin: int, end: int) -> dict[str, int]:
             """Convert a place in the cleaned text to the place in the document."""

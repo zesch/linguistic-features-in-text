@@ -57,6 +57,7 @@ Every structure has a start and an end in the text, counted in characters. This 
 
 - The original text is never changed by annotators. Structures are stored next to it, so they can overlap.
 - Positions refer to the text of the document (`cas.sofa_string`). `Spacy_Preprocessor` keeps line breaks, tabs and repeated spaces there, so the positions are also those in your file. Only other control characters are removed, because XMI files cannot contain them.
+- `Spacy_Preprocessor` ends a sentence at every blank line, for example after a heading. A single line break does not end a sentence, because many texts have a line break after a fixed number of characters.
 - In Python, positions count Unicode code points. A character that you see as one, such as some emojis, can consist of several.
 - Features belong to the whole document and have no position.
 
