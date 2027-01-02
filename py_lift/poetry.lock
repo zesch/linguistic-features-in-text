@@ -338,14 +338,14 @@ numpy = ">=1.21.2,<3.0.0"
 
 [[package]]
 name = "cas-visualizer"
-version = "0.3.2"
+version = "0.3.3"
 description = "Visualize CAS (Common Annotation System) annotations in multiple formats: labeled spans, relations, dependency and constituency trees, tables, heatmaps, and DOCX with colored annotations."
 optional = false
 python-versions = ">=3.11"
 groups = ["main", "dev", "examples"]
 files = [
-    {file = "cas_visualizer-0.3.2-py3-none-any.whl", hash = "sha256:a247c6163aa6b591d1a8812761b5ec0fb3a584bde4ce4b1768e158f3db42e81a"},
-    {file = "cas_visualizer-0.3.2.tar.gz", hash = "sha256:63ea418ff9afe9a77a8de87c8a45fe5f379d8b9e11167408d34f0f425c225559"},
+    {file = "cas_visualizer-0.3.3-py3-none-any.whl", hash = "sha256:4f88e1c6ff2f24f7eb09876657c5042677b6bee04c359fc926364413c48ac020"},
+    {file = "cas_visualizer-0.3.3.tar.gz", hash = "sha256:30faea7362895f4b96ae6aa09a48644d8f40bf690d98059eb89aa58ff27a3c56"},
 ]
 markers = {main = "extra == \"workbench\""}
 
@@ -6593,4 +6593,4 @@ workbench = ["cas-visualizer"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11.5,<3.14"
-content-hash = "e98b7a6619ea9c99493e8c24d0b4331af950fdb09244e74200858a55e12d313d"
+content-hash = "142c23577fc75d4d89155b10cc3010468f9b44e16228b9672126b2294fe074e2"

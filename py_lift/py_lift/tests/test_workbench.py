@@ -175,21 +175,11 @@ def test_overlapping_annotations_are_only_underlined():
     assert list(display.views(cas, cas.select(T_STRUCTURE))) == ["underline"]
 
 
-def test_long_texts_are_shown_completely(monkeypatch):
-    def text_of(html):
-        return re.sub(r"<[^>]*>", "", html)
-
+@pytest.mark.parametrize("style", ["highlight", "underline"])
+def test_text_is_shown_completely(style):
     cas = load_saved("de_two_sentences")
-    annotations = list(cas.select(T_TOKEN))
-    whole = display.spans_as_html(cas, annotations)
-    monkeypatch.setattr(display, "PART_LENGTH", 1)
-    parts = display.spans_as_html(cas, annotations)
-    assert (whole.count("<div"), parts.count("<div")) == (1, 2)
-    assert text_of(whole) == text_of(parts) == cas.sofa_string
-
-    # An annotation across both sentences must not be split
-    cas.add(cas.typesystem.get_type(T_STRUCTURE)(begin=0, end=len(cas.sofa_string), name="Both"))
-    assert display.spans_as_html(cas, cas.select(T_STRUCTURE)).count("<div") == 1
+    html = display.spans_as_html(cas, cas.select(T_TOKEN), style=style)
+    assert re.sub(r"<[^>]*>", "", html) == cas.sofa_string
 
 
 def test_short_names():

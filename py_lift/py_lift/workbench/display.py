@@ -23,9 +23,6 @@ WHOLE_SENTENCES = (T_SENT, T_TREE)
 # Their labels are whole words, which are hard to tell from the text if they are in the same line
 UNDERLINED = (T_LEMMA,)
 
-# In characters
-PART_LENGTH = 500
-
 COLOR = "#9fdcb9"
 WARNING = "#f7a8a1"
 # From rare to frequent, or from abstract to concrete
@@ -89,24 +86,11 @@ def views(cas: Cas, annotations: Iterable[FeatureStructure], attribute: Optional
 def spans_as_html(
     cas: Cas, annotations: Iterable[FeatureStructure], attribute: Optional[str] = None, style: str = "highlight"
 ) -> str:
-    """
-    Return the text with the annotations colored or underlined, and the values of an attribute as labels.
-
-    Every few sentences are a <div> of their own, because the time for one grows with the square of its length.
-    The page shows them as running text.
-    """
-    text = cas.sofa_string or ""
+    """Return the text with the annotations colored or underlined, and the values of an attribute as labels."""
     annotations = list(annotations)
     spans = sorted((Span(a.begin, a.end, *_label_and_color(a, attribute)) for a in annotations), key=lambda s: (s.begin, s.end))
-    parts, position = [_legend(annotations)] if annotations and _is_pos(annotations[0]) else [], 0
-    for end in [*_places_to_split(cas, spans), len(text)]:
-        part = []
-        while spans and spans[0].begin < end:
-            span = spans.pop(0)
-            part.append(Span(span.begin - position, span.end - position, span.label, span.color))
-        parts.append(SpanView(text[position:end], tuple(part)).to_html(style=style))
-        position = end
-    return "".join(parts)
+    legend = _legend(annotations) if annotations and _is_pos(annotations[0]) else ""
+    return legend + SpanView(cas.sofa_string or "", tuple(spans)).to_html(style=style)
 
 
 def _as_list(text: str, annotations: List[FeatureStructure], attribute: Optional[str]) -> str:
@@ -116,14 +100,3 @@ def _as_list(text: str, annotations: List[FeatureStructure], attribute: Optional
         value = f"<b>{escape(attribute)} {escape(str(a.get(attribute)))}</b> " if attribute else ""
         items.append(f"<li>{value}{escape(text[a.begin:a.end])}</li>")
     return f'<ol class="sentences">{"".join(items)}</ol>'
-
-
-def _places_to_split(cas: Cas, spans: List[Span]) -> List[int]:
-    """Beginnings of sentences that are far enough apart and not within an annotation."""
-    places, last = [], 0
-    for sentence in cas.select(T_SENT):
-        begin = sentence.begin
-        if begin - last >= PART_LENGTH and not any(span.begin < begin < span.end for span in spans):
-            places.append(begin)
-            last = begin
-    return places
