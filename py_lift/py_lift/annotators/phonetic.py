@@ -47,7 +47,7 @@ def cologne(word: str) -> str:
 
 @supported_languages('de', 'en')
 @requires_types(T_PHONETIC)
-@describes("Sound", creates={T_PHONETIC: ["transcription", "name"]})
+@describes("Sound", label="Phonetic codes", creates={T_PHONETIC: ["transcription", "name"]})
 class SE_PhoneticAnnotator(SEL_BaseAnnotator):
     """
     Adds a phonetic code to each token. Words that sound similar have the same code.

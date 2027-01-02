@@ -41,6 +41,7 @@ class FeatureInfo:
 def describes(
     topic: str,
     *,
+    label: str = "",
     needs: Sequence[type] = (),
     requires: str = "",
     creates: Optional[Mapping[str, Sequence[str]]] = None,
@@ -49,6 +50,7 @@ def describes(
     Class decorator that says what an annotator or a feature is about.
 
     :param topic: One of ``TOPICS``.
+    :param label: Short name for readers who do not know the code, such as "Finite verbs". Default: the name of the class.
     :param needs: Annotators that have to run first.
     :param requires: Anything else that is needed, such as an optional package.
     :param creates: For annotators: the types of the annotations that are added, with the attributes that are filled.
@@ -58,6 +60,7 @@ def describes(
 
     def decorator(cls):
         cls.topic = topic
+        cls.label = label or cls.__name__
         cls.needs = tuple(needs)
         cls.requires = requires
         cls.creates = {name: tuple(attributes) for name, attributes in (creates or {}).items()}
