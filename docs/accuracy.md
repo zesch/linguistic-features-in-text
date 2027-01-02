@@ -7,7 +7,7 @@ There are two reasons for differences:
 - **LiFT:** a tag or word is missing in one of our lists, or is there by mistake.
 - **spaCy:** the word has the wrong tag. In German, for example, a plural verb at the end of a clause is often taken for an infinitive ("die um die Ecke *wohnen*").
 
-The finite verbs come directly from the morphological features of spaCy, so their results only show how well spaCy works. With `method="list"`, LiFT uses lists of tags instead.
+The finite verbs come directly from the morphological features of spaCy, so their results only show how well spaCy works. With `method="tags"` or `method="words"`, LiFT uses a list of tags or words instead. You can change these lists and see what happens in [How far does a list get?](lists.md)
 
 The columns "with checked tags" use the tags of the treebank instead of those of spaCy, so they only show the differences that come from our lists.
 
@@ -24,12 +24,14 @@ The columns "with checked tags" use the tags of the treebank instead of those of
 | Finite verbs | English | 2,315 | 89.1% | 96.6% | – | – |
 | Finite verbs | French | 662 | 96.2% | 98.5% | – | – |
 | Finite verbs | Slovenian | 2,651 | 97.9% | 98.3% | – | – |
-| Finite verbs, `method="list"` | German | 2,830 | 95.2% | 97.9% | 99.8% | 100.0% |
-| Finite verbs, `method="list"` | English | 2,315 | 90.7% | 96.6% | 92.9% | 100.0% |
-| Finite verbs, `method="list"` | Slovenian | 2,651 | 92.0% | 98.3% | 93.9% | 100.0% |
+| Finite verbs, `method="tags"` | German | 2,830 | 95.2% | 97.9% | 99.8% | 100.0% |
+| Finite verbs, `method="tags"` | English | 2,315 | 90.7% | 96.6% | 92.9% | 100.0% |
+| Finite verbs, `method="tags"` | Slovenian | 2,651 | 92.0% | 98.3% | 93.9% | 100.0% |
+| Finite verbs, `method="words"` | German | 2,830 | 42.1% | 99.6% | – | – |
+| Finite verbs, `method="words"` | English | 2,315 | 51.2% | 97.7% | – | – |
 | Modal verbs | German | 553 | 100.0% | 99.8% | 100.0% | 100.0% |
 
-- **Finite verbs:** spaCy often misses English imperatives and the short forms *'ll*, *ca* (in *can't*) and *wo* (in *won't*). The lists contain no imperatives, and not the Slovenian conditional *bi*. Turkish is not supported, because the spaCy model does not say which verbs are finite.
+- **Finite verbs:** spaCy often misses English imperatives and the short forms *'ll*, *ca* (in *can't*) and *wo* (in *won't*). The lists of tags contain no imperatives, and not the Slovenian conditional *bi*. The lists of words only contain forms of auxiliary and modal verbs. Turkish is not supported, because the spaCy model does not say which verbs are finite.
 - **Auxiliary verbs:** compared with all forms of the verbs that can be auxiliaries, in German *sein*, *haben* and *werden*, in English *be*, *have* and *do*. Our lists do not contain *werden*, *do*, the infinitive *sein*, and short forms such as *'s*.
 
 ## Coarse parts of speech

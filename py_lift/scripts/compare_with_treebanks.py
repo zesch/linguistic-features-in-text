@@ -2,7 +2,7 @@
 Compare annotators with texts that were annotated by linguists (test sets of Universal Dependencies).
 
 Needs the spaCy models. The treebanks are downloaded on first use and are not part of LiFT.
-The results are in docs/accuracy.md. Update them if they change:
+The results are in docs/accuracy.md. Update them if they change, and run count_for_list_page.py:
 
     python scripts/compare_with_treebanks.py            # a table of all comparisons
     python scripts/compare_with_treebanks.py de --details  # also the most frequent differences
@@ -63,8 +63,10 @@ def is_finite(word: Word) -> bool:
 
 COMPARISONS = [
     Comparison("Finite verbs", SE_FiniteVerbAnnotator, dict.fromkeys(("de", "en", "fr", "sl"), is_finite), uses_tags=False),
-    Comparison('Finite verbs, `method="list"`', partial(SE_FiniteVerbAnnotator, method="list"),
+    Comparison('Finite verbs, `method="tags"`', partial(SE_FiniteVerbAnnotator, method="tags"),
                dict.fromkeys(("de", "en", "sl"), is_finite)),
+    Comparison('Finite verbs, `method="words"`', partial(SE_FiniteVerbAnnotator, method="words"),
+               dict.fromkeys(("de", "en"), is_finite), uses_tags=False),
     # All forms of the verbs that can be auxiliaries, as the annotator does not consider the context
     Comparison("Auxiliary verbs", SE_AuxiliaryVerbAnnotator, {
         "de": lambda word: word.tag.startswith("VA"),

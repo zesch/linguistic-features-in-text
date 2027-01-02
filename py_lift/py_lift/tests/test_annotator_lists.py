@@ -23,7 +23,7 @@ def test_finite_verbs_annotator():
 
     cas = construct_cas(ts, tokens, lemmas, pos_tags)
 
-    SE_FiniteVerbAnnotator("de", method="list").process(cas)
+    SE_FiniteVerbAnnotator("de", method="tags").process(cas)
 
     assert len(cas.select("org.lift.type.Structure")) == 2
     results = [
@@ -40,7 +40,7 @@ def test_finite_verbs_annotator():
 def test_english_modal_verbs_are_finite():
     tokens = ["She", "can", "swim", "and", "has", "won", "."]
     cas = construct_cas(load_lift_typesystem(), tokens, tokens, ["PRP", "MD", "VB", "CC", "VBZ", "VBN", "."])
-    SE_FiniteVerbAnnotator("en", method="list").process(cas)
+    SE_FiniteVerbAnnotator("en", method="tags").process(cas)
     assert [s.get_covered_text() for s in cas.select("org.lift.type.Structure")] == ["can", "has"]
 
 
@@ -154,7 +154,7 @@ def _create_cas(tokens, pos_tags, language):
     return cas
 
 def test_language_is_taken_from_each_document():
-    annotator = SE_FiniteVerbAnnotator(method="list")
+    annotator = SE_FiniteVerbAnnotator(method="tags")
     documents = [
         (["Ich", "bin"], ["PPER", "VAFIN"], "de"),
         (["He", "runs"], ["PRP", "VBZ"], "en"),
@@ -193,18 +193,49 @@ def test_finite_verbs_from_morphology(name, expected):
 
 
 def test_finite_verbs_from_list():
-    assert _marked("de_example", method="list") == ["bin", "sehe"]
+    assert _marked("de_example", method="tags") == ["bin", "sehe"]
     with pytest.raises(UnsupportedLanguageError, match="no list for language 'fr'"):
-        _marked("fr_noun_phrases", method="list")
+        _marked("fr_noun_phrases", method="tags")
     with pytest.raises(UnsupportedLanguageError, match="no list for language 'fr'"):
-        SE_FiniteVerbAnnotator("fr", method="list")
+        SE_FiniteVerbAnnotator("fr", method="tags")
     with pytest.raises(ValueError, match="Unknown method 'lists'"):
         SE_FiniteVerbAnnotator(method="lists")
 
 
+def test_finite_verbs_from_list_of_words():
+    assert _marked("de_example", method="words") == ["bin"]  # "sehe" is not in the list
+    cas = _create_cas("Haben wir Zeit ? Ja , HAT er gesagt .".split(), ["X"] * 11, "de")
+    SE_FiniteVerbAnnotator(method="words").process(cas)
+    assert [s.get_covered_text() for s in cas.select("org.lift.type.Structure")] == ["HAT"]
+    with pytest.raises(UnsupportedLanguageError, match="no list for language 'sl'"):
+        SE_FiniteVerbAnnotator("sl", method="words")
+
+
+@pytest.mark.parametrize("language", ["de", "en"])
+def test_list_of_finite_verbs_has_no_other_forms(language):
+    words = SE_FiniteVerbAnnotator(language, method="words").read_list()
+    others = {"de": {"sein", "haben", "werden", "können", "müssen", "sollen", "wollen", "dürfen", "mögen", "gewesen", "worden"},
+              "en": {"be", "been", "have", "do", "'s"}}
+    assert words and not words & others[language]
+
+
+def test_own_entries():
+    assert _marked("de_example", method="words", entries=["Sehe", "gut"]) == ["sehe", "gut"]
+    assert _marked("de_example", language="de", method="tags", entries=["VVFIN"]) == ["sehe"]
+    assert _marked("de_example", method="words", entries=[]) == []
+    assert _marked("fr_noun_phrases", method="words", entries=["achète"]) == ["achète"]
+    cas = load_saved("de_example")
+    SE_AuxiliaryVerbAnnotator(entries=["Ist", "BIN"]).process(cas)
+    assert [s.get_covered_text() for s in cas.select("org.lift.type.Structure")] == ["bin"]
+    with pytest.raises(ValueError, match="only be used with"):
+        SE_FiniteVerbAnnotator(entries=["ist"])
+    with pytest.raises(TypeError, match="has to be a list"):
+        SE_AuxiliaryVerbAnnotator(entries="ist")
+
+
 def test_finite_verbs_need_morphology():
     """Without it, the result would be wrong, not empty."""
-    with pytest.raises(ValueError, match="no morphological features.*method='list'"):
+    with pytest.raises(ValueError, match="no morphological features.*method='tags'"):
         SE_FiniteVerbAnnotator().process(_create_cas(["Ich", "bin"], ["PPER", "VAFIN"], "de"))
     empty = _create_cas([], [], "de")
     SE_FiniteVerbAnnotator().process(empty)

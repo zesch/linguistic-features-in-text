@@ -7,7 +7,7 @@ from py_lift.dkpro import T_EASY_WORD, T_TOKEN, T_POS, T_STRUCTURE, T_LEMMA, T_M
 from py_lift.annotators.api import SEL_BaseAnnotator, UnsupportedLanguageError
 from pathlib import Path
 from functools import lru_cache
-from typing import ClassVar, FrozenSet, Literal, Mapping, TextIO, Union
+from typing import ClassVar, FrozenSet, Iterable, Literal, Mapping, Optional, TextIO, Union
 import gzip
 import zipfile
 import io
@@ -63,36 +63,54 @@ class SEL_ListAnnotator(SEL_BaseAnnotator, SEL_ListReader):
     Base class for annotators that use one list per language.
 
     Without a language, the list is chosen by the language of each document.
+
+    :param entries: Entries to use instead of the list of LiFT.
     """
 
     # Language -> path of the list, relative to shared_resources/resources
     LIST_FILES: ClassVar[Mapping[str, str]] = {}
 
-    def __init__(self, language=None):
+    def __init__(self, language=None, entries: Optional[Iterable[str]] = None):
         SEL_BaseAnnotator.__init__(self, language)
+        if isinstance(entries, str):
+            raise TypeError("'entries' has to be a list, not a single text.")
+        self.entries = None if entries is None else frozenset(entries)
         self.filename = None
-        if self.language:
+        if self.language and self.entries is None:
             SEL_ListReader.__init__(self, self._get_list_file(self.language))
 
+    def _list_files(self) -> Mapping[str, str]:
+        return self.LIST_FILES
+
     def _get_list_file(self, language: str) -> Path:
-        if language not in self.LIST_FILES:
+        files = self._list_files()
+        if language not in files:
             raise UnsupportedLanguageError(
-                f"{self.__class__.__name__}: no list for language '{language}'. "
-                f"Supported: {sorted(self.LIST_FILES)}"
+                f"{self.__class__.__name__}: no list for language '{language}'. Supported: {sorted(files)}"
             )
-        return resource_path(self.LIST_FILES[language])
+        return resource_path(files[language])
 
     def read_list(self, lowercase: bool = False) -> FrozenSet[str]:
+        if self.entries is not None:
+            return frozenset(entry.lower() for entry in self.entries) if lowercase else self.entries
         if self.filename is None:
             raise ValueError(f"{self.__class__.__name__} was created without a language. Use read_list_for(cas).")
         return super().read_list(lowercase)
 
     def read_list_for(self, cas: Cas, lowercase: bool = False) -> FrozenSet[str]:
         """Return the list of this annotator, or the one for the language of the document if it has none."""
-        if self.filename is not None:
+        if self.entries is not None or self.filename is not None:
             return self.read_list(lowercase)
 
         return SEL_ListReader(self._get_list_file(self.language_for(cas))).read_list(lowercase)
+
+    def _mark_words(self, cas: Cas) -> None:
+        """Mark all words in the list as a structure, ignoring case."""
+        words = self.read_list_for(cas, lowercase=True)
+        Structure = self.get_type(T_STRUCTURE)
+        for token in cas.select(T_TOKEN):
+            if token.get_covered_text().lower() in words:
+                cas.add(Structure(begin=token.begin, end=token.end, name=self.STRUCTURE_NAME))
 
 
 class SEL_PosListAnnotator(SEL_ListAnnotator):
@@ -100,8 +118,8 @@ class SEL_PosListAnnotator(SEL_ListAnnotator):
 
     STRUCTURE_NAME: ClassVar[str]
 
-    def __init__(self, language=None, ts=None):
-        super().__init__(language)
+    def __init__(self, language=None, ts=None, entries: Optional[Iterable[str]] = None):
+        super().__init__(language, entries)
         self.S = self.get_type(T_STRUCTURE)
 
     def _process(self, cas: Cas) -> bool:
@@ -125,12 +143,19 @@ class SE_FiniteVerbAnnotator(SEL_PosListAnnotator):
     """
     Marks finite verbs as ``FiniteVerb``, including modal and auxiliary verbs.
 
-    By default, these are the verbs that are finite according to the morphological features of the preprocessing.
-    This includes imperatives, if the spaCy model recognizes them.
+    There are three methods:
+
+    - ``"morphology"``, the default: the verbs that are finite according to the morphological features of the
+      preprocessing. This includes imperatives, if the spaCy model recognizes them.
+    - ``"tags"``: all words whose POS tag is in a list, for German, English and Slovenian. The lists do not include
+      imperatives.
+    - ``"words"``: all words that are in a list themselves, for German and English. The lists contain the forms of
+      auxiliary and modal verbs that are always or nearly always finite. Most marked words are therefore right, but
+      many finite verbs are missing.
 
     :param language: Language of the texts. Without it, the language of each document is used.
-    :param method: ``"morphology"``, or ``"list"`` for a simpler method: all words whose POS tag is in a list.
-        There are lists for German, English and Slovenian. They do not include imperatives.
+    :param method: ``"morphology"``, ``"tags"`` or ``"words"``.
+    :param entries: Tags or words to use instead of the list of LiFT.
     """
 
     STRUCTURE_NAME = "FiniteVerb"
@@ -139,26 +164,44 @@ class SE_FiniteVerbAnnotator(SEL_PosListAnnotator):
         'de': 'finite_verb_postags/finite_verb_postags_de_stts.txt',
         'sl': 'finite_verb_postags/sl_MULText-East_finite_verb_postags.txt',
     }
+    WORD_FILES = {
+        'en': 'finite_verbs/finite_verbs_en.txt',
+        'de': 'finite_verbs/finite_verbs_de.txt',
+    }
 
-    def __init__(self, language=None, method: Literal["morphology", "list"] = "morphology"):
-        if method not in ("morphology", "list"):
-            raise ValueError(f"Unknown method '{method}'. Methods: 'morphology', 'list'")
+    def __init__(
+        self,
+        language=None,
+        method: Literal["morphology", "tags", "words"] = "morphology",
+        entries: Optional[Iterable[str]] = None,
+    ):
+        if method not in ("morphology", "tags", "words"):
+            raise ValueError(f"Unknown method '{method}'. Methods: 'morphology', 'tags', 'words'")
+        if method == "morphology" and entries is not None:
+            raise ValueError("'entries' can only be used with method='tags' or method='words'.")
         self.method = method
-        super().__init__()
+        super().__init__(entries=entries)
         SEL_BaseAnnotator.__init__(self, language)
-        if self.language and (method == "list" or self.language in self.LIST_FILES):  # French has no list
+        # The morphology works without a list, and there is none for French
+        if self.language and entries is None and (method != "morphology" or self.language in self.LIST_FILES):
             self.filename = self._get_list_file(self.language)
 
+    def _list_files(self) -> Mapping[str, str]:
+        return self.WORD_FILES if self.method == "words" else self.LIST_FILES
+
     def _process(self, cas: Cas) -> bool:
-        if self.method == "list":
+        if self.method == "tags":
             return super()._process(cas)
+        if self.method == "words":
+            self._mark_words(cas)
+            return True
 
         self.language_for(cas)  # raises an error if the language is not supported
         words = cas.select(T_MORPH_FEATURES)
         if not words and cas.select(T_TOKEN):
             raise ValueError(
                 f"{self.__class__.__name__}: the document has no morphological features. Create it with "
-                f"Spacy_Preprocessor and a model that provides them, or use method='list'."
+                f"Spacy_Preprocessor and a model that provides them, or use method='tags' or method='words'."
             )
         for word in words:
             if word.verbForm == "Fin":
@@ -184,6 +227,9 @@ class SE_AuxiliaryVerbAnnotator(SEL_ListAnnotator):
     Marks all forms of the verbs that can be auxiliaries.
 
     The context is not considered, so "habe" is also marked in "Ich habe ein Auto".
+
+    :param language: Language of the texts. Without it, the language of each document is used.
+    :param entries: Words to use instead of the list of LiFT.
     """
 
     STRUCTURE_NAME = "AuxiliaryVerb"
@@ -192,15 +238,8 @@ class SE_AuxiliaryVerbAnnotator(SEL_ListAnnotator):
         'en': 'auxiliary_verbs/auxiliary_verbs_en.txt',
     }
 
-    def __init__(self, language=None):
-        super().__init__(language)
-        self.S = self.get_type(T_STRUCTURE)
-
     def _process(self, cas: Cas) -> bool:
-        auxiliaries = self.read_list_for(cas, lowercase=True)
-        for token in cas.select(T_TOKEN):
-            if token.get_covered_text().lower() in auxiliaries:
-                cas.add(self.S(begin=token.begin, end=token.end, name=self.STRUCTURE_NAME))
+        self._mark_words(cas)
         return True
 
 
