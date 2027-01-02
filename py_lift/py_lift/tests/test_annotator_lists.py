@@ -259,6 +259,8 @@ def test_language_is_set_by_preprocessor():
 @pytest.mark.parametrize("language, text, expected", [
     ("de", "Das ist ein Test . Wir haben es getestet . Hat er ein Auto ?", ["ist", "haben", "Hat"]),
     ("en", "This is a test . We have tested it . Were they here ?", ["is", "have", "Were"]),
+    ("de", "Er wird kommen . Es ist gut geworden . Das kann wahr sein .", ["wird", "ist", "geworden", "sein"]),
+    ("en", "I 'm here . Do they know Anna 's dog ? I 'd like it done .", ["'m", "Do", "done"]),
 ])
 def test_auxiliary_verbs_annotator(language, text, expected):
     tokens = text.split()

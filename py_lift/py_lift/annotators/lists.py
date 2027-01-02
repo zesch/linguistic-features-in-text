@@ -226,7 +226,9 @@ class SE_AuxiliaryVerbAnnotator(SEL_ListAnnotator):
     """
     Marks all forms of the verbs that can be auxiliaries.
 
-    The context is not considered, so "habe" is also marked in "Ich habe ein Auto".
+    These are "sein", "haben" and "werden", or "be", "have" and "do". The context is not considered, so "habe" is
+    also marked in "Ich habe ein Auto". The short forms "'s" and "'d" are not marked, because they are mostly
+    something else, as in "Anna's book" or "I'd like".
 
     :param language: Language of the texts. Without it, the language of each document is used.
     :param entries: Words to use instead of the list of LiFT.

@@ -1,3 +1,4 @@
+be
 am
 is
 are
@@ -5,8 +6,15 @@ was
 were
 being
 been
-be
+'m
+'re
 have
 has
 had
 having
+'ve
+do
+does
+did
+doing
+done
