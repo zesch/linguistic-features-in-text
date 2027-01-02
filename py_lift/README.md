@@ -194,3 +194,7 @@ poetry run python -m py_lift.tests.saved_input
     export POETRY_PYPI_TOKEN_PYPI="pypi-XXXXXXXXXXXXXXXXXXXX"
     poetry publish
     ```
+
+5. Create the release on GitHub, with the tag `v<version>` and the new section of `CHANGELOG.md`.
+6. Set the next development version in `pyproject.toml`, for example `0.4.0.dev0`, so that `main` is not mistaken
+   for the published version.

@@ -1,6 +1,6 @@
 [project]
 name = "lift-linguistic-features-py"
-version = "0.3.0"
+version = "0.4.0.dev0"
 description = "Linguistic feature extraction and annotation utilities for text."
 readme = "README.md"
 license = "GPL-3.0-or-later AND (GPL-2.0-only OR GPL-3.0-only) AND CC-BY-SA-2.0-UK"
