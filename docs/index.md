@@ -18,6 +18,7 @@ tutorial
 
 overview
 languages
+accuracy
 ```
 
 ```{toctree}
