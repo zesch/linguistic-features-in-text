@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.3.0
+
+### Breaking
+
+- `Spacy_Preprocessor` handles line breaks differently, so results change for texts with several lines:
+  - Words that are separated only by a line break or tab are no longer joined into one word.
+  - A blank line always ends a sentence, for example after a heading. A single line break does not.
+  - The document keeps the line breaks and repeated spaces of the text, and the positions of annotations refer to it. Before, they referred to a cleaned text.
+- The names of features from `FEL_FeatureValueCounter` now contain the attribute, for example `POS_PosValue_nn_FEATURECOUNT` instead of `POS_nn_FEATURECOUNT`. This also changes the names of ratios that use it.
+- Running an annotator or extractor again no longer adds the same results a second time. A new value of a feature replaces the old one.
+- `read_tsv_to_dict` and `SE_OOV_Annotator.global_oov_counter` were removed.
+
+### Fixed
+
+- Punctuation such as „ “ – … no longer counts as words in `SE_TokenZipfFrequency`, `FE_FreqBandRatios`, `FE_MATTR`, `SE_OOV_Annotator` and `SE_SpellErrorAnnotator`. Results change for texts that contain it.
+- `SE_RWSE_Annotator` no longer fails on long texts. It uses only the sentence as context, so results can differ for texts of several sentences.
+- `SE_TreeStructureAnnotator` is much faster for texts with many sentences, and no longer prints every dependency tree. The trees are in the debug log.
+- `FE_CasToTree` no longer fails on documents without sentences.
+- `SE_CoarsePosTagAnnotator` keeps the original tag if it is not in the mapping.
+- `SE_SpellErrorAnnotator` and `SE_TokenZipfFrequency` report a missing language clearly. Documents with the language `x-unspecified` can be processed.
+
+### Changed
+
+- `SE_AbstractnessAnnotator` no longer needs the package `lift-resources-lists`, and also works for English. The ratings are downloaded on first use, or beforehand with `python -m py_lift.downloads`.
+- The Turkish model is installed from Hugging Face. LiFT no longer needs the internal package server.
+- The language is optional for all annotators (except `SE_RWSE_Annotator`) and for the readability scores. Without it, they use the language of the document.
+- Readability scores warn if the document is in another language. With `strict=True`, they raise an error.
+- `FEL_AnnotationCounter` returns 0 with a warning for unknown types, unless `strict=True`.
+- `FEL_FeatureValueCounter` warns if the document has no structure with the given name.
+- `FEL_Length` counts line breaks and repeated spaces as one space.
+- The annotators of `py_lift.annotators.misc` are now in `spelling`, `vocabulary` and `pos`. The old imports still work.
+- LiFT can be installed with newer versions of `polars` (1.33.1 up to 2.x).
+
+### Added
+
+- New workbench: a web page that shows everything LiFT finds and counts in a text, with the Python code for each result. Install it with `pip install "lift-linguistic-features-py[workbench]"` and start it with `python -m py_lift.workbench`. It replaces the Streamlit app.
+- `Spacy_Preprocessor` and `SE_CoarsePosTagAnnotator` save coarse POS tags such as `NOUN` as `coarseValue` of `POS`. They are the same for all languages.
+- All features accept the option `strict`.
+- `FEL_AnnotationCounter` has the parameter `name`, for the name of the feature.
+- `lookup_values` reads the values of some words from a long list, without loading the whole list into memory.
+- Constants in `py_lift.dkpro`: `T_FREQUENCY`, `T_EASY_WORD`, `T_ABSTRACTNESS` and `T_EVP_CEFR`.
+- The documentation shows which annotations each annotator creates, and how to build your own ratios from them.
+
 ## 0.2.0
 
 ### Breaking
