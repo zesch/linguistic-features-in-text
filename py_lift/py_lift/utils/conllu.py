@@ -3,6 +3,7 @@ import logging
 import pandas as pd
 import re
 from py_lift.dkpro import *
+from py_lift.utils.core import single_spaced
 
 logger = logging.getLogger(__name__)
 
@@ -125,7 +126,7 @@ def cas_to_str(cas, sentence):
     df = pd.DataFrame(lists, colnames).T
 
     sent_id_line = "# sent_id = 1"
-    s_text_line = "# text = " + re.sub("\n", " ", sentence.get_covered_text())
+    s_text_line = "# text = " + single_spaced(sentence.get_covered_text())
     df_str = df.to_csv(index=False, header=False, sep="\t")
     conllu_string = sent_id_line + "\n" + s_text_line + "\n" + df_str
     conllu_string = re.sub("\n{2,}", "\n", conllu_string).strip()

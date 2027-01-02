@@ -1,4 +1,5 @@
 import logging
+import re
 import unicodedata
 from cassis import Cas
 from py_lift.dkpro import T_TOKEN, T_SENT, T_POS, T_DEP, T_LEMMA, T_NOUN_CHUNK
@@ -11,6 +12,8 @@ logger = logging.getLogger(__name__)
 class Spacy_Preprocessor:
     """
     Creates a CAS with tokens, sentences, lemmas, parts of speech and dependencies.
+
+    The document contains the text with its line breaks and spaces, and all positions refer to it.
 
     :param language: Language of the texts, e.g. 'de'. Without it, the language of each text is detected.
     :param model_name: spaCy model to use instead of the default one. Needs a language.
@@ -61,22 +64,42 @@ class Spacy_Preprocessor:
             )
         return language
 
-    def _clean_string(self, text: str) -> str:
-        ''' Replace line breaks, tabs and repeated spaces by one space, and remove other control characters '''
-        # Line breaks and tabs are control characters as well, but they separate words
-        text = ''.join(ch for ch in text if ch.isspace() or unicodedata.category(ch) != "Cc")
-        return ' '.join(text.split())
+    @staticmethod
+    def _storable(text: str) -> str:
+        """
+        Return the text as it is saved in the document. Line breaks, tabs and repeated spaces are kept.
+
+        Only control characters are changed, because XMI files cannot contain them: those that separate words,
+        such as a page break, become a space, and the others are removed.
+        """
+        keep = "\t\n\r"
+        text = "".join(ch for ch in text if ch.isspace() or unicodedata.category(ch) != "Cc")
+        return "".join(" " if unicodedata.category(ch) == "Cc" and ch not in keep else ch for ch in text)
+
+    @staticmethod
+    def _single_spaced(text: str) -> tuple[str, list[int]]:
+        """Return the text with one space between words, and for each of its characters the position in the original."""
+        words, positions = [], []
+        for word in re.finditer(r"\S+", text):
+            if words:
+                positions.append(positions[-1] + 1)  # the space
+            words.append(word.group())
+            positions.extend(range(word.start(), word.end()))
+        return " ".join(words), positions
 
     def run(self, text) -> Cas:
         self.cas = Cas(self.ts)
 
-        # converting from spaCy to DKPro is challenging
-        # we discard control characters and multiple whitespaces here to make handling offsets easier
-        cleaned = self._clean_string(text)
-        self.cas.sofa_string = cleaned
+        self.cas.sofa_string = self._storable(text)
+        # spaCy makes tokens of line breaks and repeated spaces, so it gets the text without them
+        cleaned, positions = self._single_spaced(self.cas.sofa_string)
         language = self.language or self._detect_language(cleaned)
         self.cas.document_language = language
         doc = self._get_model(language)(cleaned)
+
+        def place(begin: int, end: int) -> dict[str, int]:
+            """Convert a place in the cleaned text to the place in the document."""
+            return {"begin": positions[begin], "end": positions[end - 1] + 1}
 
         T = self.ts.get_type(T_TOKEN)
         S = self.ts.get_type(T_SENT)
@@ -85,27 +108,26 @@ class Spacy_Preprocessor:
         L = self.ts.get_type(T_LEMMA)
 
         for sent in doc.sents:
-            cas_sentence = S(begin=sent.start_char, end=sent.end_char)
+            cas_sentence = S(**place(sent.start_char, sent.end_char))
             self.cas.add(cas_sentence)
 
         token_annos = []
         for token in doc:
+            token_place = place(token.idx, token.idx + len(token.text))
             # TODO need to map from spacy pos tags to dkpro 
             # PosValue is in the tagset of the language, coarseValue is the same for all languages, such as NOUN
             cas_pos = P(
-                begin=token.idx,
-                end=token.idx+len(token.text),
+                **token_place,
                 PosValue=token.tag_,
                 coarseValue=coarse_tag(language, token.tag_, token.pos_),
             )
             self.cas.add(cas_pos)
             
-            cas_lemma = L(begin=token.idx, end=token.idx+len(token.text), value=token.lemma_)
+            cas_lemma = L(**token_place, value=token.lemma_)
             self.cas.add(cas_lemma)
 
             cas_token = T(
-                begin=token.idx, 
-                end=token.idx+len(token.text), 
+                **token_place,
                 id=token.i,
                 pos=cas_pos,
                 lemma=cas_lemma
@@ -136,6 +158,6 @@ class Spacy_Preprocessor:
         if doc.vocab.get_noun_chunks is not None:
             NC = self.ts.get_type(T_NOUN_CHUNK)
             for chunk in doc.noun_chunks:
-                self.cas.add(NC(begin=chunk.start_char, end=chunk.end_char, chunkValue=chunk.label_))
+                self.cas.add(NC(**place(chunk.start_char, chunk.end_char), chunkValue=chunk.label_))
 
         return self.cas

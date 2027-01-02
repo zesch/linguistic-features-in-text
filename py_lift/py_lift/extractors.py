@@ -8,7 +8,7 @@ from py_lift.annotators.tree import SE_TreeStructureAnnotator
 from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
 from py_lift.dkpro import T_FEATURE, T_POS, T_STRUCTURE, T_TOKEN
-from py_lift.utils.core import get_lift_typesystem, is_digits_or_punct
+from py_lift.utils.core import get_lift_typesystem, is_digits_or_punct, single_spaced
 from py_lift.utils.duplicates import remove_features, set_feature
 from statistics import fmean, pstdev
 from typing import Callable, Iterable, Any, Optional, List, Union
@@ -88,7 +88,7 @@ class FEL_AnnotationCounter(FEL_BaseExtractor, FEL_BaseCounter):
 
     def _default_to_string(self, x: Any) -> str:
         try:
-            return x.get_covered_text()
+            return single_spaced(x.get_covered_text())
         except Exception:
             return str(x) if x is not None else ''
 
@@ -261,7 +261,11 @@ class FEL_AnnotationRatio(FEL_BaseExtractor):
         return True
 
 class FEL_Length(FEL_BaseExtractor):
-    """Minimum, maximum and mean length of the annotations of a type, in characters."""
+    """
+    Minimum, maximum and mean length of the annotations of a type, in characters.
+
+    Line breaks and repeated spaces count as one space.
+    """
 
     def __init__(self, annotation_type: str, strict: Optional[bool] = None):
         super().__init__(strict=strict)
@@ -271,9 +275,8 @@ class FEL_Length(FEL_BaseExtractor):
         lengths = []
         for anno in cas.select(self.annotation_type):
             try:
-                l = int(anno.end) - int(anno.begin)
-                if l >= 0:
-                    lengths.append(l)
+                if int(anno.end) >= int(anno.begin):
+                    lengths.append(len(single_spaced(anno.get_covered_text())))
             except Exception as e:
                 if self.strict:
                     raise
