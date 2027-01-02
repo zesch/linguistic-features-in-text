@@ -120,7 +120,7 @@ class SEL_PosListAnnotator(SEL_ListAnnotator):
 
 
 @supported_languages('de', 'en', 'sl')
-@describes("Word classes", creates={T_STRUCTURE: ["name"]})
+@describes("Word classes", label="Finite verbs", creates={T_STRUCTURE: ["name"]})
 class SE_FiniteVerbAnnotator(SEL_PosListAnnotator):
     """Marks finite verbs as ``FiniteVerb``, based on their POS tag."""
 
@@ -133,7 +133,7 @@ class SE_FiniteVerbAnnotator(SEL_PosListAnnotator):
 
 
 @supported_languages('de')
-@describes("Word classes", creates={T_STRUCTURE: ["name"]})
+@describes("Word classes", label="Modal verbs", creates={T_STRUCTURE: ["name"]})
 class SE_ModalVerbAnnotator(SEL_PosListAnnotator):
     """Marks modal verbs as ``ModalVerb``, based on their POS tag."""
 
@@ -144,7 +144,7 @@ class SE_ModalVerbAnnotator(SEL_PosListAnnotator):
 
 
 @supported_languages('de', 'en')
-@describes("Word classes", creates={T_STRUCTURE: ["name"]})
+@describes("Word classes", label="Auxiliary verbs", creates={T_STRUCTURE: ["name"]})
 class SE_AuxiliaryVerbAnnotator(SEL_ListAnnotator):
     """
     Marks all forms of the verbs that can be auxiliaries.
@@ -171,7 +171,7 @@ class SE_AuxiliaryVerbAnnotator(SEL_ListAnnotator):
 
 
 @supported_languages('de', 'en')
-@describes("Sentence structure", creates={T_STRUCTURE: ["name"]})
+@describes("Sentence structure", label="Connectives", creates={T_STRUCTURE: ["name"]})
 class SE_ConnectivesAnnotator(SEL_ListAnnotator):
     """
     Marks connectives such as "because" or "on the other hand", ignoring case.
@@ -199,7 +199,7 @@ class SE_ConnectivesAnnotator(SEL_ListAnnotator):
 
 
 @supported_languages('en')
-@describes("Vocabulary", creates={T_EASY_WORD: []})
+@describes("Vocabulary", label="Easy words", creates={T_EASY_WORD: []})
 class SE_EasyWordAnnotator(SEL_ListAnnotator):
     """Marks words as ``EasyWord`` if their lemma is among the 1,000 most frequent words of the British National Corpus."""
 
@@ -226,7 +226,7 @@ class SE_EasyWordAnnotator(SEL_ListAnnotator):
 
 
 @supported_languages('de')
-@describes("Word classes", creates={T_STRUCTURE: ["name"]})
+@describes("Word classes", label="Nominalizations", creates={T_STRUCTURE: ["name"]})
 class SE_NominalizationAnnotator(SEL_ListAnnotator):
     """
     Marks nouns whose lemma ends in a typical suffix of nominalizations, such as "Freiheit" or "Bewegung".
@@ -259,7 +259,7 @@ class SE_NominalizationAnnotator(SEL_ListAnnotator):
 
 
 @supported_languages('de')
-@describes("Vocabulary", creates={T_STRUCTURE: ["name"]})
+@describes("Vocabulary", label="Unknown words", creates={T_STRUCTURE: ["name"]})
 class SE_OOV_Annotator(SEL_ListAnnotator):
     """
     Marks tokens that are not in the word list of the language (out of vocabulary) as ``OOV_Token``.

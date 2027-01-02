@@ -61,6 +61,7 @@ SPACY_VIEW_PREFIX = "spacy"
 )
 @describes(
     "Verb position",
+    label="Verb position stages",
     requires="a parser that adds topological fields",
     creates={
         T_STAGE: ["name", "fine", "origin"],

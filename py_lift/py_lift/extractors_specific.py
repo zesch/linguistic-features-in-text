@@ -7,7 +7,7 @@ from py_lift.catalog import describes
 from py_lift.extractors import FEL_BaseExtractor
 from py_lift.utils.duplicates import remove_features
 
-@describes("Vocabulary", needs=[SE_TokenZipfFrequency])
+@describes("Vocabulary", label="Words by frequency band", needs=[SE_TokenZipfFrequency])
 class FE_FreqBandRatios(FEL_BaseExtractor):
     """
     Share of the words in each frequency band, from ``f1`` (rare) to ``f7`` (frequent), and of unknown words (``oov``).

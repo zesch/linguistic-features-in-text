@@ -17,7 +17,9 @@ pip install "lift-linguistic-features-py[rwse]"
 
 In the repository, use `poetry install --extras rwse`.
 
-Optional tooling dependencies (examples/workbench):
+The [workbench](#workbench) needs the extra `workbench`.
+
+Dependencies of the example notebook:
 
 ```bash
 poetry install --with examples
@@ -98,10 +100,27 @@ The script is located at `examples/pure_python_pipeline.py` and demonstrates:
 - readability + count feature extraction
 - plain stdout output (no visualization)
 
-Other examples:
+Another example, which shows annotations in a notebook:
 
-- `examples/visualization_streamlit.py`
 - `examples/visualization_notebook.ipynb`
+
+## Workbench
+
+The workbench is a page to try out LiFT on a text, in two steps: what is found in the text (annotators), and
+what is counted (features). Everything that works for the language is calculated as you type, and the
+Python code for each result is shown. The features are grouped by the generic extractor they are based on, such as
+`FEL_AnnotationCounter`, and each group lets you make your own from any type, attribute and value in the text.
+
+```bash
+pip install "lift-linguistic-features-py[workbench]"
+python -m py_lift.model_setup --languages de en
+python -m py_lift.workbench
+```
+
+It opens in the browser, at <http://localhost:8501>. Press Ctrl+C in the terminal to stop it. The texts
+stay on your computer.
+
+Annotators and features appear there on their own, with their description and their label from `@describes(...)`.
 
 ## Documentation
 
@@ -118,7 +137,7 @@ resources. A new annotator or feature needs three things to appear there:
 
 - a docstring, whose first paragraph is the description
 - `@supported_languages(...)`, if it does not work for every language
-- `@describes(...)` from `py_lift/catalog.py` with its topic, the annotators it needs and other requirements,
+- `@describes(...)` from `py_lift/catalog.py` with its topic, a label for readers who do not know the code, the annotators it needs and other requirements,
   and for annotators the annotations that it creates
 
 The features of `FE_CasToTree` are described in the list `SYNTAX_FEATURES` in `py_lift/syntax.py`. Tests

@@ -33,6 +33,8 @@ def test_every_class_has_a_label(cls):
     # In __dict__, as a subclass also has the label of its base class
     assert "topic" in cls.__dict__ or "features" in cls.__dict__, f"Add @describes(...) to {cls.__name__}"
     assert (cls.__doc__ or "").strip()
+    if "topic" in cls.__dict__:
+        assert cls.label != cls.__name__, f"Add a label to @describes(...) of {cls.__name__}"
     languages_of(cls)
 
 

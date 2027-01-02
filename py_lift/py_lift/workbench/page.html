@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiFT Workbench</title>
+<link rel="icon" href="logo.png">
+<style>
+:root { --ink: #11161b; --muted: #414b55; --line: #b9c2ca; --field: #6f7b86; --page: #e8ecef; --red: #a31d15; --chosen: #fbe9e7; --mono: ui-monospace, Menlo, Consolas, monospace }
+*, ::before { box-sizing: border-box }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif }
+button, select, input, textarea { font: inherit; color: inherit }
+button { cursor: pointer }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px }
+header { display: flex; gap: 16px; align-items: center; padding: 10px 24px; background: #fff; border-bottom: 1px solid var(--line) }
+header img { height: 72px; display: block }
+h1 { font-size: 22px; margin: 0; line-height: 1.25 }
+header p { margin: 0; color: var(--muted) }
+main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; max-width: 1440px; margin: 0 auto; padding: 24px; align-items: start }
+.text { position: sticky; top: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-height: calc(100vh - 48px); overflow: auto }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px }
+h2 { font-size: 17px; margin: 0 }
+.about { color: var(--muted); font-size: 13.5px; margin: 2px 0 10px }
+select, input[type=search], textarea { border: 1px solid var(--field); border-radius: 6px; background: #fff; padding: 6px 9px; max-width: 100% }
+.line { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center }
+.line label { font-size: 13.5px; color: var(--muted) }
+textarea { width: 100%; min-height: 110px; margin-top: 10px; resize: vertical; display: block }
+#state { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; min-height: 20px }
+#state.problem { color: var(--red); font-weight: 600 }
+#shown { font-size: 18px; min-height: 120px; overflow-x: auto; margin-right: -20px; padding-right: 44px }  /* labels can be longer than the last word */
+#shown mark { margin: 0 1px }
+#styles { margin-left: auto; display: flex }
+#styles[hidden] { display: none }
+#styles button { border: 1px solid var(--field); background: #fff; padding: 3px 11px; font-size: 13.5px }
+#styles button:first-child { border-radius: 6px 0 0 6px }
+#styles button:last-child { border-radius: 0 6px 6px 0; border-left: 0 }
+#styles button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 12px; padding: 0; font-size: 13.5px }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px }
+.sentences { margin: 0; padding-left: 1.8em }
+.sentences li { padding: 5px 0 5px 4px; line-height: 1.4; border-top: 1px solid var(--line) }
+.sentences li:first-child { border-top: 0 }
+.sentences li::marker { color: var(--red); font-weight: 700; font-size: 15px }
+.sentences b { font-size: 13px; background: #1f7a4d; color: #fff; border-radius: 4px; padding: 2px 6px; margin-right: 4px }
+[role=tablist] { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px }
+[role=tab] { text-align: left; border: 1px solid var(--field); border-radius: 10px; background: #fff; padding: 10px 16px }
+[role=tab]:hover { border-color: var(--ink) }
+[role=tab] b { display: block; font-size: 16px }
+[role=tab] span { color: var(--muted); font-size: 13.5px }
+[role=tab][aria-selected=true] { background: var(--ink); border-color: var(--ink); color: #fff }
+[role=tab][aria-selected=true] span { color: #d5dbe0 }
+.filter { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 12px }
+.filter input[type=search] { flex: 1; min-width: 160px }
+.filter label { font-size: 13.5px; color: var(--muted); display: flex; gap: 6px; align-items: center }
+.topic { margin: 26px 0 0 }
+.topic > h2 { font-size: 20px; line-height: 1.3 }
+.topic > .about { font-size: 14.5px; margin: 2px 0 8px }
+.topic code { font: 13px var(--mono) }
+.rows { padding: 0; overflow: hidden }
+.rows > * + * { border-top: 1px solid var(--line) }
+.rows h3 { font-size: 14px; margin: 0; padding: 8px 20px; background: #f1f3f5 }
+.head { display: grid; grid-template-columns: minmax(35%, 1fr) auto; gap: 2px 16px; width: 100%; text-align: left; border: 0; background: none; padding: 10px 20px }
+button.head { grid-template-columns: 16px minmax(0, 1fr) auto }
+button.head::before { content: ""; width: 16px; height: 16px; margin-top: 3px; border: 2px solid var(--field); border-radius: 50%; grid-row: span 2 }
+button.head .description { grid-column: 2 / -1 }
+button.head:hover { background: #f1f3f5 }
+.chosen button.head::before { border: 5px solid var(--red) }
+.chosen .more { padding-left: 52px }
+.chosen { background: var(--chosen); box-shadow: inset 3px 0 var(--red) }
+.chosen button.head:hover { background: none }
+.name { font-weight: 600 }
+.result { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right }
+.result small { font-weight: 400; color: var(--muted); margin-left: 10px }
+.old { opacity: .45 }
+.description { grid-column: 1 / -1; color: var(--muted); font-size: 13.5px }
+.off .name, .off .result { font-weight: 400; color: var(--muted) }
+.more { padding: 0 20px 12px; font-size: 13.5px; color: var(--muted) }
+.more button { border: 0; background: none; padding: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 2px }
+summary { cursor: pointer }
+pre { margin: 6px 0 0; background: #f1f3f5; color: var(--ink); border-radius: 6px; padding: 10px 12px; font: 12.5px/1.5 var(--mono); overflow-x: auto }
+.chosen pre { background: #fff }
+.generic { font: 12.5px/1.6 var(--mono); color: var(--ink); overflow-wrap: anywhere }
+.own { padding: 12px 20px 14px; background: #eef4fa }
+.own h3 { all: unset; display: block; font-weight: 600 }
+.own .head { padding: 6px 0 0; align-items: start }
+.sentence { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.sentence select { max-width: 165px }
+div.head { padding-bottom: 4px }
+.off div.head { padding-bottom: 10px }
+.sentence label { display: flex; gap: 6px; align-items: center }
+.own .more { padding: 6px 0 0 }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px } .text { position: static; max-height: none } }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="LiFT, Linguistic Features in Text">
+  <div><h1>Workbench</h1><p>LiFT first finds structures in a text, and then counts them.</p></div>
+</header>
+<main>
+  <div class="text">
+    <section class="panel">
+      <div class="line">
+        <h2><label for="text" style="font-size:inherit;color:inherit">Your text</label></h2>
+        <label>Example <select id="example"></select></label>
+        <label>Language <select id="language"></select></label>
+      </div>
+      <textarea id="text" spellcheck="false"></textarea>
+      <p id="state" role="status"></p>
+    </section>
+    <section class="panel">
+      <div class="line"><h2 id="shown-name"></h2>
+        <div id="styles" role="group" aria-label="How to show it" hidden><button data-style="highlight">Colored</button><button data-style="underline">Underlined</button></div>
+      </div>
+      <p class="about" id="shown-about"></p>
+      <div id="shown"></div>
+    </section>
+  </div>
+  <div>
+    <div role="tablist" aria-label="Steps">
+      <button role="tab" id="tab-find" aria-controls="find"><b>1. Find</b><span>Where in the text?</span></button>
+      <button role="tab" id="tab-count" aria-controls="count"><b>2. Count</b><span>How often, how long, how complex?</span></button>
+    </div>
+    <div class="filter">
+      <input type="search" id="search" placeholder="Search, for example: verb" aria-label="Search">
+      <label><input type="checkbox" id="all"> Also show what is not available</label>
+    </div>
+    <div role="tabpanel" id="find" aria-labelledby="tab-find"></div>
+    <div role="tabpanel" id="count" aria-labelledby="tab-count"></div>
+  </div>
+</main>
+<script>
+const SETTINGS = /*SETTINGS*/null;
+const EXAMPLES = {
+  de: "Mein schönster Ferientag\n\nGestern war ich mit meiner Familie am Meer. Wir konnten lange schwimmen, weil das Wasser sehr warm war. Mein Bruder hat im Sand eine große Burg gebaut, aber die Wellen haben sie schnel wieder zerstört. Die Freiheit am Strand ist für mich das Schönste. Wenn ich groß bin, möchte ich dort wohnen.",
+  en: "The old lighthouse\n\nNobody had lived in the lighthouse for years, because the road was destroyed in a storm. On the other hand, the villagers often saw a light at night. One evening, Emma decided to climb the stairs. She was afraid, but her curiosity was stronger. At the top she found an old man who was reading a letter and smilling.",
+  fr: "Hier, ma grand-mère a préparé un grand gâteau au chocolat. Nous avons mangé dans le jardin, parce que le soleil brillait. Mon petit frère voulait encore un morceau, mais il ne restait plus rien.",
+  sl: "Vsi ljudje se rodijo svobodni ter imajo enako dostojanstvo in pravice. Dana sta jim razum in vest, in bi morali drug z drugim ravnati v duhu bratstva.",
+  tr: "Okulda Türkçe öğrendim ama çok kötü konuşuyorum. Yaşlı adam yeni bir kitap aldı.",
+};
+const $ = id => document.getElementById(id);
+const languageNames = new Intl.DisplayNames(["en"], {type: "language"});
+const number = value => value === null ? "not defined" : Number.isInteger(value) ? String(value) : value.toFixed(2);
+const by = (items, key) => items.find(item => item.id === key);
+
+let plan = null;          // everything that LiFT offers for the language
+let results = new Map();  // id -> what was found or calculated
+let types = [];           // the types of annotations in the document, for features of one's own
+let chosen = null, step = "find", styleOf = {}, request = null, timer = null, drawing = false;
+
+/* ---- Asking the server ---- */
+
+async function analyse() {
+  request?.abort();
+  const current = request = new AbortController();
+  for (const result of results.values()) result.old = true;
+  const fresh = {types: []};
+  state("Calculating …");
+  try {
+    const response = await fetch("/analyse", {
+      method: "POST", signal: current.signal, headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text: $("text").value, language: $("language").value}),
+    });
+    if (!response.ok) throw new Error(response.status === 413 ? "The text is too long." : `The server answered with an error (${response.status}).`);
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (let rest = "";;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      const lines = (rest + value).split("\n");
+      rest = lines.pop();
+      for (const line of lines) receive(JSON.parse(line), fresh);
+      draw();
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") state(error instanceof TypeError ? "The workbench does not answer. Is it still running in the terminal?" : error.message, true);
+  }
+}
+
+function receive(item, fresh) {
+  if (item.kind === "plan") {
+    if (plan?.language !== item.language) results = new Map();
+    plan = item;
+    if (!chosen || by(plan.annotators, chosen)?.unavailable) chosen = by(plan.annotators, "SE_FiniteVerbAnnotator")?.unavailable ? "Parts of speech" : "SE_FiniteVerbAnnotator";
+  } else if (item.kind === "note") fresh.detected = item.detected;
+  else if (item.kind === "type") fresh.types.push(item);
+  else if (item.kind === "error") { results = new Map(); types = []; plan = null; state(item.message, true) }
+  else if (item.kind === "done") {
+    types = fresh.types;
+    const language = languageNames.of(plan.language);
+    const automatic = $("language").value ? "" : fresh.detected
+      ? `The language looks like ${languageNames.of(fresh.detected)}, which is not supported, so the text is treated as ${language}. `
+      : `${language} text. `;
+    state(`${automatic}Calculated in ${item.seconds < .1 ? "less than 0.1" : item.seconds.toFixed(1)} seconds.`);
+    for (const own of Object.values(OWN)) own.update();
+  } else results.set(item.id, item);
+}
+
+function state(text, problem = false) { $("state").textContent = text; $("state").classList.toggle("problem", problem) }
+
+/* ---- Drawing ---- */
+
+function element(tag, properties = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), properties);
+  node.append(...children);
+  return node;
+}
+
+function draw() {
+  if (drawing) return;
+  drawing = true;
+  requestAnimationFrame(() => { drawing = false; drawText(); drawLists() });
+}
+
+function drawText() {
+  const entry = plan && by(plan.annotators, chosen), result = results.get(chosen);
+  $("shown-name").textContent = entry ? entry.label : "";
+  $("shown-about").textContent = !entry ? "" : result?.message ? `This did not work: ${result.message}` : entry.description;
+  // The HTML comes from the CAS visualizer, which escapes the text
+  const views = result?.views ?? {}, styles = Object.keys(views), style = styles.includes(styleOf[chosen]) ? styleOf[chosen] : styles[0];
+  $("shown").innerHTML = views[style] ?? "";
+  $("styles").hidden = styles.length < 2;
+  for (const button of $("styles").children) button.setAttribute("aria-pressed", button.dataset.style === style);
+  $("shown").classList.toggle("old", !!result?.old);
+}
+
+function drawLists() {
+  for (const tab of ["find", "count"]) {
+    $(`tab-${tab}`).setAttribute("aria-selected", tab === step);
+    $(`tab-${tab}`).tabIndex = tab === step ? 0 : -1;
+    $(tab).hidden = tab !== step;
+  }
+  const open = new Set([...document.querySelectorAll("details[open][data-id]")].map(node => node.dataset.id));
+  const focus = document.activeElement?.dataset?.key;
+  $("find").replaceChildren(...sections(plan?.annotators ?? [], open));
+  $("count").replaceChildren(...sections(plan?.features ?? [], open));
+  if (focus) document.querySelector(`[data-key="${CSS.escape(focus)}"]`)?.focus({preventScroll: true});
+}
+
+function sections(entries, open) {
+  const words = $("search").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const visible = entries.filter(entry => {
+    const family = entry.family && by(plan.families, entry.family);
+    const text = `${entry.label} ${entry.id} ${entry.topic} ${entry.description} ${family ? `${family.label} ${family.id}` : ""}`.toLowerCase();
+    return ($("all").checked || !entry.unavailable) && words.every(word => text.includes(word));
+  });
+  const families = entries === plan?.features ? plan.families : null;
+  const isVisible = family => words.every(word => `${family.label} ${family.id}`.toLowerCase().includes(word));
+  if (families) {
+    const shown = families.flatMap(family => {
+      const own = types.length && isVisible(family) && OWN[family.id]?.usable() ? [OWN[family.id].node] : [];
+      const rows = visible.filter(entry => entry.family === family.id);
+      if (!rows.length && !own.length) return [];
+      const about = element("p", {className: "about", textContent: `${family.description} ` });
+      if (family.id.startsWith("FEL_") && family.id !== "FEL_BaseExtractor") about.append("Generic extractor: ", element("code", {textContent: family.id}));
+      const topics = family.id === "FE_CasToTree" ? Object.keys(SETTINGS.topics) : [null];
+      return [element("section", {className: "topic"}, element("h2", {textContent: family.label}), about,
+        element("div", {className: "panel rows"}, ...topics.flatMap(topic => {
+          const some = rows.filter(entry => topic === null || entry.topic === topic).map(entry => row(entry, open));
+          return topic && some.length ? [element("h3", {textContent: topic}), ...some] : some;
+        }), ...own))];
+    });
+    if (shown.length) return shown;
+  }
+  if (plan && !visible.length) return [element("p", {className: "panel", textContent: families
+    ? "No ready-made feature found. Clear the search to make your own."
+    : "Nothing found. Try another word, or also show what is not available."})];
+  return ["", ...Object.keys(SETTINGS.topics)].flatMap(topic => {
+    const group = visible.filter(entry => entry.topic === topic);
+    if (!group.length) return [];
+    return [element("section", {className: "topic"},
+      element("h2", {textContent: topic || "Basics"}),
+      element("p", {className: "about", textContent: topic ? SETTINGS.topics[topic] : "What the preprocessing finds. Everything else builds on it."}),
+      element("div", {className: "panel rows"}, ...group.map(entry => row(entry, open))))];
+  });
+}
+
+function row(entry, open) {
+  const isAnnotator = !entry.needs, result = results.get(entry.id);
+  const head = element(isAnnotator && !entry.unavailable ? "button" : "div", {className: "head"},
+    element("span", {className: "name", textContent: entry.label}), outcome(entry, result),
+    ...description(entry) ? [element("span", {className: "description", textContent: description(entry)})] : []);
+  const node = element("div", {className: "row"}, head);
+  if (entry.unavailable) {
+    node.classList.add("off");
+    return node;
+  }
+  if (isAnnotator) {
+    head.dataset.key = entry.id;
+    head.setAttribute("aria-pressed", entry.id === chosen);
+    head.onclick = () => show(entry.id);
+    if (entry.id !== chosen) return node;
+    node.classList.add("chosen");
+  }
+  const more = element("div", {className: "more"});
+  if (entry.generic) more.append(element("div", {className: "generic", textContent: `${entry.id} = ${entry.generic}`}));
+  if (entry.needs?.length) {
+    more.append("Counts what was found by: ");
+    entry.needs.forEach((id, i) => {
+      const button = element("button", {textContent: by(plan.annotators, id).label, onclick: () => show(id)});
+      button.dataset.key = `${entry.id} ${id}`;
+      more.append(i ? ", " : "", button);
+    });
+  }
+  if (entry.code) {
+    const code = element("details", {open: open.has(entry.id)}, element("summary", {textContent: "Python code"}), element("pre", {textContent: withDocument(entry.code)}));
+    code.dataset.id = entry.id;
+    code.firstChild.dataset.key = `code ${entry.id}`;
+    more.append(code);
+  }
+  if (more.childNodes.length) node.append(more);
+  return node;
+}
+
+function description(entry) {
+  if (entry.unavailable && entry.unavailable !== "language") return `${entry.description} ${entry.unavailable}.`;
+  return entry.description === `${entry.label}.` ? "" : entry.description;
+}
+
+function outcome(entry, result) {
+  const node = element("span", {className: "result"});
+  if (entry.unavailable) node.textContent = entry.unavailable === "language" ? `Only for ${entry.languages.length > 3 ? "other languages" : entry.languages.map(code => languageNames.of(code)).join(", ")}` : "Needs more";
+  else if (!result) node.textContent = "…";
+  else if (result.message) node.textContent = "Did not work";
+  else if (result.kind === "found") node.textContent = result.number === null ? "" : `${result.number} found`;
+  else if (!result.values.length) node.textContent = "No result";
+  else for (const [name, value] of inOrder(result.values)) node.append(...name ? [element("small", {textContent: name}), " "] : [], number(value));
+  node.classList.toggle("old", !!result?.old);
+  return node;
+}
+
+function inOrder(values) {
+  const order = ["min", "mean", "max"];
+  return values.every(([name]) => order.includes(name)) ? [...values].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])) : values;
+}
+
+function show(id) { chosen = id; draw() }
+
+function withDocument(code) {
+  return `from py_lift.preprocessing import Spacy_Preprocessor\n\ncas = Spacy_Preprocessor("${plan.language}").run(text)\n\n${code}`;
+}
+
+/* ---- Features of one's own ---- */
+
+const POS_TYPE = "de.tudarmstadt.ukp.dkpro.core.api.lexmorph.type.pos.POS";
+const quote = text => JSON.stringify(text);
+const isIn = (list, value) => list.some(item => item === value);
+
+// A select that keeps what was chosen by hand, if the new text still has it
+function choice(name, onchange, ...defaults) {
+  const node = element("select", {ariaLabel: name});
+  let picked;
+  node.onchange = () => { picked = node.value; onchange() };
+  node.fill = options => {  // pairs of value and text
+    node.replaceChildren(...options.map(([value, text]) => new Option(text, value)));
+    node.value = [picked, ...defaults].find(value => isIn(options.map(option => option[0]), value)) ?? options[0]?.[0];
+  };
+  return node;
+}
+
+const typeOptions = some => some.map(type => [type.type, type.label]);
+
+// "POS where PosValue is NN", or only "Token". The attribute is a choice only if 'optional'.
+function counter(key, onchange, optional, [type, attribute, value]) {
+  const choices = {type: choice("Type", onchange, type, "Token"), attribute: choice("Attribute", onchange, attribute), value: choice("Value", onchange, value)};
+  for (const [name, node] of Object.entries(choices)) node.dataset.key = `${key} ${name}`;
+  const is = element("span", {textContent: "is"}), where = element("span", {textContent: "where"});
+  return {
+    nodes: [choices.type, where, choices.attribute, is, choices.value],
+    usable: () => optional || types.some(type => Object.keys(type.values).length),
+    update() {
+      const some = optional ? types : types.filter(type => Object.keys(type.values).length);
+      choices.type.fill(typeOptions(some));
+      const type = some.find(type => type.type === choices.type.value);
+      if (!type) return null;
+      const attributes = Object.keys(type.values);
+      choices.attribute.fill([...optional ? [["", "(all)"]] : [], ...attributes.map(name => [name, name])]);
+      where.hidden = choices.attribute.hidden = !attributes.length;
+      const values = type.values[choices.attribute.value];
+      is.hidden = choices.value.hidden = !values;
+      if (!values) return {number: type.number, sources: type.sources, code: `FEL_AnnotationCounter(${quote(type.type)})`};
+      choices.value.fill(values.map(value => [value.value, `${value.value} (${value.number})`]));
+      const found = values.find(value => value.value === choices.value.value);
+      return {...found, code: `FEL_FeatureValueCounter(${quote(type.type)}, ${quote(choices.attribute.value)}, ${quote(found.value)})`};
+    },
+  };
+}
+
+// The form at the end of each group. 'calculate' fills the choices and returns {values, sources, code}.
+function form(id, usable, nodes, calculate) {
+  const result = element("span", {className: "result"}), code = element("pre");
+  const node = element("div", {className: "own"}, element("h3", {textContent: "Make your own"}),
+    element("div", {className: "head"}, element("div", {className: "sentence"}, ...nodes), result),
+    element("div", {className: "more"}, element("div", {className: "generic"}), element("details", {}, element("summary", {textContent: "Python code"}), code)));
+  const update = byHand => {
+    const own = usable() && calculate();
+    if (!own) return;
+    result.replaceChildren(...inOrder(own.values).flatMap(([name, value]) => [...name ? [element("small", {textContent: name}), " "] : [], number(value)]));
+    node.querySelector(".generic").textContent = own.code;
+    const annotators = own.sources.map(source => by(plan.annotators, source)?.code).filter(Boolean).map(code => code.split("\n\n"));
+    const classes = [...new Set(own.code.match(/FEL_\w+/g))].sort();
+    code.textContent = withDocument([
+      [...annotators.map(([line]) => line), `from py_lift.extractors import ${classes.join(", ")}`].join("\n"),
+      [...annotators.map(([, line]) => line), `${own.code}.extract(cas)`].join("\n"),
+    ].join("\n\n"));
+    if (byHand) show(own.sources[0]);
+  };
+  return {node, usable, update: () => update(false), byHand: () => update(true)};
+}
+
+const words = text => element("span", {textContent: text});
+const changed = id => () => OWN[id].byHand();
+const OWN = {};
+{
+  const id = "FEL_AnnotationCounter", type = choice("Type", changed(id), "Token"), different = element("input", {type: "checkbox", checked: true, onchange: changed(id)});
+  type.dataset.key = `${id} type`; different.dataset.key = `${id} different`;
+  OWN[id] = form(id, () => types.length > 0, [words("Number of"), type, element("label", {}, different, "count the same text only once")], () => {
+    type.fill(typeOptions(types));
+    const found = types.find(item => item.type === type.value);
+    return {values: [["", different.checked ? found.different : found.number]], sources: found.sources,
+      code: `${id}(${quote(found.type)}${different.checked ? ", unique=True" : ""})`};
+  });
+}
+{
+  const id = "FEL_FeatureValueCounter", value = counter(id, changed(id), false, [POS_TYPE, "PosValue"]);
+  OWN[id] = form(id, value.usable, [words("Number of"), ...value.nodes], () => {
+    const found = value.update();
+    return {values: [["", found.number]], sources: found.sources, code: found.code};
+  });
+}
+{
+  const id = "FEL_AnnotationRatio";
+  const above = counter(`${id} above`, changed(id), true, ["Structure", "name", "FiniteVerb"]), below = counter(`${id} below`, changed(id), true, ["Sentence", ""]);
+  OWN[id] = form(id, () => types.length > 0, [words("Number of"), ...above.nodes, words("per"), ...below.nodes], () => {
+    const a = above.update(), b = below.update();
+    return {values: [["", a.number / b.number]], sources: [...new Set([...a.sources, ...b.sources])], code: `${id}(${a.code}, ${b.code})`};
+  });
+}
+{
+  const id = "FEL_Length", type = choice("Type", changed(id), "Sentence");
+  type.dataset.key = `${id} type`;
+  OWN[id] = form(id, () => types.length > 0, [words("Length of"), type], () => {
+    type.fill(typeOptions(types));
+    const found = types.find(item => item.type === type.value);
+    return {values: Object.entries(found.length), sources: found.sources, code: `${id}(${quote(found.type)})`};
+  });
+}
+{
+  const id = "FEL_Min_Max_Mean", type = choice("Type", changed(id), "Frequency"), attribute = choice("Attribute", changed(id));
+  type.dataset.key = `${id} type`; attribute.dataset.key = `${id} attribute`;
+  const some = () => types.filter(item => Object.keys(item.numbers).length);
+  OWN[id] = form(id, () => some().length > 0, [words("Values of"), attribute, words("in"), type], () => {
+    type.fill(typeOptions(some()));
+    const found = types.find(item => item.type === type.value);
+    attribute.fill(Object.keys(found.numbers).map(name => [name, name]));
+    return {values: Object.entries(found.numbers[attribute.value]), sources: found.sources, code: `${id}(${quote(found.type)}, ${quote(attribute.value)})`};
+  });
+}
+
+/* ---- Events ---- */
+
+for (const code of Object.keys(EXAMPLES)) $("example").add(new Option(languageNames.of(code), code));
+$("example").add(new Option("own text", ""));
+$("language").add(new Option("detect", ""));
+for (const code of SETTINGS.languages) $("language").add(new Option(languageNames.of(code), code));
+
+$("example").onchange = () => {
+  $("language").value = "";
+  $("text").value = EXAMPLES[$("example").value] ?? "";
+  if ($("text").value) analyse(); else $("text").focus();
+};
+$("text").oninput = () => {
+  $("example").value = "";
+  clearTimeout(timer);
+  timer = setTimeout(analyse, 400);
+};
+$("language").onchange = analyse;
+$("search").oninput = $("all").onchange = draw;
+for (const button of $("styles").children) button.onclick = () => { styleOf[chosen] = button.dataset.style; draw() };
+for (const tab of ["find", "count"]) $(`tab-${tab}`).onclick = () => { step = tab; draw() };
+document.querySelector("[role=tablist]").onkeydown = event => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  step = step === "find" ? "count" : "find";
+  $(`tab-${step}`).focus();
+  draw();
+};
+
+$("example").value = navigator.language.startsWith("de") ? "de" : "en";
+$("text").value = EXAMPLES[$("example").value];
+analyse();
+</script>
+</body>
+</html>

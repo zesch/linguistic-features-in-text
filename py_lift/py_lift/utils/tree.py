@@ -15,6 +15,23 @@ from py_lift.dkpro import *
 
 logger = logging.getLogger(__name__)
 
+@contextlib.contextmanager
+def fast_udapi():
+    """
+    Within this block, udapi does not clean up the whole memory every time it reads something.
+
+    For single sentences, that takes much longer than everything else. udapi leaves it out if the garbage
+    collection is off.
+    """
+    was_enabled = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if was_enabled:
+            gc.enable()
+
+
 class TreeBuilder:
 
     def draw(self, tree: Node) -> str:
@@ -26,15 +43,8 @@ class TreeBuilder:
 
     def build_tree(self, cas: Cas, sent: FeatureStructure) -> Node:
         udapi_doc = Document()
-        # udapi cleans up the whole memory after reading, unless the garbage collection is off.
-        # For single sentences, that takes much longer than everything else.
-        was_enabled = gc.isenabled()
-        gc.disable()
-        try:
+        with fast_udapi():
             udapi_doc.from_conllu_string(cas_to_str(cas, sent))
-        finally:
-            if was_enabled:
-                gc.enable()
         if len(udapi_doc.bundles) > 1:
             raise ValueError("Multiple bundles per sentence are not supported.")
 

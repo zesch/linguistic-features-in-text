@@ -98,7 +98,7 @@ class FEL_TextstatReadabilityScore(FEL_ReadabilityScore):
             raise ValueError(f"Textstat does not support the language '{language}'.") from exc
 
 @supported_languages('en', 'de', 'es', 'fr', 'it', 'nl', 'ru')
-@describes("Readability")
+@describes("Readability", label="Flesch reading ease")
 class FE_TextstatFleschIndex(FEL_TextstatReadabilityScore):
     """Flesch reading ease. Higher values mean easier texts."""
 
@@ -111,7 +111,7 @@ class FE_TextstatFleschIndex(FEL_TextstatReadabilityScore):
         )
 
 @supported_languages('en', 'pl')
-@describes("Readability")
+@describes("Readability", label="Gunning fog index")
 class FE_TextstatGunningFog(FEL_TextstatReadabilityScore):
     """Gunning fog index: years of schooling needed to understand the text."""
 
@@ -124,7 +124,7 @@ class FE_TextstatGunningFog(FEL_TextstatReadabilityScore):
         )
 
 @supported_languages('en')
-@describes("Readability")
+@describes("Readability", label="Flesch-Kincaid grade level")
 class FE_TextstatFleschKincaidGrade(FEL_TextstatReadabilityScore):
     """Flesch-Kincaid grade level: US school grade needed to understand the text."""
 
@@ -136,7 +136,7 @@ class FE_TextstatFleschKincaidGrade(FEL_TextstatReadabilityScore):
             **kwargs
         )
 @supported_languages('en')
-@describes("Readability")
+@describes("Readability", label="SMOG index")
 class FE_TextstatSmogIndex(FEL_TextstatReadabilityScore):
     """SMOG index: US school grade needed to understand the text. Meant for texts of at least 30 sentences."""
 
@@ -148,7 +148,7 @@ class FE_TextstatSmogIndex(FEL_TextstatReadabilityScore):
             **kwargs
         )  
 @supported_languages('en')
-@describes("Readability")
+@describes("Readability", label="Automated readability index")
 class FE_TextstatAutomatedReadabilityIndex(FEL_TextstatReadabilityScore):
     """Automated readability index: US school grade needed to understand the text."""
 
@@ -161,7 +161,7 @@ class FE_TextstatAutomatedReadabilityIndex(FEL_TextstatReadabilityScore):
         )
 
 @supported_languages('en')
-@describes("Readability")
+@describes("Readability", label="Coleman-Liau index")
 class FE_TextstatColemanLiauIndex(FEL_TextstatReadabilityScore):
     """Coleman-Liau index: US school grade needed to understand the text."""
 
@@ -173,7 +173,7 @@ class FE_TextstatColemanLiauIndex(FEL_TextstatReadabilityScore):
             **kwargs
         )
 @supported_languages('en')
-@describes("Readability")
+@describes("Readability", label="Linsear Write formula")
 class FE_TextstatLinsearWriteFormula(FEL_TextstatReadabilityScore):
     """Linsear Write formula: US school grade needed to understand the text."""
 
@@ -186,7 +186,7 @@ class FE_TextstatLinsearWriteFormula(FEL_TextstatReadabilityScore):
         )
 
 @supported_languages('en')
-@describes("Readability")
+@describes("Readability", label="Dale-Chall readability score")
 class FE_TextstatDaleChallReadabilityScore(FEL_TextstatReadabilityScore):
     """Dale-Chall readability score, based on a list of familiar words. Higher values mean harder texts."""
 
@@ -199,7 +199,7 @@ class FE_TextstatDaleChallReadabilityScore(FEL_TextstatReadabilityScore):
         )
 
 @supported_languages('en')
-@describes("Readability")
+@describes("Readability", label="Spache readability score")
 class FE_TextstatSpacheReadability(FEL_TextstatReadabilityScore):
     """Spache readability score: US school grade, for texts for young children."""
 
@@ -212,7 +212,7 @@ class FE_TextstatSpacheReadability(FEL_TextstatReadabilityScore):
         )
 
 @supported_languages('en')
-@describes("Readability")
+@describes("Readability", label="McAlpine EFLAW score")
 class FE_TextstatMcAlpineEFLAW(FEL_TextstatReadabilityScore):
     """McAlpine EFLAW score, for readers who learn English. Lower values mean easier texts."""
 
@@ -224,7 +224,7 @@ class FE_TextstatMcAlpineEFLAW(FEL_TextstatReadabilityScore):
             **kwargs
         )
 @supported_languages('es')
-@describes("Readability")
+@describes("Readability", label="Fernández Huerta index")
 class FE_TextstatFernandezHuerta(FEL_TextstatReadabilityScore):
     """Fernández Huerta index for Spanish. Higher values mean easier texts."""
 
@@ -237,7 +237,7 @@ class FE_TextstatFernandezHuerta(FEL_TextstatReadabilityScore):
         )
 
 @supported_languages('es')
-@describes("Readability")
+@describes("Readability", label="Szigriszt-Pazos index")
 class FE_TextstatSzigrisztPazos(FEL_TextstatReadabilityScore):
     """Szigriszt-Pazos index for Spanish. Higher values mean easier texts."""
 
@@ -250,7 +250,7 @@ class FE_TextstatSzigrisztPazos(FEL_TextstatReadabilityScore):
         )
     
 @supported_languages('es')
-@describes("Readability")
+@describes("Readability", label="Gutiérrez de Polini index")
 class FE_TextstatGutierrezPolini(FEL_TextstatReadabilityScore):
     """Gutiérrez de Polini index for Spanish. Higher values mean easier texts."""
 
@@ -263,7 +263,7 @@ class FE_TextstatGutierrezPolini(FEL_TextstatReadabilityScore):
         )
 
 @supported_languages('es')
-@describes("Readability")
+@describes("Readability", label="Crawford formula")
 class FE_TextstatCrawford(FEL_TextstatReadabilityScore):
     """Crawford formula for Spanish: years of schooling needed to understand the text."""
 
@@ -276,7 +276,7 @@ class FE_TextstatCrawford(FEL_TextstatReadabilityScore):
         )
 
 @supported_languages('ar')
-@describes("Readability")
+@describes("Readability", label="Osman score")
 class FE_TextstatOsman(FEL_TextstatReadabilityScore):
     """Osman score for Arabic. Higher values mean easier texts."""
 
@@ -289,7 +289,7 @@ class FE_TextstatOsman(FEL_TextstatReadabilityScore):
         )
  
 @supported_languages('it')
-@describes("Readability")
+@describes("Readability", label="Gulpease index")
 class FE_TextstatGulpeaseIndex(FEL_TextstatReadabilityScore):
     """Gulpease index for Italian. Higher values mean easier texts."""
 
@@ -302,7 +302,7 @@ class FE_TextstatGulpeaseIndex(FEL_TextstatReadabilityScore):
         )
 
 @supported_languages('de')
-@describes("Readability")
+@describes("Readability", label="Wiener Sachtextformel")
 class FE_TextstatWienerSachtextformel_1(FEL_TextstatReadabilityScore):
     """First Wiener Sachtextformel for German: school grade for which the text is suitable, from 4 to 15."""
 

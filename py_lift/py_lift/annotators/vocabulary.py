@@ -16,7 +16,7 @@ from py_lift.utils.resources import resource_path
 
 
 @supported_languages('de', 'en')
-@describes("Vocabulary", requires="a download on first use", creates={T_ABSTRACTNESS: ["value"]})
+@describes("Vocabulary", label="Abstract and concrete words", requires="a download on first use", creates={T_ABSTRACTNESS: ["value"]})
 class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
     """
     Adds a rating of how abstract or concrete a word is to each lemma that is in the list.
@@ -52,7 +52,7 @@ class SE_AbstractnessAnnotator(SEL_BaseAnnotator):
 
 
 @supported_languages('en')
-@describes("Vocabulary", requires="your own copy of the EVP list", creates={T_EVP_CEFR: ["level", "pos"]})
+@describes("Vocabulary", label="CEFR levels", requires="your own copy of the EVP list", creates={T_EVP_CEFR: ["level", "pos"]})
 class SE_EvpCefrAnnotator(SEL_BaseAnnotator):
     """
     Annotates words and phrases with their CEFR level from the English Vocabulary Profile (EVP).
