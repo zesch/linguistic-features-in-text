@@ -21,7 +21,7 @@ from py_lift.annotators.api import SEL_BaseAnnotator
 from py_lift.annotators.spelling import SE_SpellErrorAnnotator
 from py_lift.annotators.vocabulary import SE_AbstractnessAnnotator, SE_EvpCefrAnnotator
 from py_lift.catalog import languages_of, name_for_counting, requirements_of
-from py_lift.dkpro import T_DEP, T_FEATURE, T_LEMMA, T_NOUN_CHUNK, T_POS, T_SENT, T_STRUCTURE, T_TOKEN
+from py_lift.dkpro import T_DEP, T_FEATURE, T_LEMMA, T_MORPH_FEATURES, T_NOUN_CHUNK, T_POS, T_SENT, T_STRUCTURE, T_TOKEN
 from py_lift.downloads import available_downloads
 from py_lift.extractors import (
     FEL_AnnotationCounter,
@@ -55,6 +55,7 @@ PREPROCESSING = [
     ("Tokens", "Words and punctuation marks.", T_TOKEN, None),
     ("Parts of speech", "Tag of each token, in the tagset of the language. The colors show the coarse tags, which are the same for all languages.", T_POS, "PosValue"),
     ("Lemmas", "Basic form of each token.", T_LEMMA, "value"),
+    ("Morphology", "Grammatical features of each token, such as case, number and tense.", T_MORPH_FEATURES, "value"),
     ("Noun phrases", "Nouns with the words that belong to them.", T_NOUN_CHUNK, None),
 ]
 PREPROCESSED = {**{type_name: label for label, _, type_name, _ in PREPROCESSING}, T_DEP: "Dependencies"}
@@ -236,7 +237,9 @@ def analyse(text: str, language: str) -> Iterator[dict]:
 
 def _basics(cas: Cas) -> Iterator[dict]:
     for label, _, type_name, attribute in PREPROCESSING:
-        yield _found(label, cas, cas.select(type_name), attribute)
+        # Tokens without morphological features, such as most prepositions, have no value to show
+        shown = [a for a in cas.select(type_name) if type_name != T_MORPH_FEATURES or a.value]
+        yield _found(label, cas, shown, attribute)
     html = DependencyVisualizer(strict=False).build(cas).to_html()
     yield {"kind": "found", "id": "Dependencies", "number": None, "views": {"tree": html}}
 

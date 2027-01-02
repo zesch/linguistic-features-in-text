@@ -22,7 +22,7 @@ It also makes the number of features less important. "Average number of … per 
 
 A direct solution would count all tokens with the tags `MD`, `VBD`, `VBP` or `VBZ`. That only works for English texts with one particular tagset, and the verbs themselves are lost.
 
-In LiFT, the tags are in a [list for each language](../shared_resources/resources/finite_verb_postags), and `SE_FiniteVerbAnnotator` marks the verbs. A general class then calculates the ratio:
+In LiFT, `SE_FiniteVerbAnnotator` marks the verbs. It uses the morphological features of the preprocessing, which have the same names in all languages. A general class then calculates the ratio:
 
 ```python
 from py_lift.annotators.lists import SE_FiniteVerbAnnotator
@@ -43,7 +43,9 @@ FEL_AnnotationRatio(finite_verbs, sentences).extract(cas)
 print(df_features(cas))
 ```
 
-The same code works for English and Slovenian. Only the text and the language of the preprocessor change.
+The same code works for English, French and Slovenian. Only the text and the language of the preprocessor change.
+
+`SE_FiniteVerbAnnotator(method="list")` shows how far a simple list gets: it marks all words whose tag is in a [list for each language](../shared_resources/resources/finite_verb_postags). The [results](accuracy.md) are similar in German and English.
 
 ### Where the separation ends
 

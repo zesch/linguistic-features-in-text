@@ -4,6 +4,7 @@ import pytest
 from pathlib import Path
 from py_lift.annotators.api import UnsupportedLanguageError
 from py_lift.utils.core import load_lift_typesystem
+from py_lift.tests.saved_input import load_saved
 from py_lift.tests.util import construct_cas, assert_annotations
 from py_lift.tests.lift_fixtures import *
 from py_lift.dkpro import T_SENT
@@ -22,7 +23,7 @@ def test_finite_verbs_annotator():
 
     cas = construct_cas(ts, tokens, lemmas, pos_tags)
 
-    SE_FiniteVerbAnnotator("de").process(cas)
+    SE_FiniteVerbAnnotator("de", method="list").process(cas)
 
     assert len(cas.select("org.lift.type.Structure")) == 2
     results = [
@@ -39,7 +40,7 @@ def test_finite_verbs_annotator():
 def test_english_modal_verbs_are_finite():
     tokens = ["She", "can", "swim", "and", "has", "won", "."]
     cas = construct_cas(load_lift_typesystem(), tokens, tokens, ["PRP", "MD", "VB", "CC", "VBZ", "VBN", "."])
-    SE_FiniteVerbAnnotator("en").process(cas)
+    SE_FiniteVerbAnnotator("en", method="list").process(cas)
     assert [s.get_covered_text() for s in cas.select("org.lift.type.Structure")] == ["can", "has"]
 
 
@@ -153,7 +154,7 @@ def _create_cas(tokens, pos_tags, language):
     return cas
 
 def test_language_is_taken_from_each_document():
-    annotator = SE_FiniteVerbAnnotator()
+    annotator = SE_FiniteVerbAnnotator(method="list")
     documents = [
         (["Ich", "bin"], ["PPER", "VAFIN"], "de"),
         (["He", "runs"], ["PRP", "VBZ"], "en"),
@@ -173,9 +174,41 @@ def test_document_without_language(language):
         SE_FiniteVerbAnnotator().process(cas)
 
 def test_document_with_unsupported_language():
-    cas = _create_cas(["Je", "suis"], ["PRON", "AUX"], "fr")
-    with pytest.raises(UnsupportedLanguageError, match="'fr'"):
+    cas = _create_cas(["Ben", "geldim"], ["Pers", "Verb"], "tr")
+    with pytest.raises(UnsupportedLanguageError, match="'tr'"):
         SE_FiniteVerbAnnotator().process(cas)
+
+
+def _marked(name, **arguments):
+    cas = load_saved(name)
+    SE_FiniteVerbAnnotator(**arguments).process(cas)
+    return [s.get_covered_text() for s in cas.select("org.lift.type.Structure")]
+
+
+@pytest.mark.parametrize("name, expected", [
+    ("de_example", ["bin", "sehe"]), ("en_noun_phrases", ["buys"]), ("fr_noun_phrases", ["achète"]),
+])
+def test_finite_verbs_from_morphology(name, expected):
+    assert _marked(name) == expected
+
+
+def test_finite_verbs_from_list():
+    assert _marked("de_example", method="list") == ["bin", "sehe"]
+    with pytest.raises(UnsupportedLanguageError, match="no list for language 'fr'"):
+        _marked("fr_noun_phrases", method="list")
+    with pytest.raises(UnsupportedLanguageError, match="no list for language 'fr'"):
+        SE_FiniteVerbAnnotator("fr", method="list")
+    with pytest.raises(ValueError, match="Unknown method 'lists'"):
+        SE_FiniteVerbAnnotator(method="lists")
+
+
+def test_finite_verbs_need_morphology():
+    """Without it, the result would be wrong, not empty."""
+    with pytest.raises(ValueError, match="no morphological features.*method='list'"):
+        SE_FiniteVerbAnnotator().process(_create_cas(["Ich", "bin"], ["PPER", "VAFIN"], "de"))
+    empty = _create_cas([], [], "de")
+    SE_FiniteVerbAnnotator().process(empty)
+    assert not empty.select("org.lift.type.Structure")
 
 def test_read_list_without_language():
     with pytest.raises(ValueError, match="read_list_for"):

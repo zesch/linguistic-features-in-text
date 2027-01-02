@@ -81,7 +81,7 @@ def test_languages_are_limited_by_the_annotators():
     assert languages_of(FE_TokenCount) == frozenset()
     assert languages_of(FE_EasyWordRatio) == {"en"}
 
-    @supported_languages("de", "en", "fr")
+    @supported_languages("de", "en", "tr")
     @describes("Vocabulary", needs=[SE_FiniteVerbAnnotator])
     class Both:
         pass

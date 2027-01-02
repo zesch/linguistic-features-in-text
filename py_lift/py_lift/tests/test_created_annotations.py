@@ -20,7 +20,7 @@ from py_lift.annotators.pos import SE_CoarsePosTagAnnotator
 from py_lift.annotators.stage import SE_StageAnnotator
 from py_lift.annotators.vocabulary import SE_AbstractnessAnnotator, SE_EvpCefrAnnotator
 from py_lift.catalog import name_for_counting
-from py_lift.dkpro import T_FEATURE, T_POS, T_SENT, T_STRUCTURE
+from py_lift.dkpro import T_FEATURE, T_MORPH_FEATURES, T_POS, T_SENT, T_STRUCTURE
 from py_lift.extractors import FEL_AnnotationCounter, FEL_Min_Max_Mean
 from py_lift.tests.saved_input import load_saved
 from py_lift.tests.stage_fixtures import build_german_ctok_cas
@@ -138,6 +138,7 @@ def test_ratio_example_of_the_tutorial():
     section = TUTORIAL.read_text(encoding="utf-8").split("## Count what you need")[1]
     code = re.search(r"```python\n(.*?)```", section, re.DOTALL).group(1)
     cas = words("Das ist einex Beispiel .", "PDS VAFIN ART NN $.")
+    cas.add(cas.typesystem.get_type(T_MORPH_FEATURES)(begin=4, end=7, verbForm="Fin"))
     SE_SpellErrorAnnotator().process(cas)
     exec(code, {"cas": cas})
 
