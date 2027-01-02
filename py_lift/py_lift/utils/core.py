@@ -287,6 +287,10 @@ def format_value(value, decimals=4):
     return str(value)
 
 
+def single_spaced(text: str) -> str:
+    """Replace line breaks, tabs and repeated spaces by one space."""
+    return " ".join(text.split())
+
 def is_digits_or_punct(s: str) -> bool:
     """Check if string contains only digits, punctuation and symbols, including Unicode characters such as „ – … €."""
     return bool(s) and all(c.isdecimal() or unicodedata.category(c)[0] in "PS" for c in s)

@@ -1,10 +1,11 @@
 
 import pytest
 from py_lift.utils.core import load_lift_typesystem
-from cassis import Cas
+from cassis import Cas, load_cas_from_xmi
 from py_lift.preprocessing import Spacy_Preprocessor
 from py_lift.dkpro import T_TOKEN, T_POS, T_DEP, T_SENT, T_NOUN_CHUNK, T_FEATURE
-from py_lift.extractors import FE_NounPhrasesPerSentence
+from py_lift.extractors import FE_NounPhrasesPerSentence, FEL_AnnotationCounter, FEL_Length
+from py_lift.utils.conllu import cas_to_str
 from py_lift.tests.saved_input import FOLDER, TEXTS, load_saved, preprocess
 
 def test_undetected_language_is_reported():
@@ -23,18 +24,56 @@ def test_model_name_needs_a_language():
     ("Der Titel\nDas ist gut.", "Der Titel Das ist gut."),
     ("eine Zeile\r\nnoch eine", "eine Zeile noch eine"),
     ("Absatz eins.\n\n\tAbsatz  zwei.\n", "Absatz eins. Absatz zwei."),
-    ("ohne\x00 Steuer\x07zeichen", "ohne Steuerzeichen"),
     (" \n ", ""),
 ])
-def test_line_breaks_separate_words(text, expected):
-    assert Spacy_Preprocessor()._clean_string(text) == expected
+def test_single_spaced_text_knows_its_positions(text, expected):
+    cleaned, positions = Spacy_Preprocessor._single_spaced(text)
+    assert cleaned == expected
+    assert len(positions) == len(cleaned)
+    assert all(char == " " or text[position] == char for char, position in zip(cleaned, positions))
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Titel\r\n\n\tText  mit\nZeilen ", "Titel\r\n\n\tText  mit\nZeilen "),
+    ("ohne\x00 Steuer\x07zeichen", "ohne Steuerzeichen"),
+    ("Seite eins\x0cSeite zwei", "Seite eins Seite zwei"),
+])
+def test_stored_text_survives_saving(text, expected):
+    cas = Cas(load_lift_typesystem())
+    cas.sofa_string = Spacy_Preprocessor._storable(text)
+    assert cas.sofa_string == expected
+    assert load_cas_from_xmi(cas.to_xmi(), cas.typesystem).sofa_string == expected
+
+
+TEXT_WITH_LINES = "Mein  Ferientag\n\nIch war mit meiner\nFamilie am Meer.\r\n\tEs war sehr schön.\n"
 
 
 @pytest.mark.requires_models
-def test_words_of_several_lines_are_separate_tokens():
-    cas = Spacy_Preprocessor("de").run("Mein Ferientag\n\nIch war mit meiner Familie\nam Meer.")
+def test_positions_refer_to_the_original_text():
+    cas = Spacy_Preprocessor("de").run(TEXT_WITH_LINES)
+    assert cas.sofa_string == TEXT_WITH_LINES
     tokens = [token.get_covered_text() for token in cas.select(T_TOKEN)]
-    assert tokens == ["Mein", "Ferientag", "Ich", "war", "mit", "meiner", "Familie", "am", "Meer", "."]
+    assert tokens == ["Mein", "Ferientag", "Ich", "war", "mit", "meiner", "Familie", "am", "Meer", ".",
+                      "Es", "war", "sehr", "schön", "."]
+    assert [s.get_covered_text() for s in cas.select(T_SENT)][-1] == "Es war sehr schön."
+    assert "meiner\nFamilie" in [chunk.get_covered_text() for chunk in cas.select(T_NOUN_CHUNK)]
+
+
+@pytest.mark.requires_models
+def test_line_breaks_do_not_change_the_analysis():
+    preprocessor = Spacy_Preprocessor("de")
+    results = []
+    for text in (TEXT_WITH_LINES, " ".join(TEXT_WITH_LINES.split())):
+        cas = preprocessor.run(text)
+        for extractor in (FEL_Length(T_SENT), FEL_Length(T_NOUN_CHUNK), FEL_AnnotationCounter(T_NOUN_CHUNK, unique=True)):
+            extractor.extract(cas)
+        results.append((
+            [(pos.PosValue, pos.get_covered_text()) for pos in cas.select(T_POS)],
+            [(dep.DependencyType, dep.Governor.id, dep.Dependent.id) for dep in cas.select(T_DEP)],
+            [(feature.name, feature.value) for feature in cas.select(T_FEATURE)],
+            [cas_to_str(cas, sentence).splitlines()[1] for sentence in cas.select(T_SENT)],
+        ))
+    assert results[0] == results[1]
 
 
 @pytest.mark.requires_models

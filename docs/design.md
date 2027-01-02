@@ -56,7 +56,7 @@ The same code works for English and Slovenian. Only the text and the language of
 Every structure has a start and an end in the text, counted in characters. This also covers structures that are smaller or larger than a word.
 
 - The original text is never changed by annotators. Structures are stored next to it, so they can overlap.
-- Positions refer to the text of the document (`cas.sofa_string`). `Spacy_Preprocessor` first replaces line breaks, tabs and repeated spaces by one space, and removes other control characters, so positions can differ from those in your file.
+- Positions refer to the text of the document (`cas.sofa_string`). `Spacy_Preprocessor` keeps line breaks, tabs and repeated spaces there, so the positions are also those in your file. Only other control characters are removed, because XMI files cannot contain them.
 - In Python, positions count Unicode code points. A character that you see as one, such as some emojis, can consist of several.
 - Features belong to the whole document and have no position.
 

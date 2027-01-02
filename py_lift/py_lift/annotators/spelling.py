@@ -9,7 +9,7 @@ from py_lift.annotators.api import SEL_BaseAnnotator
 from py_lift.catalog import describes
 from py_lift.decorators import supported_languages
 from py_lift.dkpro import T_ANOMALY, T_RWSE, T_SENT, T_SUGGESTION, T_TOKEN
-from py_lift.utils.core import is_digits_or_punct
+from py_lift.utils.core import is_digits_or_punct, single_spaced
 
 
 @supported_languages('en', 'es', 'fr', 'pt', 'de', 'it', 'ru', 'ar', 'eu', 'lv', 'nl')
@@ -109,8 +109,8 @@ class SE_RWSE_Annotator(SEL_BaseAnnotator):
                     prefix = text_str[:begin]
                     suffix = text_str[end:]
 
-                    # Ensure proper spacing around mask token
-                    masked_sentence = f"{prefix.rstrip()} {self.mask} {suffix.lstrip()}"
+                    # One space around the mask token, and no line breaks
+                    masked_sentence = single_spaced(f"{prefix} {self.mask} {suffix}")
 
                     corrected, certainty, _ = self.checker.correct(token_str, masked_sentence, self.magnitude)
 
