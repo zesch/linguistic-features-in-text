@@ -38,6 +38,7 @@ def main(wheel: str) -> None:
             assert SE_FiniteVerbAnnotator(language).read_list()
         for language in ("en", "de"):
             assert SE_AuxiliaryVerbAnnotator(language).read_list()
+            assert SE_FiniteVerbAnnotator(language, method="words").read_list()
             assert SE_ConnectivesAnnotator(language).read_list()
         assert SE_ModalVerbAnnotator("de").read_list()
         assert SE_NominalizationAnnotator("de").read_list()

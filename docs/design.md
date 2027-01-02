@@ -45,7 +45,7 @@ print(df_features(cas))
 
 The same code works for English, French and Slovenian. Only the text and the language of the preprocessor change.
 
-`SE_FiniteVerbAnnotator(method="list")` shows how far a simple list gets: it marks all words whose tag is in a [list for each language](../shared_resources/resources/finite_verb_postags). The [results](accuracy.md) are similar in German and English.
+There are also two simpler methods. `SE_FiniteVerbAnnotator(method="tags")` marks all words whose tag is in a [list for each language](../shared_resources/resources/finite_verb_postags), and `method="words"` all words that are [in a list themselves](../shared_resources/resources/finite_verbs). [How far does a list get?](lists.md) compares them, and you can try out your own list.
 
 ### Where the separation ends
 

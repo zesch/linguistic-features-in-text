@@ -1,0 +1,47 @@
+/* More space than for texts, as there is no table of contents on the right */
+.content:has(#list-page) { width: 62em; max-width: 100%; }
+
+#list-page {
+    --lp-you: #257de0;
+    --lp-tags: #f47230;
+    --lp-words: #00b894;
+    margin: 1.5rem 0 2.5rem;
+}
+body[data-theme="dark"] #list-page { --lp-you: #338ced; --lp-tags: #e76624; --lp-words: #00a888; }
+@media (prefers-color-scheme: dark) {
+    body:not([data-theme="light"]) #list-page { --lp-you: #338ced; --lp-tags: #e76624; --lp-words: #00a888; }
+}
+#list-page button, #list-page select, #list-page input {
+    font: inherit;
+    color: var(--color-foreground-primary);
+    background: var(--color-background-primary);
+    border: 1px solid var(--color-foreground-muted);
+    border-radius: 0.4rem;
+    padding: 0.3rem 0.6rem;
+}
+#list-page button { cursor: pointer; }
+#list-page button:hover { background: var(--color-background-hover); }
+#list-page :focus-visible { outline: 2px solid var(--lp-you); outline-offset: 2px; }
+#list-page h2 { font-size: 1.15rem; margin: 0 0 0.5rem; padding: 0; }
+#list-page .lp-choices { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; margin-bottom: 1rem; }
+#list-page .lp-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1rem; margin-bottom: 1rem; }
+#list-page .lp-box { border: 1px solid var(--color-background-border); border-radius: 0.6rem; padding: 1rem; min-width: 0; }
+#list-page .lp-entries { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.3rem; max-height: 15rem; overflow: auto; margin: 0.7rem 0; padding: 2px; }
+#list-page .lp-entries button { padding: 0.1rem 0.5rem; border-color: var(--color-background-border); }
+#list-page .lp-entries button.lp-unknown { color: var(--color-foreground-muted); border-style: dashed; }
+#list-page .lp-add { display: flex; gap: 0.4rem; }
+#list-page .lp-add input { flex: 1; min-width: 0; }
+#list-page .lp-buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+#list-page .lp-note { color: var(--color-foreground-secondary); font-size: 0.9rem; min-height: 1.4em; margin: 0.4rem 0; }
+#list-page svg { display: block; width: 100%; height: auto; overflow: visible; }
+#list-page svg text { fill: var(--color-foreground-secondary); font-size: 13px; }
+#list-page svg .lp-name { fill: var(--color-foreground-primary); font-weight: 600; }
+#list-page svg .lp-name, #list-page svg .lp-halo { stroke: var(--color-background-primary); stroke-width: 4px; paint-order: stroke; }
+#list-page .lp-grid { stroke: var(--color-background-border); }
+#list-page .lp-leader { stroke: var(--color-foreground-muted); }
+#list-page table { width: 100%; border-collapse: collapse; margin: 0; }
+#list-page th, #list-page td { text-align: left; padding: 0.3rem 0.5rem 0.3rem 0; border-bottom: 1px solid var(--color-background-border); vertical-align: top; }
+#list-page .lp-number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#list-page td small { color: var(--color-foreground-secondary); }
+#list-page td button { padding: 0.05rem 0.5rem; }
+#list-page pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow: auto; }
