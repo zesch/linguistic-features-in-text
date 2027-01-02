@@ -36,6 +36,13 @@ def test_finite_verbs_annotator():
         value_attr="name"
     )
     
+def test_english_modal_verbs_are_finite():
+    tokens = ["She", "can", "swim", "and", "has", "won", "."]
+    cas = construct_cas(load_lift_typesystem(), tokens, tokens, ["PRP", "MD", "VB", "CC", "VBZ", "VBN", "."])
+    SE_FiniteVerbAnnotator("en").process(cas)
+    assert [s.get_covered_text() for s in cas.select("org.lift.type.Structure")] == ["can", "has"]
+
+
 def test_modal_verbs_annotator():
     ts = load_lift_typesystem()
     cas = Cas(typesystem=ts)
