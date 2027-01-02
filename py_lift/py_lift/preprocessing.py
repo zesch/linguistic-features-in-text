@@ -1,8 +1,10 @@
 import logging
 import re
 import unicodedata
+from typing import Iterator
+
 from cassis import Cas
-from spacy.tokens import Doc
+from spacy.tokens import Doc, Span
 from py_lift.dkpro import T_TOKEN, T_SENT, T_POS, T_DEP, T_LEMMA, T_NOUN_CHUNK
 from py_lift.model_setup import DEFAULT_SPACY_MODELS, ensure_spacy_model
 from py_lift.utils.core import detect_language, get_lift_typesystem
@@ -105,6 +107,22 @@ class Spacy_Preprocessor:
             return nlp("".join(paragraphs))
         return Doc.from_docs(list(nlp.pipe(paragraphs)), ensure_whitespace=True)
 
+    @staticmethod
+    def _noun_chunks(doc: Doc) -> Iterator[Span]:
+        """
+        Yield the noun phrases, like ``doc.noun_chunks``, which fails for some Turkish texts.
+
+        spaCy cuts off the conjunction at the beginning of a phrase, as in "ve Ayşe". Without a conjunction, as in
+        a list with commas, the phrase can begin at its end or even after it. It then begins at its first word.
+        """
+        for start, end, label in doc.noun_chunks_iterator(doc):
+            if start >= end:
+                noun = doc[end - 1]
+                while noun.dep_ == "flat":  # the second part of a name
+                    noun = noun.head
+                start = noun.left_edge.i
+            yield Span(doc, start, end, label=label)
+
     def run(self, text) -> Cas:
         self.cas = Cas(self.ts)
 
@@ -175,7 +193,7 @@ class Spacy_Preprocessor:
         # spaCy does not support noun phrases for all languages, e.g. not for Slovenian
         if doc.vocab.get_noun_chunks is not None:
             NC = self.ts.get_type(T_NOUN_CHUNK)
-            for chunk in doc.noun_chunks:
+            for chunk in self._noun_chunks(doc):
                 self.cas.add(NC(**place(chunk.start_char, chunk.end_char), chunkValue=chunk.label_))
 
         return self.cas

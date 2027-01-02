@@ -29,6 +29,7 @@ TREEBANKS = {
     "en": ("English-EWT", "en_ewt"),
     "fr": ("French-GSD", "fr_gsd"),
     "sl": ("Slovenian-SSJ", "sl_ssj"),
+    "tr": ("Turkish-BOUN", "tr_boun"),
 }
 SENTENCES = 2000  # a random sample, if the treebank has more
 PER_DOCUMENT = 100

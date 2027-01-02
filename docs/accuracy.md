@@ -34,21 +34,21 @@ The columns "with checked tags" use the tags of the treebank instead of those of
 | English | 23,762 | 93.2% | – |
 | French | 9,650 | 94.2% | – |
 | Slovenian | 25,344 | 97.2% | – |
+| Turkish | 11,768 | 87.7% | – |
 
 In German, the tags also differ because our mapping follows other rules. *Nicht* and *zu* before an infinitive are `X`, not `PART`, and words such as *dieser* in *dieser Hund* are `PRON`, not `DET`.
 
 ## What the numbers do not show
 
-- **Texts:** German are technology news, English are texts from the web, French and Slovenian are mixed. Other texts can give other results, in particular texts of learners.
+- **Texts:** German are technology news, English are texts from the web, French, Slovenian and Turkish are mixed. Other texts can give other results, in particular texts of learners.
 - **Sentences:** the texts were already split into sentences.
-- **Slovenian:** the spaCy model was trained on an earlier version of the same treebank, so the results may be too good.
+- **Slovenian and Turkish:** the spaCy models were trained on earlier versions of the same treebanks, so the results may be too good.
 - **Finite and modal verbs in German:** the treebank is based on the same tagset as our lists, so the results with checked tags are good for that reason.
-- **Turkish** is missing, because the preprocessing fails for some of the sentences.
 - **Not compared yet:** connectives, nominalizations, spelling errors, stages, noun phrases and the syntax features.
 
 ## How it was done
 
-Up to 2,000 sentences per language, chosen at random, from release 2.19 of the treebanks [German HDT](https://universaldependencies.org/treebanks/de_hdt/index.html), [English EWT](https://universaldependencies.org/treebanks/en_ewt/index.html), [French GSD](https://universaldependencies.org/treebanks/fr_gsd/index.html) and [Slovenian SSJ](https://universaldependencies.org/treebanks/sl_ssj/index.html), with the spaCy models that LiFT uses by default. The script also shows the most frequent differences:
+Up to 2,000 sentences per language, chosen at random, from release 2.19 of the treebanks [German HDT](https://universaldependencies.org/treebanks/de_hdt/index.html), [English EWT](https://universaldependencies.org/treebanks/en_ewt/index.html), [French GSD](https://universaldependencies.org/treebanks/fr_gsd/index.html), [Slovenian SSJ](https://universaldependencies.org/treebanks/sl_ssj/index.html) and [Turkish BOUN](https://universaldependencies.org/treebanks/tr_boun/index.html), with the spaCy models that LiFT uses by default. The script also shows the most frequent differences:
 
 ```bash
 cd py_lift
