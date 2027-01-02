@@ -1,5 +1,7 @@
 
 import pytest
+import spacy
+from spacy.tokens import Doc
 from py_lift.utils.core import load_lift_typesystem
 from cassis import Cas, load_cas_from_xmi
 from py_lift.preprocessing import BLANK_LINES, Spacy_Preprocessor
@@ -239,6 +241,31 @@ NOUN_PHRASES = [
 @pytest.mark.parametrize("name, expected", NOUN_PHRASES)
 def test_noun_phrases(name, expected):
     assert [nc.get_covered_text() for nc in preprocess(name).select(T_NOUN_CHUNK)] == expected
+
+def turkish_doc(words, heads, deps, pos):
+    return Doc(spacy.blank("tr").vocab, words=words, heads=heads, deps=deps, pos=pos)
+
+@pytest.mark.parametrize("doc, expected", [
+    # Lists without a conjunction: spaCy returns an empty phrase, and one that ends before it begins
+    (lambda: turkish_doc(["Ali", "elma", "aldı"], [2, 0, 2], ["nsubj", "conj", "ROOT"], ["PROPN", "NOUN", "VERB"]), ["Ali", "elma"]),
+    (lambda: turkish_doc(["Ali", "elma", "var", "aldı"], [3, 0, 1, 3], ["nsubj", "conj", "acl", "ROOT"],
+                         ["PROPN", "NOUN", "VERB", "VERB"]), ["Ali", "elma"]),
+    (lambda: turkish_doc(["Ali", "Ayşe", "Kaya", "aldı"], [3, 0, 1, 3], ["nsubj", "conj", "flat", "ROOT"],
+                         ["PROPN", "PROPN", "PROPN", "VERB"]), ["Ali", "Ayşe Kaya"]),
+    # With a conjunction
+    (lambda: turkish_doc(["Ali", "ve", "Ayşe", "aldı"], [3, 2, 0, 3], ["nsubj", "cc", "conj", "ROOT"],
+                         ["PROPN", "CCONJ", "PROPN", "VERB"]), ["Ali", "Ayşe"]),
+])
+def test_turkish_noun_phrases_in_lists(doc, expected):
+    assert sorted(chunk.text for chunk in Spacy_Preprocessor._noun_chunks(doc())) == expected
+
+@pytest.mark.requires_models
+def test_turkish_text_with_list():
+    # Failed before, from the treebank UD Turkish BOUN
+    cas = Spacy_Preprocessor("tr").run("İçimize doya doya çekerdik bu var oluşun kokusunu.")
+    chunks = [chunk.get_covered_text() for chunk in cas.select(T_NOUN_CHUNK)]
+    assert all(chunks)
+    assert any("oluşun" in chunk for chunk in chunks)
 
 @pytest.mark.parametrize("name, expected", NOUN_PHRASES)
 def test_noun_phrases_per_sentence(name, expected):
