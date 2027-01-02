@@ -13,18 +13,24 @@ button, select, input, textarea { font: inherit; color: inherit }
 button { cursor: pointer }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 2px }
 header { display: flex; gap: 16px; align-items: center; padding: 10px 24px; background: #fff; border-bottom: 1px solid var(--line) }
-header img { height: 72px; display: block }
+header img { height: 84px; display: block }
 h1 { font-size: 22px; margin: 0; line-height: 1.25 }
 header p { margin: 0; color: var(--muted) }
-main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; max-width: 1440px; margin: 0 auto; padding: 24px; align-items: start }
+main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; max-width: 1600px; margin: 0 auto; padding: 24px; align-items: start }
 .text { position: sticky; top: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-height: calc(100vh - 48px); overflow: auto }
 .panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px }
-h2 { font-size: 17px; margin: 0 }
+h2 { font-size: 18px; margin: 0 }
 .about { color: var(--muted); font-size: 13.5px; margin: 2px 0 10px }
 select, input[type=search], textarea { border: 1px solid var(--field); border-radius: 6px; background: #fff; padding: 6px 9px; max-width: 100% }
 .line { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center }
 .line label { font-size: 13.5px; color: var(--muted) }
-textarea { width: 100%; min-height: 110px; margin-top: 10px; resize: vertical; display: block }
+.line label:has(#language) { margin-left: auto }
+.examples { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; font-size: 13.5px; color: var(--muted) }
+.examples button { border: 1px solid var(--field); border-radius: 999px; background: #fff; color: var(--ink); padding: 3px 13px; font-size: 14.5px }
+.examples button:hover { background: #f1f3f5 }
+.examples button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff }
+.examples #clear { border-color: transparent; text-decoration: underline; text-underline-offset: 2px; margin-left: auto }
+textarea { width: 100%; height: clamp(160px, 27vh, 320px); min-height: 110px; font-size: 16px; margin-top: 10px; resize: vertical; display: block }
 #state { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; min-height: 20px }
 #state.problem { color: var(--red); font-weight: 600 }
 #shown { font-size: 18px; min-height: 120px; overflow-x: auto; margin-right: -20px; padding-right: 44px }  /* labels can be longer than the last word */
@@ -53,33 +59,38 @@ textarea { width: 100%; min-height: 110px; margin-top: 10px; resize: vertical; d
 .filter input[type=search] { flex: 1; min-width: 160px }
 .filter label { font-size: 13.5px; color: var(--muted); display: flex; gap: 6px; align-items: center }
 .topic { margin: 26px 0 0 }
-.topic > h2 { font-size: 20px; line-height: 1.3 }
-.topic > .about { font-size: 14.5px; margin: 2px 0 8px }
-.topic code { font: 13px var(--mono) }
+.topic h2 { font-size: 22px; line-height: 1.3 }
+.topic > .line { margin-bottom: 8px }
+.topic code { font: 13.5px var(--mono); color: var(--muted) }
+.info { width: 18px; height: 18px; flex: none; display: inline-grid; place-items: center; margin-left: 8px; padding: 0; border: 1px solid var(--field); border-radius: 50%; background: #fff; color: var(--muted); font: italic 600 12px/1 Georgia, serif; vertical-align: 2px; cursor: help }
+.info[hidden] { display: none }
+h2 + .info { vertical-align: 4px }
+.info:hover, [data-tip]:hover .info { background: var(--ink); border-color: var(--ink); color: #fff }
+#tip { position: fixed; z-index: 1; max-width: min(380px, calc(100vw - 16px)); background: var(--ink); color: #fff; border-radius: 8px; padding: 9px 13px; font-size: 15px; line-height: 1.45 }
 .rows { padding: 0; overflow: hidden }
 .rows > * + * { border-top: 1px solid var(--line) }
 .rows h3 { font-size: 14px; margin: 0; padding: 8px 20px; background: #f1f3f5 }
 .head { display: grid; grid-template-columns: minmax(35%, 1fr) auto; gap: 2px 16px; width: 100%; text-align: left; border: 0; background: none; padding: 10px 20px }
 button.head { grid-template-columns: 16px minmax(0, 1fr) auto }
-button.head::before { content: ""; width: 16px; height: 16px; margin-top: 3px; border: 2px solid var(--field); border-radius: 50%; grid-row: span 2 }
-button.head .description { grid-column: 2 / -1 }
+button.head::before { content: ""; width: 16px; height: 16px; margin-top: 5px; border: 2px solid var(--field); border-radius: 50% }
 button.head:hover { background: #f1f3f5 }
 .chosen button.head::before { border: 5px solid var(--red) }
 .chosen .more { padding-left: 52px }
 .chosen { background: var(--chosen); box-shadow: inset 3px 0 var(--red) }
 .chosen button.head:hover { background: none }
-.name { font-weight: 600 }
-.result { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right }
-.result small { font-weight: 400; color: var(--muted); margin-left: 10px }
+.name { font-weight: 600; font-size: 18px; line-height: 1.4 }
+.result { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 20px; line-height: 1.3; text-align: right }
+.result small { font-weight: 400; font-size: 15px; color: var(--muted); margin-left: 10px }
+.value { white-space: nowrap }
 .old { opacity: .45 }
 .description { grid-column: 1 / -1; color: var(--muted); font-size: 13.5px }
 .off .name, .off .result { font-weight: 400; color: var(--muted) }
+.off .result { font-size: 15px; line-height: 25px }
 .more { padding: 0 20px 12px; font-size: 13.5px; color: var(--muted) }
 .more button { border: 0; background: none; padding: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 2px }
 summary { cursor: pointer }
 pre { margin: 6px 0 0; background: #f1f3f5; color: var(--ink); border-radius: 6px; padding: 10px 12px; font: 12.5px/1.5 var(--mono); overflow-x: auto }
 .chosen pre { background: #fff }
-.generic { font: 12.5px/1.6 var(--mono); color: var(--ink); overflow-wrap: anywhere }
 .own { padding: 12px 20px 14px; background: #eef4fa }
 .own h3 { all: unset; display: block; font-weight: 600 }
 .own .head { padding: 6px 0 0; align-items: start }
@@ -89,7 +100,7 @@ div.head { padding-bottom: 4px }
 .off div.head { padding-bottom: 10px }
 .sentence label { display: flex; gap: 6px; align-items: center }
 .own .more { padding: 6px 0 0 }
-@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px } .text { position: static; max-height: none } }
+@media (max-width: 1050px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px } .text { position: static; max-height: none } }
 </style>
 </head>
 <body>
@@ -102,17 +113,17 @@ div.head { padding-bottom: 4px }
     <section class="panel">
       <div class="line">
         <h2><label for="text" style="font-size:inherit;color:inherit">Your text</label></h2>
-        <label>Example <select id="example"></select></label>
         <label>Language <select id="language"></select></label>
       </div>
+      <div class="examples" id="examples" role="group" aria-label="Examples">Examples: <button id="clear">Clear</button></div>
       <textarea id="text" spellcheck="false"></textarea>
       <p id="state" role="status"></p>
     </section>
     <section class="panel">
-      <div class="line"><h2 id="shown-name"></h2>
+      <div class="line"><div><h2 id="shown-name" style="display:inline"></h2><button class="info" id="shown-info">i</button></div>
         <div id="styles" role="group" aria-label="How to show it" hidden><button data-style="highlight">Colored</button><button data-style="underline">Underlined</button></div>
       </div>
-      <p class="about" id="shown-about"></p>
+      <p class="about" id="shown-problem"></p>
       <div id="shown"></div>
     </section>
   </div>
@@ -129,11 +140,12 @@ div.head { padding-bottom: 4px }
     <div role="tabpanel" id="count" aria-labelledby="tab-count"></div>
   </div>
 </main>
+<div id="tip" role="tooltip" hidden></div>
 <script>
 const SETTINGS = /*SETTINGS*/null;
 const EXAMPLES = {
-  de: "Mein schönster Ferientag\n\nGestern war ich mit meiner Familie am Meer. Wir konnten lange schwimmen, weil das Wasser sehr warm war. Mein Bruder hat im Sand eine große Burg gebaut, aber die Wellen haben sie schnel wieder zerstört. Die Freiheit am Strand ist für mich das Schönste. Wenn ich groß bin, möchte ich dort wohnen.",
   en: "The old lighthouse\n\nNobody had lived in the lighthouse for years, because the road was destroyed in a storm. On the other hand, the villagers often saw a light at night. One evening, Emma decided to climb the stairs. She was afraid, but her curiosity was stronger. At the top she found an old man who was reading a letter and smilling.",
+  de: "Mein schönster Ferientag\n\nGestern war ich mit meiner Familie am Meer. Wir konnten lange schwimmen, weil das Wasser sehr warm war. Mein Bruder hat im Sand eine große Burg gebaut, aber die Wellen haben sie schnel wieder zerstört. Die Freiheit am Strand ist für mich das Schönste. Wenn ich groß bin, möchte ich dort wohnen.",
   fr: "Hier, ma grand-mère a préparé un grand gâteau au chocolat. Nous avons mangé dans le jardin, parce que le soleil brillait. Mon petit frère voulait encore un morceau, mais il ne restait plus rien.",
   sl: "Vsi ljudje se rodijo svobodni ter imajo enako dostojanstvo in pravice. Dana sta jim razum in vest, in bi morali drug z drugim ravnati v duhu bratstva.",
   tr: "Okulda Türkçe öğrendim ama çok kötü konuşuyorum. Yaşlı adam yeni bir kitap aldı.",
@@ -205,6 +217,19 @@ function element(tag, properties = {}, ...children) {
   return node;
 }
 
+// Explanations are shown in a tooltip. 'info' is the sign for it, which can be reached with the keyboard.
+function explain(node, text) {
+  node.dataset.tip = text;
+  node.hidden = !text;
+  node.setAttribute("aria-label", `Explanation: ${text}`);
+  return node;
+}
+function info(key, text) {
+  const node = explain(element("button", {className: "info", textContent: "i"}), text);
+  node.dataset.key = `info ${key}`;
+  return node;
+}
+
 function draw() {
   if (drawing) return;
   drawing = true;
@@ -214,7 +239,8 @@ function draw() {
 function drawText() {
   const entry = plan && by(plan.annotators, chosen), result = results.get(chosen);
   $("shown-name").textContent = entry ? entry.label : "";
-  $("shown-about").textContent = !entry ? "" : result?.message ? `This did not work: ${result.message}` : entry.description;
+  explain($("shown-info"), entry ? entry.description : "");
+  $("shown-problem").textContent = entry && result?.message ? `This did not work: ${result.message}` : "";
   // The HTML comes from the CAS visualizer, which escapes the text
   const views = result?.views ?? {}, styles = Object.keys(views), style = styles.includes(styleOf[chosen]) ? styleOf[chosen] : styles[0];
   $("shown").innerHTML = views[style] ?? "";
@@ -234,6 +260,7 @@ function drawLists() {
   $("find").replaceChildren(...sections(plan?.annotators ?? [], open));
   $("count").replaceChildren(...sections(plan?.features ?? [], open));
   if (focus) document.querySelector(`[data-key="${CSS.escape(focus)}"]`)?.focus({preventScroll: true});
+  if (explained && !explained.isConnected) hideTip();
 }
 
 function sections(entries, open) {
@@ -250,10 +277,10 @@ function sections(entries, open) {
       const own = types.length && isVisible(family) && OWN[family.id]?.usable() ? [OWN[family.id].node] : [];
       const rows = visible.filter(entry => entry.family === family.id);
       if (!rows.length && !own.length) return [];
-      const about = element("p", {className: "about", textContent: `${family.description} ` });
-      if (family.id.startsWith("FEL_") && family.id !== "FEL_BaseExtractor") about.append("Generic extractor: ", element("code", {textContent: family.id}));
+      const title = heading(family.label, family.description);
+      if (family.id.startsWith("FEL_") && family.id !== "FEL_BaseExtractor") title.append(element("code", {textContent: family.id, title: "Generic extractor"}));
       const topics = family.id === "FE_CasToTree" ? Object.keys(SETTINGS.topics) : [null];
-      return [element("section", {className: "topic"}, element("h2", {textContent: family.label}), about,
+      return [element("section", {className: "topic"}, title,
         element("div", {className: "panel rows"}, ...topics.flatMap(topic => {
           const some = rows.filter(entry => topic === null || entry.topic === topic).map(entry => row(entry, open));
           return topic && some.length ? [element("h3", {textContent: topic}), ...some] : some;
@@ -268,17 +295,25 @@ function sections(entries, open) {
     const group = visible.filter(entry => entry.topic === topic);
     if (!group.length) return [];
     return [element("section", {className: "topic"},
-      element("h2", {textContent: topic || "Basics"}),
-      element("p", {className: "about", textContent: topic ? SETTINGS.topics[topic] : "What the preprocessing finds. Everything else builds on it."}),
+      heading(topic || "Basics", topic ? SETTINGS.topics[topic] : "What the preprocessing finds. Everything else builds on it."),
       element("div", {className: "panel rows"}, ...group.map(entry => row(entry, open))))];
   });
 }
 
+function heading(text, explanation) {
+  return element("div", {className: "line"}, element("div", {}, element("h2", {textContent: text, style: "display: inline"}), info(text, explanation)));
+}
+
 function row(entry, open) {
-  const isAnnotator = !entry.needs, result = results.get(entry.id);
-  const head = element(isAnnotator && !entry.unavailable ? "button" : "div", {className: "head"},
-    element("span", {className: "name", textContent: entry.label}), outcome(entry, result),
-    ...description(entry) ? [element("span", {className: "description", textContent: description(entry)})] : []);
+  const isAnnotator = !entry.needs, result = results.get(entry.id), isButton = isAnnotator && !entry.unavailable;
+  const text = entry.description === `${entry.label}.` ? "" : entry.description, name = element("span", {className: "name", textContent: entry.label});
+  if (text && isButton) {  // a button cannot contain another one
+    name.append(element("span", {className: "info", textContent: "i", ariaHidden: "true"}));
+    name.dataset.tip = text;
+  } else if (text) name.append(info(entry.id, text));
+  const head = element(isButton ? "button" : "div", {className: "head"}, name, outcome(entry, result));
+  if (text && isButton) head.setAttribute("aria-description", text);
+  if (entry.unavailable && entry.unavailable !== "language") head.append(element("span", {className: "description", textContent: `${entry.unavailable}.`}));
   const node = element("div", {className: "row"}, head);
   if (entry.unavailable) {
     node.classList.add("off");
@@ -292,7 +327,6 @@ function row(entry, open) {
     node.classList.add("chosen");
   }
   const more = element("div", {className: "more"});
-  if (entry.generic) more.append(element("div", {className: "generic", textContent: `${entry.id} = ${entry.generic}`}));
   if (entry.needs?.length) {
     more.append("Counts what was found by: ");
     entry.needs.forEach((id, i) => {
@@ -302,18 +336,13 @@ function row(entry, open) {
     });
   }
   if (entry.code) {
-    const code = element("details", {open: open.has(entry.id)}, element("summary", {textContent: "Python code"}), element("pre", {textContent: withDocument(entry.code)}));
+    const code = element("details", {open: open.has(entry.id)}, element("summary", {textContent: "Python code"}), element("pre", {textContent: withDocument(entry.code) + (entry.generic ? `\n\n# ${entry.id} is short for\n# ${entry.generic}` : "")}));
     code.dataset.id = entry.id;
     code.firstChild.dataset.key = `code ${entry.id}`;
     more.append(code);
   }
   if (more.childNodes.length) node.append(more);
   return node;
-}
-
-function description(entry) {
-  if (entry.unavailable && entry.unavailable !== "language") return `${entry.description} ${entry.unavailable}.`;
-  return entry.description === `${entry.label}.` ? "" : entry.description;
 }
 
 function outcome(entry, result) {
@@ -323,9 +352,14 @@ function outcome(entry, result) {
   else if (result.message) node.textContent = "Did not work";
   else if (result.kind === "found") node.textContent = result.number === null ? "" : `${result.number} found`;
   else if (!result.values.length) node.textContent = "No result";
-  else for (const [name, value] of inOrder(result.values)) node.append(...name ? [element("small", {textContent: name}), " "] : [], number(value));
+  else node.append(...numbers(result.values));
   node.classList.toggle("old", !!result?.old);
   return node;
+}
+
+// Each value stays in one line with its name
+function numbers(values) {
+  return inOrder(values).flatMap(([name, value]) => [element("span", {className: "value"}, ...name ? [element("small", {textContent: name}), " "] : [], number(value)), " "]);
 }
 
 function inOrder(values) {
@@ -338,6 +372,41 @@ function show(id) { chosen = id; draw() }
 function withDocument(code) {
   return `from py_lift.preprocessing import Spacy_Preprocessor\n\ncas = Spacy_Preprocessor("${plan.language}").run(text)\n\n${code}`;
 }
+
+/* ---- Explanations ---- */
+
+let explained = null, tipTimer = null;
+
+function showTip(node) {
+  clearTimeout(tipTimer);
+  explained = node;
+  const tip = $("tip"), place = node.getBoundingClientRect();
+  tip.textContent = node.dataset.tip;
+  tip.hidden = false;
+  const {width, height} = tip.getBoundingClientRect();
+  tip.style.left = `${Math.max(8, Math.min(place.left, innerWidth - width - 8))}px`;
+  tip.style.top = `${place.top - height - 8 >= 8 ? place.top - height - 8 : place.bottom + 8}px`;
+}
+
+function hideTip() {
+  clearTimeout(tipTimer);
+  explained = null;
+  $("tip").hidden = true;
+}
+
+document.addEventListener("pointerover", event => {
+  const node = event.target.closest("[data-tip]");
+  if (node === explained && node || event.target === $("tip")) { clearTimeout(tipTimer); return }
+  clearTimeout(tipTimer);
+  if (node || explained) tipTimer = setTimeout(() => node?.isConnected ? showTip(node) : hideTip(), 150);
+});
+document.addEventListener("focusin", event => {
+  const node = event.target.matches(":focus-visible") && (event.target.matches("[data-tip]") ? event.target : event.target.matches(".head") && event.target.querySelector("[data-tip]"));
+  if (node) showTip(node); else hideTip();
+});
+document.addEventListener("click", event => { if (event.target.matches("button.info")) showTip(event.target) });
+document.addEventListener("keydown", event => { if (event.key === "Escape") hideTip() });
+document.addEventListener("scroll", hideTip, true);
 
 /* ---- Features of one's own ---- */
 
@@ -390,12 +459,11 @@ function form(id, usable, nodes, calculate) {
   const result = element("span", {className: "result"}), code = element("pre");
   const node = element("div", {className: "own"}, element("h3", {textContent: "Make your own"}),
     element("div", {className: "head"}, element("div", {className: "sentence"}, ...nodes), result),
-    element("div", {className: "more"}, element("div", {className: "generic"}), element("details", {}, element("summary", {textContent: "Python code"}), code)));
+    element("div", {className: "more"}, element("details", {}, element("summary", {textContent: "Python code"}), code)));
   const update = byHand => {
     const own = usable() && calculate();
     if (!own) return;
-    result.replaceChildren(...inOrder(own.values).flatMap(([name, value]) => [...name ? [element("small", {textContent: name}), " "] : [], number(value)]));
-    node.querySelector(".generic").textContent = own.code;
+    result.replaceChildren(...numbers(own.values));
     const annotators = own.sources.map(source => by(plan.annotators, source)?.code).filter(Boolean).map(code => code.split("\n\n"));
     const classes = [...new Set(own.code.match(/FEL_\w+/g))].sort();
     code.textContent = withDocument([
@@ -458,18 +526,28 @@ const OWN = {};
 
 /* ---- Events ---- */
 
-for (const code of Object.keys(EXAMPLES)) $("example").add(new Option(languageNames.of(code), code));
-$("example").add(new Option("own text", ""));
+for (const code of Object.keys(EXAMPLES)) {
+  const button = element("button", {textContent: languageNames.of(code), onclick: () => example(code)});
+  button.dataset.example = code;
+  $("clear").before(button);
+}
 $("language").add(new Option("detect", ""));
 for (const code of SETTINGS.languages) $("language").add(new Option(languageNames.of(code), code));
 
-$("example").onchange = () => {
+function markExample(code) {
+  for (const button of document.querySelectorAll("[data-example]")) button.setAttribute("aria-pressed", button.dataset.example === code);
+}
+function example(code) {
+  clearTimeout(timer);
+  markExample(code);
   $("language").value = "";
-  $("text").value = EXAMPLES[$("example").value] ?? "";
-  if ($("text").value) analyse(); else $("text").focus();
-};
+  $("text").value = EXAMPLES[code];
+  $("text").scrollTop = 0;
+  analyse();
+}
+$("clear").onclick = () => { markExample(null); $("language").value = ""; $("text").value = ""; $("text").focus() };
 $("text").oninput = () => {
-  $("example").value = "";
+  markExample(null);
   clearTimeout(timer);
   timer = setTimeout(analyse, 400);
 };
@@ -484,9 +562,7 @@ document.querySelector("[role=tablist]").onkeydown = event => {
   draw();
 };
 
-$("example").value = navigator.language.startsWith("de") ? "de" : "en";
-$("text").value = EXAMPLES[$("example").value];
-analyse();
+example(navigator.language.startsWith("de") ? "de" : "en");
 </script>
 </body>
 </html>
