@@ -20,7 +20,7 @@ It also makes the number of features less important. "Average number of … per 
 
 ### Example: finite verbs per sentence
 
-A direct solution would count all tokens with the tags `VBD`, `VBP` or `VBZ`. That only works for English texts with one particular tagset, and the verbs themselves are lost.
+A direct solution would count all tokens with the tags `MD`, `VBD`, `VBP` or `VBZ`. That only works for English texts with one particular tagset, and the verbs themselves are lost.
 
 In LiFT, the tags are in a [list for each language](../shared_resources/resources/finite_verb_postags), and `SE_FiniteVerbAnnotator` marks the verbs. A general class then calculates the ratio:
 

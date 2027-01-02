@@ -122,7 +122,11 @@ class SEL_PosListAnnotator(SEL_ListAnnotator):
 @supported_languages('de', 'en', 'sl')
 @describes("Word classes", label="Finite verbs", creates={T_STRUCTURE: ["name"]})
 class SE_FiniteVerbAnnotator(SEL_PosListAnnotator):
-    """Marks finite verbs as ``FiniteVerb``, based on their POS tag."""
+    """
+    Marks finite verbs as ``FiniteVerb``, based on their POS tag.
+
+    This includes modal and auxiliary verbs, but not imperatives.
+    """
 
     STRUCTURE_NAME = "FiniteVerb"
     LIST_FILES = {
