@@ -16,7 +16,7 @@ header { display: flex; gap: 16px; align-items: center; padding: 10px 24px; back
 header img { height: 72px; display: block }
 h1 { font-size: 22px; margin: 0; line-height: 1.25 }
 header p { margin: 0; color: var(--muted) }
-main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; max-width: 1440px; margin: 0 auto; padding: 24px; align-items: start }
+main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; max-width: 1600px; margin: 0 auto; padding: 24px; align-items: start }
 .text { position: sticky; top: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-height: calc(100vh - 48px); overflow: auto }
 .panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px }
 h2 { font-size: 18px; margin: 0 }
@@ -91,7 +91,6 @@ button.head:hover { background: #f1f3f5 }
 summary { cursor: pointer }
 pre { margin: 6px 0 0; background: #f1f3f5; color: var(--ink); border-radius: 6px; padding: 10px 12px; font: 12.5px/1.5 var(--mono); overflow-x: auto }
 .chosen pre { background: #fff }
-.generic { font: 12.5px/1.6 var(--mono); color: var(--ink); overflow-wrap: anywhere }
 .own { padding: 12px 20px 14px; background: #eef4fa }
 .own h3 { all: unset; display: block; font-weight: 600 }
 .own .head { padding: 6px 0 0; align-items: start }
@@ -101,7 +100,7 @@ div.head { padding-bottom: 4px }
 .off div.head { padding-bottom: 10px }
 .sentence label { display: flex; gap: 6px; align-items: center }
 .own .more { padding: 6px 0 0 }
-@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px } .text { position: static; max-height: none } }
+@media (max-width: 1050px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px } .text { position: static; max-height: none } }
 </style>
 </head>
 <body>
@@ -328,7 +327,6 @@ function row(entry, open) {
     node.classList.add("chosen");
   }
   const more = element("div", {className: "more"});
-  if (entry.generic) more.append(element("div", {className: "generic", textContent: `${entry.id} = ${entry.generic}`}));
   if (entry.needs?.length) {
     more.append("Counts what was found by: ");
     entry.needs.forEach((id, i) => {
@@ -338,7 +336,7 @@ function row(entry, open) {
     });
   }
   if (entry.code) {
-    const code = element("details", {open: open.has(entry.id)}, element("summary", {textContent: "Python code"}), element("pre", {textContent: withDocument(entry.code)}));
+    const code = element("details", {open: open.has(entry.id)}, element("summary", {textContent: "Python code"}), element("pre", {textContent: withDocument(entry.code) + (entry.generic ? `\n\n# ${entry.id} is short for\n# ${entry.generic}` : "")}));
     code.dataset.id = entry.id;
     code.firstChild.dataset.key = `code ${entry.id}`;
     more.append(code);
@@ -461,12 +459,11 @@ function form(id, usable, nodes, calculate) {
   const result = element("span", {className: "result"}), code = element("pre");
   const node = element("div", {className: "own"}, element("h3", {textContent: "Make your own"}),
     element("div", {className: "head"}, element("div", {className: "sentence"}, ...nodes), result),
-    element("div", {className: "more"}, element("div", {className: "generic"}), element("details", {}, element("summary", {textContent: "Python code"}), code)));
+    element("div", {className: "more"}, element("details", {}, element("summary", {textContent: "Python code"}), code)));
   const update = byHand => {
     const own = usable() && calculate();
     if (!own) return;
     result.replaceChildren(...numbers(own.values));
-    node.querySelector(".generic").textContent = own.code;
     const annotators = own.sources.map(source => by(plan.annotators, source)?.code).filter(Boolean).map(code => code.split("\n\n"));
     const classes = [...new Set(own.code.match(/FEL_\w+/g))].sort();
     code.textContent = withDocument([
