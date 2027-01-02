@@ -13,7 +13,7 @@ from py_lift.utils.core import is_digits_or_punct, single_spaced
 
 
 @supported_languages('en', 'es', 'fr', 'pt', 'de', 'it', 'ru', 'ar', 'eu', 'lv', 'nl')
-@describes("Spelling", creates={T_ANOMALY: ["suggestions"], T_SUGGESTION: ["replacement"]})
+@describes("Spelling", label="Spelling errors", creates={T_ANOMALY: ["suggestions"], T_SUGGESTION: ["replacement"]})
 class SE_SpellErrorAnnotator(SEL_BaseAnnotator):
     """Marks misspelled tokens as ``SpellingAnomaly`` and adds a suggested correction."""
 
@@ -60,6 +60,7 @@ class SE_SpellErrorAnnotator(SEL_BaseAnnotator):
 # TODO add language decorator and load language-specific resources
 @describes(
     "Spelling",
+    label="Real-word spelling errors",
     requires="the extra `rwse`, and a language model and confusion sets for the language",
     creates={T_RWSE: ["suggestion", "certainty"]},
 )

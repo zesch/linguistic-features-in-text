@@ -8,7 +8,7 @@ from py_lift.utils.tree import TreeBuilder
 
 logger = logging.getLogger(__name__)
 
-@describes("Sentence structure", creates={T_TREE: ["maxDepth"]})
+@describes("Sentence structure", label="Depth of the sentences", creates={T_TREE: ["maxDepth"]})
 class SE_TreeStructureAnnotator(SEL_BaseAnnotator):
     """Adds the maximum depth of the dependency tree to each sentence, as ``TreeStructure``."""
 

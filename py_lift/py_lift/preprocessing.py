@@ -6,6 +6,7 @@ from spacy.tokens import Doc
 from py_lift.dkpro import T_TOKEN, T_SENT, T_POS, T_DEP, T_LEMMA, T_NOUN_CHUNK
 from py_lift.model_setup import DEFAULT_SPACY_MODELS, ensure_spacy_model
 from py_lift.utils.core import detect_language, get_lift_typesystem
+from py_lift.utils.pos_tags import coarse_tag
 
 logger = logging.getLogger(__name__)
 
@@ -132,7 +133,12 @@ class Spacy_Preprocessor:
         for token in doc:
             token_place = place(token.idx, token.idx + len(token.text))
             # TODO need to map from spacy pos tags to dkpro 
-            cas_pos = P(**token_place, PosValue=token.tag_)
+            # PosValue is in the tagset of the language, coarseValue is the same for all languages, such as NOUN
+            cas_pos = P(
+                **token_place,
+                PosValue=token.tag_,
+                coarseValue=coarse_tag(language, token.tag_, token.pos_),
+            )
             self.cas.add(cas_pos)
             
             cas_lemma = L(**token_place, value=token.lemma_)

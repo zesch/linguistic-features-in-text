@@ -3,34 +3,34 @@
   <cas:NULL xmi:id="0"/>
   <tcas:DocumentAnnotation xmi:id="2" sofa="1" begin="0" end="0" language="de"/>
   <type:Sentence xmi:id="3" sofa="1" begin="0" end="45"/>
-  <pos:POS xmi:id="4" sofa="1" begin="0" end="3" PosValue="ART"/>
+  <pos:POS xmi:id="4" sofa="1" begin="0" end="3" PosValue="ART" coarseValue="DET"/>
   <type:Lemma xmi:id="5" sofa="1" begin="0" end="3" value="der"/>
   <type:Token xmi:id="6" sofa="1" begin="0" end="3" lemma="5" pos="4" id="0"/>
-  <pos:POS xmi:id="7" sofa="1" begin="4" end="8" PosValue="ADJA"/>
+  <pos:POS xmi:id="7" sofa="1" begin="4" end="8" PosValue="ADJA" coarseValue="ADJ"/>
   <type:Lemma xmi:id="8" sofa="1" begin="4" end="8" value="alt"/>
   <type:Token xmi:id="9" sofa="1" begin="4" end="8" lemma="8" pos="7" id="1"/>
-  <pos:POS xmi:id="10" sofa="1" begin="9" end="13" PosValue="NN"/>
+  <pos:POS xmi:id="10" sofa="1" begin="9" end="13" PosValue="NN" coarseValue="NOUN"/>
   <type:Lemma xmi:id="11" sofa="1" begin="9" end="13" value="Mann"/>
   <type:Token xmi:id="12" sofa="1" begin="9" end="13" lemma="11" pos="10" id="2"/>
-  <pos:POS xmi:id="13" sofa="1" begin="14" end="17" PosValue="APPR"/>
+  <pos:POS xmi:id="13" sofa="1" begin="14" end="17" PosValue="APPR" coarseValue="ADP"/>
   <type:Lemma xmi:id="14" sofa="1" begin="14" end="17" value="aus"/>
   <type:Token xmi:id="15" sofa="1" begin="14" end="17" lemma="14" pos="13" id="3"/>
-  <pos:POS xmi:id="16" sofa="1" begin="18" end="23" PosValue="NE"/>
+  <pos:POS xmi:id="16" sofa="1" begin="18" end="23" PosValue="NE" coarseValue="PROPN"/>
   <type:Lemma xmi:id="17" sofa="1" begin="18" end="23" value="Hagen"/>
   <type:Token xmi:id="18" sofa="1" begin="18" end="23" lemma="17" pos="16" id="4"/>
-  <pos:POS xmi:id="19" sofa="1" begin="24" end="29" PosValue="VVFIN"/>
+  <pos:POS xmi:id="19" sofa="1" begin="24" end="29" PosValue="VVFIN" coarseValue="VERB"/>
   <type:Lemma xmi:id="20" sofa="1" begin="24" end="29" value="kaufen"/>
   <type:Token xmi:id="21" sofa="1" begin="24" end="29" lemma="20" pos="19" id="5"/>
-  <pos:POS xmi:id="22" sofa="1" begin="30" end="33" PosValue="ART"/>
+  <pos:POS xmi:id="22" sofa="1" begin="30" end="33" PosValue="ART" coarseValue="DET"/>
   <type:Lemma xmi:id="23" sofa="1" begin="30" end="33" value="ein"/>
   <type:Token xmi:id="24" sofa="1" begin="30" end="33" lemma="23" pos="22" id="6"/>
-  <pos:POS xmi:id="25" sofa="1" begin="34" end="39" PosValue="ADJA"/>
+  <pos:POS xmi:id="25" sofa="1" begin="34" end="39" PosValue="ADJA" coarseValue="ADJ"/>
   <type:Lemma xmi:id="26" sofa="1" begin="34" end="39" value="neu"/>
   <type:Token xmi:id="27" sofa="1" begin="34" end="39" lemma="26" pos="25" id="7"/>
-  <pos:POS xmi:id="28" sofa="1" begin="40" end="44" PosValue="NN"/>
+  <pos:POS xmi:id="28" sofa="1" begin="40" end="44" PosValue="NN" coarseValue="NOUN"/>
   <type:Lemma xmi:id="29" sofa="1" begin="40" end="44" value="Buch"/>
   <type:Token xmi:id="30" sofa="1" begin="40" end="44" lemma="29" pos="28" id="8"/>
-  <pos:POS xmi:id="31" sofa="1" begin="44" end="45" PosValue="$."/>
+  <pos:POS xmi:id="31" sofa="1" begin="44" end="45" PosValue="$." coarseValue="PUNCT"/>
   <type:Lemma xmi:id="32" sofa="1" begin="44" end="45" value="--"/>
   <type:Token xmi:id="33" sofa="1" begin="44" end="45" lemma="32" pos="31" id="9"/>
   <dependency:Dependency xmi:id="34" sofa="1" begin="0" end="3" Governor="12" Dependent="6" DependencyType="nk" flavor="basic"/>
