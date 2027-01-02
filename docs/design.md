@@ -16,7 +16,7 @@ This has several advantages:
 - **Counting is only written once.** The same code counts tokens, finite verbs or spelling errors.
 - **New languages need less work.** Counting is the same for every language. Only finding the structures differs.
 
-It also makes the number of features less important. "Average number of … per sentence" alone gives a separate feature for every part of speech. What matters is which structures LiFT finds, in which languages, and how well.
+It also makes the number of features less important. "Average number of … per sentence" alone gives a separate feature for every part of speech. What matters is which structures LiFT finds, in which languages, and [how well](accuracy.md).
 
 ### Example: finite verbs per sentence
 
